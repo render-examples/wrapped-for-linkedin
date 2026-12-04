@@ -130,6 +130,12 @@ export class Carousel implements Choreography {
   // The pull off the lane, in world units, chasing its target on an elastic spring.
   private pull: [number, number] = [0, 0];
   private pullVelocity: [number, number] = [0, 0];
+  // The last sheet grabbed, kept after release so the pull springs home with the sheets it
+  // took, and how much of the pull each sheet carries, eased so a new grab hands it over.
+  private held: number | null = null;
+  private shares: number[] = [];
+  // Seconds since the pointer last moved in a drag. Resting before release spends the fling.
+  private rest = 0;
   private tangent: [number, number];
   // Screen pixels per pixel of travel at the grabbed sheet: less where the lane recedes.
   private gripScale: number;
@@ -194,7 +200,9 @@ export class Carousel implements Choreography {
     // The grabbed sheet stays under the pointer, wherever it sits in depth.
     const travel = pixels / this.gripScale;
     this.position += travel;
-    this.velocity = dt > 0 ? travel / dt : this.velocity;
+    // Averaged over the last few moves, so one jumpy event doesn't set the fling.
+    if (dt > 0) this.velocity += (travel / dt - this.velocity) * (1 - Math.exp(-dt / 0.06));
+    this.rest = 0;
     if (this.grip && moved) [this.grip.dx, this.grip.dy] = moved;
   }
 
@@ -223,7 +231,10 @@ export class Carousel implements Choreography {
       const displacement = this.position - this.target;
       this.velocity += (-2 * omega * this.velocity - omega * omega * displacement) * dt;
       this.position += this.velocity * dt;
-    } else if (!this.dragging) {
+    } else if (this.dragging) {
+      this.rest += dt;
+      if (this.rest > 0.05) this.velocity *= Math.exp(-dt * 20);
+    } else {
       const spend = this.pending * (1 - Math.exp(-dt * 7));
       this.pending -= spend;
       this.velocity *= Math.exp(-dt * 2.2);
@@ -265,15 +276,19 @@ export class Carousel implements Choreography {
     });
 
     this.stretch(dt, view, placed);
-    const grabbed = this.grip?.sheet ?? null;
+    const grabbed = this.grip?.sheet ?? this.held;
     const reach = Math.hypot(...this.pull) / GIVE;
+    const handover = 1 - Math.exp(-dt * 10);
 
     return sheets.map((sheet, k) => {
       const { x: lx, y: ly, z: lz, heading, snap } = placed[k];
       // Sheets near the grabbed one come along with the pull, the grabbed one most.
       let gap = grabbed === null ? Infinity : Math.abs(k - grabbed);
       if (loop) gap = Math.min(gap, sheets.length - gap);
-      const share = Math.exp(-(gap * gap) / 4);
+      const aimShare = Math.exp(-(gap * gap) / 4);
+      const previous = this.shares[k] ?? aimShare;
+      const share = previous + (aimShare - previous) * handover;
+      this.shares[k] = share;
       const x = lx + this.pull[0] * share;
       const y = ly + this.pull[1] * share;
       const z = lz + reach * share * 80;
@@ -307,6 +322,7 @@ export class Carousel implements Choreography {
           grip.sheet = k;
         }
       });
+      this.held = grip.sheet;
     }
     let aim: [number, number] = [0, 0];
     if (grip && grip.sheet !== null) {
@@ -327,10 +343,10 @@ export class Carousel implements Choreography {
         aim = [(ax / length) * give, (ay / length) * give];
       }
     }
-    // An underdamped spring, so a released pull overshoots a little and wobbles home. Held, it
-    // keeps up with the pointer.
-    const omega = grip ? 18 : 12;
-    const damping = 2 * (grip ? 0.7 : 0.4) * omega;
+    // An underdamped spring, so a released pull swings past the lane and wobbles home over about
+    // a second. Held, it keeps up with the pointer.
+    const omega = grip ? 18 : 9;
+    const damping = 2 * (grip ? 0.7 : 0.32) * omega;
     for (const i of [0, 1] as const) {
       this.pullVelocity[i] +=
         (-omega * omega * (this.pull[i] - aim[i]) - damping * this.pullVelocity[i]) * dt;
