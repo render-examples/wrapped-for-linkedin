@@ -14,23 +14,23 @@ The export system turns story cards into PNG images and a multi-page PDF. The br
 
 ## Single card: `imageExport.ts`
 
-`exportCardAsImage(element, { postImage? })` returns a PNG data URL.
+`exportCardAsImage(element, { postImage? })` returns a PNG data URL. The elements come from the hidden deck of share cards in `WrappedStoriesContainer.tsx`, so the export doesn't depend on what the story stage shows.
 
 The PNG is 1080 × 1350 on every device. The function lays out a clone of the card at 432 × 540 CSS pixels and renders it at a pixel ratio of 2.5. The clone gets the `story-card-export` class, which the stylesheet uses for export-only layout.
 
 The function does these steps:
 
 1. Check the cache. The cache key uses a hash of the card HTML and a hash of the post screenshot. Only the Peak Performer card has a screenshot, so the screenshot is hashed at most once per export.
-2. Clone the card and remove screen-only elements, such as the share button and the logo.
-3. Replace the LinkedIn iframe. The browser cannot read pixels from a cross-origin iframe, so the clone shows the post screenshot or a trophy icon. The function renders the icon in a temporary React root, copies the SVG, and unmounts the root.
-4. Add the clone to a hidden container on the page.
+2. Clone the card and remove screen-only elements.
+3. Replace the LinkedIn iframe. The browser cannot read pixels from a cross-origin iframe, so the clone shows the post screenshot. Without a screenshot, the clone drops the embed and the card's art shows in its place.
+4. Add the clone to a hidden container on the page. Each card's print is an image, a wrap or the best month calendar, so the clone keeps it as is.
 5. Replace gradient text with solid text, because html-to-image does not render `background-clip: text`.
 6. Wait for images to load, then render the PNG.
 7. Store the PNG in the cache and remove the container.
 
-The PNG background is the `--bg` token from `index.css`.
+The PNG background is the card's own ground color. The `story-card-export` class turns off the card's entrance animations, so the PNG is the finished frame.
 
-`postImage` is a data URL from `getPostImage` in `postScreenshot.ts`. Only the Peak Performer card uses it. The function uses it only if it is a base64 PNG or JPEG data URL, because the clone puts it in a CSS `url()`. If it is null or not valid, the card shows the trophy icon.
+`postImage` is a data URL from `getPostImage` in `postScreenshot.ts`. Only the top post card uses it. The function uses it only if it is a base64 PNG or JPEG data URL, because the clone puts it in a CSS `url()`. If it is null or not valid, the card shows its art.
 
 ## Post screenshot: `postScreenshot.ts`
 

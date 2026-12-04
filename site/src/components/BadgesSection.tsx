@@ -1,6 +1,6 @@
 import React from 'react';
 import type { Badge } from '@utils/badges';
-import { BadgeEmblem } from '@components/BadgeEmblem';
+import { BadgeSticker } from '@components/BadgeEmblem';
 import '@styles/BadgesSection.css';
 
 interface BadgesSectionProps {
@@ -15,27 +15,27 @@ export const BadgesSection: React.FC<BadgesSectionProps> = ({ badges }) => {
     return null;
   }
 
-  // 4 badges show as 2 rows of 2. 5 badges show as a row of 3 and a row of 2. Fewer badges show in one row.
-  const columns = badges.length === 4 ? 2 : Math.min(badges.length, 3);
-
   return (
-    <section className="wrapped-section">
-      <p className="section-eyebrow">Badges</p>
-      <h2 className="section-title">Add these to your headline</h2>
-      <div
-        className="wrapped-metrics-grid badges-grid"
-        style={{ '--badge-columns': columns } as React.CSSProperties}
-      >
+    <section className="container wrapped-section" aria-labelledby="badges-title">
+      <div className="section-head">
+        <h2 className="section-title" id="badges-title">
+          Add these to your headline
+        </h2>
+        <p className="section-lede">
+          {badges.length === 1 ? 'One badge' : `${badges.length} badges`} earned this year.
+        </p>
+      </div>
+      <ul className="badges-grid">
         {badges.map((badge) => (
-          <div key={badge.id} className="metric-card badge-card">
-            <BadgeEmblem icon={badge.icon} className="badge-art" />
+          <li key={badge.id} className="badge-card">
+            <BadgeSticker id={badge.id} className="badge-card-disc" />
             <div className="badge-text">
               <h3 className="badge-name">{badge.name}</h3>
-              <p className="mono-label">{badge.description}</p>
+              <p className="badge-rule">{badge.description}</p>
             </div>
-          </div>
+          </li>
         ))}
-      </div>
+      </ul>
     </section>
   );
 };

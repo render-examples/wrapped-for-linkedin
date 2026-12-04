@@ -1,14 +1,20 @@
-import React, { useCallback } from 'react';
+import React, { useCallback, useRef, useState } from 'react';
 import { ErrorCode, useDropzone, type FileRejection } from 'react-dropzone';
 import type { ParsedExcelData } from '@utils/excel/types';
 import { useCache } from '@/hooks/useCache';
 import { useSampleData } from '@/hooks/useSampleData';
-import { SampleDataButton } from '@components/SampleDataButton';
+import { useMediaQuery } from '@/hooks/useMediaQuery';
+import { BurnText } from '@components/BurnText';
+import { HeroWraps } from '@components/HeroWraps';
+import { BRAND } from '@/art/palette';
 import { isTouchDevice } from '@utils/webShare';
 import '@styles/FileUpload.css';
 
 // Real exports are under 200 KB.
 const MAX_FILE_SIZE = 10 * 1024 * 1024;
+
+const ANALYTICS_URL =
+  'https://www.linkedin.com/analytics/creator/content/?metricType=ENGAGEMENTS&timeRange=past_365_days';
 
 const REJECTION_MESSAGES: Record<string, string> = {
   [ErrorCode.FileTooLarge]:
@@ -26,36 +32,66 @@ function rejectionMessage(rejections: FileRejection[]): string {
 interface FileUploadProps {
   onDataLoaded: (data: ParsedExcelData) => void;
   onError: (message: string) => void;
+  error: string | null;
+  onDismissError: () => void;
 }
 
-export const FileUpload: React.FC<FileUploadProps> = ({ onDataLoaded, onError }) => {
+const Flow: React.FC<{ delay: number; className: string; children: React.ReactNode }> = ({
+  delay,
+  className,
+  children,
+}) => (
+  <div
+    className={`lift-in ${className}`}
+    style={{ '--delay': `${delay}ms` } as React.CSSProperties}
+  >
+    {children}
+  </div>
+);
+
+export const FileUpload: React.FC<FileUploadProps> = ({
+  onDataLoaded,
+  onError,
+  error,
+  onDismissError,
+}) => {
   const touch = isTouchDevice();
+  const compact = useMediaQuery('(max-width: 1023px)');
+  const laneRef = useRef<HTMLDivElement>(null);
+  const bandRef = useRef<HTMLDivElement>(null);
+  const [isReading, setIsReading] = useState(false);
+  const [clothUnsupported, setClothUnsupported] = useState(false);
   // Show the dashboard from the cache when there is cached data.
   const { save: saveToCache } = useCache(onDataLoaded);
 
-  const sampleData = useSampleData(onDataLoaded, (error) => onError(error.message));
+  const sampleData = useSampleData(onDataLoaded, (sampleError) => onError(sampleError.message));
 
   const onDrop = useCallback(
     async (acceptedFiles: File[]) => {
       if (acceptedFiles.length === 0) return;
-
+      setIsReading(true);
+      onDismissError();
       try {
         const { processExcelFile } = await import('@utils/excel/excelProcessor');
         const data = await processExcelFile(acceptedFiles[0]);
         saveToCache(data);
         onDataLoaded(data);
-      } catch (error) {
-        const errorMessage = error instanceof Error ? error.message : 'Failed to process file';
-        console.error('Error processing file:', error);
+      } catch (processError) {
+        const errorMessage =
+          processError instanceof Error ? processError.message : 'Failed to process file';
+        console.error('Error processing file:', processError);
         onError(errorMessage);
+      } finally {
+        setIsReading(false);
       }
     },
-    [saveToCache, onDataLoaded, onError],
+    [saveToCache, onDataLoaded, onError, onDismissError],
   );
 
-  const isDisabled = sampleData.isLoading;
+  const isBusy = sampleData.isLoading || isReading;
 
-  const { getRootProps, getInputProps, isDragActive } = useDropzone({
+  // The whole landing page takes a drop. The button opens the file picker.
+  const { getRootProps, getInputProps, isDragActive, open } = useDropzone({
     onDrop,
     accept: {
       'application/vnd.openxmlformats-officedocument.spreadsheetml.sheet': ['.xlsx'],
@@ -63,86 +99,167 @@ export const FileUpload: React.FC<FileUploadProps> = ({ onDataLoaded, onError })
     maxSize: MAX_FILE_SIZE,
     maxFiles: 1,
     multiple: false,
+    noClick: true,
+    noKeyboard: true,
     onDropRejected: (rejections) => onError(rejectionMessage(rejections)),
-    disabled: isDisabled,
+    disabled: isBusy,
   });
 
   return (
-    <div className="file-upload-container">
-      <div className="instructions">
-        <h3>Export your LinkedIn analytics</h3>
-        <ol>
-          <li>
-            Head to your{' '}
-            <a
-              href="https://www.linkedin.com/analytics/creator/content/?metricType=ENGAGEMENTS&timeRange=past_365_days"
-              target="_blank"
-              rel="noopener noreferrer"
-            >
-              LinkedIn analytics dashboard
-            </a>{' '}
-            ↗
-          </li>
-          <li>
-            Click <b>Export</b> in the top right
-          </li>
-          <li>Upload the exported file below ↓</li>
-        </ol>
-        <a
-          href="https://www.youtube.com/watch?v=fpvWoG_PB00"
-          target="_blank"
-          rel="noopener noreferrer"
-          className="watch-demo-button"
-        >
-          Watch demo ↗
-        </a>
-      </div>
+    <section {...getRootProps({ className: 'landing' })} aria-labelledby="landing-title">
+      <input {...getInputProps()} aria-label="LinkedIn analytics file" />
+      <div className="landing-grid" aria-hidden="true" />
+      <div ref={laneRef} className="landing-lane" aria-hidden="true" />
+      {!clothUnsupported && (
+        <HeroWraps
+          laneRef={compact ? bandRef : laneRef}
+          compact={compact}
+          onUnsupported={() => setClothUnsupported(true)}
+        />
+      )}
 
-      <div
-        {...getRootProps()}
-        className={`dropzone ${isDragActive ? 'active' : ''} ${isDisabled ? 'disabled' : ''}`}
-      >
-        <input {...getInputProps()} />
-        <div className="dropzone-content">
-          <p className="dropzone-text">Upload your LinkedIn analytics file here</p>
-          <img src="/images/upload/icon-upload.svg" alt="" className="upload-icon" />
-          {isDragActive ? (
-            <p className="dropzone-text">Drop your file here</p>
-          ) : (
-            <>
-              <p className="dropzone-subtext">
-                {touch ? 'Tap to choose a file' : 'Drag and drop or click to select a file'}
-              </p>
-              <p className="dropzone-formats mono-label">Excel (.xlsx) files only</p>
-            </>
+      <div className="container landing-inner">
+        <div className="landing-copy">
+          <h1 className="landing-title" id="landing-title">
+            <BurnText
+              lines={['Your LinkedIn', 'year, wrapped.']}
+              burn={[BRAND.vermilion, BRAND.pink]}
+            />
+          </h1>
+
+          <Flow delay={420} className="landing-lede">
+            <p>
+              Drop in your LinkedIn analytics export and get your year back as cards to post,
+              wrapped in paper printed just for you.
+            </p>
+          </Flow>
+
+          <Flow delay={620} className="landing-actions">
+            <button className="button primary" onClick={open} disabled={isBusy}>
+              {isReading ? (
+                <>
+                  <span className="button-spinner" aria-hidden="true" />
+                  Reading your file…
+                </>
+              ) : (
+                <>
+                  <svg
+                    className="button-icon"
+                    width="16"
+                    height="16"
+                    viewBox="0 0 16 16"
+                    fill="none"
+                    stroke="currentColor"
+                    strokeWidth="1.5"
+                    strokeLinecap="round"
+                    strokeLinejoin="round"
+                    aria-hidden="true"
+                  >
+                    <path d="M8 10.5V2.5M4.75 5.75 8 2.5l3.25 3.25M2.5 10v3.5h11V10" />
+                  </svg>
+                  Upload your export
+                </>
+              )}
+            </button>
+            <button
+              className="button secondary"
+              onClick={sampleData.loadSampleData}
+              disabled={isBusy}
+              aria-busy={sampleData.isLoading}
+            >
+              {sampleData.isLoading ? 'Loading sample…' : 'Try it with sample data'}
+            </button>
+          </Flow>
+
+          <Flow delay={700} className="landing-hint">
+            <p>
+              {touch
+                ? 'Use the .xlsx file LinkedIn gives you.'
+                : 'Use the .xlsx file LinkedIn gives you, or drop it anywhere on this page.'}
+            </p>
+          </Flow>
+
+          {error && (
+            <div className="landing-error" role="alert">
+              <p>{error}</p>
+              <button className="link link-quiet" onClick={onDismissError}>
+                Dismiss
+              </button>
+            </div>
           )}
+
+          <div ref={bandRef} className="landing-band" aria-hidden="true" />
+
+          <Flow delay={820} className="landing-foot">
+            <ol className="landing-steps">
+              <li>
+                <span className="landing-step-index">1</span>
+                <span>
+                  <a
+                    className="link link-quiet landing-step-title"
+                    href={ANALYTICS_URL}
+                    target="_blank"
+                    rel="noopener noreferrer"
+                  >
+                    Open your analytics ↗
+                  </a>
+                  <span className="landing-step-detail">Content, past 365 days</span>
+                </span>
+              </li>
+              <li>
+                <span className="landing-step-index">2</span>
+                <span>
+                  <span className="landing-step-title">Click Export</span>
+                  <span className="landing-step-detail">LinkedIn saves an .xlsx</span>
+                </span>
+              </li>
+              <li>
+                <span className="landing-step-index">3</span>
+                <span>
+                  <span className="landing-step-title">
+                    {touch ? 'Choose it above' : 'Drop it here'}
+                  </span>
+                  <span className="landing-step-detail">
+                    Or watch the{' '}
+                    <a
+                      className="link"
+                      href="https://www.youtube.com/watch?v=fpvWoG_PB00"
+                      target="_blank"
+                      rel="noopener noreferrer"
+                    >
+                      demo
+                    </a>
+                  </span>
+                </span>
+              </li>
+            </ol>
+            <p className="landing-privacy">
+              Your analytics stay in your browser. To show your top post, the app sends only its
+              public post ID to our screenshot service.{' '}
+              <a
+                className="link"
+                href="https://github.com/render-examples/wrapped-for-linkedin/blob/main/site/src/utils/excel/excelProcessor.ts"
+                target="_blank"
+                rel="noopener noreferrer"
+              >
+                Read the source
+              </a>
+            </p>
+          </Flow>
         </div>
       </div>
 
-      <div className="or-divider mono-label">or</div>
-
-      <SampleDataButton onClick={sampleData.loadSampleData} isLoading={sampleData.isLoading} />
-
-      <div className="privacy-disclaimer">
-        <p>
-          <img src="/images/upload/icon-shield.svg" alt="" />
-          <br />
-          <strong>Your analytics data never leaves your browser</strong>
-          <br /> <br />
-          <span className="privacy-disclaimer-text">
-            The app reads your file in your browser. <br /> To show and export your top posts, it
-            sends public post IDs to our server.
-          </span>
-          <br /> <br />
-          <a
-            href="https://github.com/render-examples/wrapped-for-linkedin/blob/main/site/src/utils/excel/excelProcessor.ts"
-            target="_blank"
-            rel="noopener noreferrer"
-          >
-            View source code on GitHub ↗
-          </a>
-        </p>
-      </div>
-    </div>
+      {isDragActive && (
+        <div className="drop-overlay" aria-hidden="true">
+          <div className="drop-window">
+            <span className="drop-window-handle drop-window-handle-tl" />
+            <span className="drop-window-handle drop-window-handle-tr" />
+            <span className="drop-window-handle drop-window-handle-bl" />
+            <span className="drop-window-handle drop-window-handle-br" />
+            <p className="drop-window-title">Drop to unwrap</p>
+          </div>
+        </div>
+      )}
+    </section>
   );
 };

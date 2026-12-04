@@ -1,137 +1,102 @@
-.app-container {
+.app {
+  display: flex;
+  flex-direction: column;
   min-height: 100vh;
-  display: flex;
-  flex-direction: column;
-  background: var(--bg);
-}
-
-.landing-content {
-  position: relative;
-  flex: 1;
-  display: flex;
-  flex-direction: column;
-  padding-top: 80px;
-}
-
-.landing-content::before {
-  content: '';
-  position: absolute;
-  inset: 0;
-  background: url('/images/background.svg') no-repeat center top;
-  background-size: cover;
-  pointer-events: none;
-  z-index: 0;
-}
-
-.background-overlay {
-  position: absolute;
-  inset: 0;
-  background: var(--bg);
-  pointer-events: none;
-  z-index: 0;
-}
-
-/* Upload new data button, below the header. */
-.upload-new-data-btn {
-  position: fixed;
-  top: 96px;
-  right: 20px;
-  z-index: 999;
-  background: var(--bg);
 }
 
 .app-main {
-  position: relative;
-  z-index: 1;
   flex: 1;
-  width: 100%;
-  max-width: 1400px;
-  margin: 0 auto;
-  padding: 2rem;
 }
 
 .app-footer {
   position: relative;
-  z-index: 1;
-  display: flex;
-  align-items: center;
-  justify-content: space-between;
-  padding: 2rem 2rem 2rem 4rem;
   border-top: 1px solid var(--border);
-  background: var(--bg);
-  color: var(--text-secondary);
-  font-size: 16px;
-  line-height: 1.25;
 }
 
-.footer-disclaimer-row {
-  order: 2;
-  flex: 1;
-  text-align: center;
+/* On the landing page, the footer floats over the sheets, so the page fits the window. */
+.footer-blur {
+  display: none;
 }
 
-.footer-bottom-row {
-  order: 1;
-  display: contents;
+@media (min-width: 1024px) {
+  .app-landing .app-footer {
+    position: fixed;
+    inset: auto 0 0;
+    z-index: 40;
+    border-top: 0;
+  }
+
+  .app-landing .footer-blur {
+    display: block;
+    position: absolute;
+    inset: -40px 0 0;
+    pointer-events: none;
+  }
+
+  .footer-blur span,
+  .footer-blur::after {
+    position: absolute;
+    inset: 0;
+  }
+
+  .footer-blur span:nth-child(1) {
+    backdrop-filter: blur(2px);
+    -webkit-backdrop-filter: blur(2px);
+    mask-image: linear-gradient(to top, #000 55%, transparent);
+  }
+
+  .footer-blur span:nth-child(2) {
+    backdrop-filter: blur(6px);
+    -webkit-backdrop-filter: blur(6px);
+    mask-image: linear-gradient(to top, #000 40%, transparent 78%);
+  }
+
+  .footer-blur span:nth-child(3) {
+    backdrop-filter: blur(14px);
+    -webkit-backdrop-filter: blur(14px);
+    mask-image: linear-gradient(to top, #000 22%, transparent 55%);
+  }
+
+  .footer-blur::after {
+    content: '';
+    background: linear-gradient(
+      to top,
+      color-mix(in oklab, var(--bg) 86%, transparent),
+      color-mix(in oklab, var(--bg) 50%, transparent) 55%,
+      transparent
+    );
+  }
 }
 
-.footer-links {
-  order: 1;
+.footer-inner {
+  position: relative;
   display: flex;
-  gap: 1.75em;
-}
-
-.footer-copyright {
-  order: 3;
-  flex: 0 0 auto;
-  padding-right: 1rem;
-  text-align: right;
-}
-
-.footer-disclaimer {
+  flex-wrap: wrap;
+  align-items: center;
+  gap: 12px 32px;
+  padding-block: 20px;
+  font-size: 14px;
+  line-height: 20px;
   color: var(--text-faint);
 }
 
-.footer-link {
+.footer-disclaimer {
+  margin-right: auto;
+}
+
+.footer-links {
+  display: flex;
+  gap: 20px;
+}
+
+.footer-links .link {
+  font-weight: 400;
   color: var(--text-secondary);
-  text-decoration: none;
 }
 
-.footer-link:hover {
-  color: var(--accent);
-}
-
-@media (max-width: 768px) {
-  .upload-new-data-btn {
-    display: none;
-  }
-
-  .landing-content {
-    padding-top: 70px;
-  }
-
-  .app-main {
-    padding: 0 16px;
-  }
-
-  .app-footer {
+@media (max-width: 767px) {
+  .footer-inner {
     flex-direction: column;
-    align-items: stretch;
-    gap: 1.75rem;
-    padding: 1.5rem 16px;
-    font-size: 14px;
-  }
-
-  .footer-disclaimer-row {
-    order: 1;
-    width: 100%;
-  }
-
-  .footer-bottom-row {
-    order: 2;
-    display: flex;
-    justify-content: space-between;
-    align-items: center;
-    width: 100%;
+    align-items: flex-start;
   }
 }

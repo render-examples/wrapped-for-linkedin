@@ -2,8 +2,9 @@
  * Types for the story cards.
  */
 
-import type { IconName } from '@components/Icon';
 import type { Badge } from '@utils/badges';
+import type { ColorwayId } from '@/art/palette';
+import type { Print } from '@/wraps/prints';
 
 type CardType =
   | 'total-impressions'
@@ -18,9 +19,11 @@ type CardType =
 
 // Fields shared by most cards. Each card sets only the fields it shows.
 export interface CardData {
+  // The big value, such as "868.2K".
   value?: string;
+  // The label above the value.
   label?: string;
-  icon?: IconName;
+  // One sentence under the value.
   context?: string;
   // Top post card.
   impressions?: string;
@@ -43,9 +46,14 @@ type StoryBadge = Pick<Badge, 'id' | 'name' | 'description' | 'icon'>;
 
 interface CardBase {
   id: string;
+  // A short name, for the story index and screen readers.
   title: string;
-  // CSS color for the card's accent.
-  accent: string;
+  // The card's ground and type.
+  colorway: ColorwayId;
+  // The sheet the card shows: a wrapping paper, or the calendar of the user's year.
+  print: Print;
+  // What the print shows, in a few words. Only prints of the user's data have one.
+  printCaption?: string;
 }
 
 export type ShareableCard = CardBase &

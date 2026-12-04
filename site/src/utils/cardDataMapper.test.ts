@@ -47,7 +47,7 @@ describe('getAudienceSections', () => {
 });
 
 describe('generateShareableCards', () => {
-  it('places the audience card after Industry Insider', () => {
+  it('places the audience card after the top industry card', () => {
     const ids = cardIds(base);
     expect(ids.indexOf('audience-snapshot')).toBe(ids.indexOf('top-industry') + 1);
   });
@@ -68,9 +68,9 @@ describe('generateShareableCards', () => {
     expect(ids.slice(-2)).toEqual(['badges', 'year-summary']);
   });
 
-  it('omits the count in the Network Ninja text', () => {
+  it('compares reach to a venue on the Reach card', () => {
     const card = generateShareableCards(base).find((c) => c.id === 'members-reached');
-    expect(card?.data.context).toBe("You reached 88.1K people. That's like filling AT&T Stadium!");
+    expect(card?.data.context).toBe("That's like filling AT&T Stadium.");
   });
 
   it('counts engagements, not people, on the best month card', () => {
@@ -81,7 +81,27 @@ describe('generateShareableCards', () => {
         { date: '2026-03-02', engagement: 34 },
       ],
     }).find((c) => c.id === 'best-month');
-    expect(card?.data.context).toBe('1,234 engagements on your content');
+    expect(card?.data.value).toBe('March');
+    expect(card?.data.context).toBe('1,234 engagements in March 2026.');
+  });
+
+  it('prints the best month card with a calendar of monthly engagements', () => {
+    const card = generateShareableCards({
+      ...base,
+      engagement_by_day: [
+        { date: '2026-01-15', engagement: 10, impressions: 1_000 },
+        { date: '2026-02-15', engagement: 2_400, impressions: 4_000 },
+      ],
+    }).find((c) => c.id === 'best-month');
+    expect(card?.print).toEqual({
+      calendar: {
+        months: [
+          { label: 'Jan', value: 10, display: '10' },
+          { label: 'Feb', value: 2_400, display: '2.4K' },
+        ],
+        best: 1,
+      },
+    });
   });
 
   it('does not set a background color on cards', () => {
