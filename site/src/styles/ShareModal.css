@@ -3,9 +3,11 @@
   width: calc(100% - 2rem);
   max-width: 650px;
   max-height: 90vh;
+  margin: auto;
   padding: 0;
   overflow-y: auto;
   border: 1px solid var(--border);
+  border-radius: var(--radius-card);
   background: var(--bg);
   color: var(--text);
 }
@@ -32,7 +34,9 @@
   display: flex;
   align-items: center;
   gap: 0.5rem;
-  font-size: 1.25rem;
+  font-size: 24px;
+  line-height: 28px;
+  letter-spacing: -0.02em;
 }
 
 .instructions-check-icon {
@@ -100,6 +104,7 @@
   max-width: 100%;
   margin-top: 0.5rem;
   border: 1px solid var(--border);
+  border-radius: var(--radius-control);
 }
 
 .instruction-images-column {
@@ -117,7 +122,8 @@
 .instructions-disclaimer {
   padding: 1rem;
   border: 1px solid var(--border);
-  background: var(--bg-secondary);
+  border-radius: var(--radius-control);
+  background: var(--bg-inset);
 }
 
 .disclaimer-text {

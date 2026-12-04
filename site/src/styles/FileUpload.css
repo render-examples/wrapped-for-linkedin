@@ -1,216 +1,315 @@
-.file-upload-container {
+/*
+ * The landing page fits the window. Copy on the left; a fanned deck of wrapping paper climbs the
+ * right side on a canvas behind the whole window, passing under the header and footer. Below
+ * 1024px, the page scrolls and the sheets run along a band under the actions.
+ */
+.landing {
+  position: relative;
   display: flex;
-  flex-direction: column;
   align-items: center;
-  justify-content: center;
-  gap: 2.5rem;
-  width: 100%;
-  max-width: 700px;
-  min-height: 60vh;
-  margin: 0 auto;
-  padding: 2rem;
+  min-height: calc(100svh - var(--header-height));
+  overflow: clip;
+  outline: none;
 }
 
-.dropzone,
-.instructions,
-.privacy-disclaimer {
-  display: flex;
-  justify-content: center;
-  align-items: center;
-  width: 100%;
+/* A hint of engineering graph paper, fading in from two opposite corners of the window. */
+.landing-grid {
+  --minor: color-mix(in srgb, var(--grid-ink) 5%, transparent);
+  --major: color-mix(in srgb, var(--grid-ink) 10%, transparent);
+  position: fixed;
+  inset: 0;
+  pointer-events: none;
+  background:
+    linear-gradient(to right, var(--major) 1px, transparent 1px) -1px -1px / 64px 64px,
+    linear-gradient(var(--major) 1px, transparent 1px) -1px -1px / 64px 64px,
+    linear-gradient(to right, var(--minor) 1px, transparent 1px) -1px -1px / 8px 8px,
+    linear-gradient(var(--minor) 1px, transparent 1px) -1px -1px / 8px 8px;
+  mask-image:
+    radial-gradient(ellipse 46% 52% at 0% 0%, #000 10%, transparent 100%),
+    radial-gradient(ellipse 46% 52% at 100% 100%, #000 10%, transparent 100%);
+  animation: grid-in var(--duration-arrive) var(--ease-settle) 200ms both;
+}
+
+@keyframes grid-in {
+  from {
+    opacity: 0;
+  }
+}
+
+.landing-lane {
+  position: absolute;
+  top: 38%;
+  bottom: -6%;
+  /* The lane's center sits at 63% across, or at least 905px in, clear of the copy column. */
+  left: max(26%, calc(1810px - 100%));
+  right: 0;
+  pointer-events: none;
+}
+
+.landing-inner {
+  position: relative;
+  z-index: 2;
+  padding-block: 24px 84px;
+  pointer-events: none;
+}
+
+.landing-inner a,
+.landing-inner button,
+.landing-error {
+  pointer-events: auto;
+}
+
+.landing-copy {
+  display: grid;
+  justify-items: start;
+  gap: 28px;
+  max-width: 620px;
+}
+
+.landing-title {
+  font-size: clamp(48px, min(6.6vw, 12.5vh), 112px);
+  line-height: 0.95;
+  letter-spacing: -0.04em;
+  margin-left: -0.04em;
+  text-wrap: nowrap;
+}
+
+.landing-lede p {
   max-width: 600px;
-  padding: 32px;
-  border: 1px solid var(--border);
-  background: var(--bg);
-}
-
-.dropzone {
-  text-align: center;
-  cursor: pointer;
-  transition: border-color 0.2s ease;
-}
-
-.dropzone.active {
-  border-color: var(--accent);
-}
-
-@media (hover: hover) {
-  .dropzone:hover:not(.disabled) {
-    border-color: var(--accent);
-  }
-}
-
-.dropzone.disabled {
-  opacity: 0.5;
-  cursor: not-allowed;
-}
-
-.dropzone-content {
-  display: flex;
-  flex-direction: column;
-  align-items: center;
-  gap: 1.5rem;
-}
-
-.upload-icon {
-  animation: bounce 2s infinite;
-}
-
-@keyframes bounce {
-  0%,
-  100% {
-    transform: translateY(0);
-  }
-  50% {
-    transform: translateY(-10px);
-  }
-}
-
-.dropzone-text,
-.instructions h3 {
-  font-family: var(--font-heading);
-  font-size: 24px;
-  font-weight: 600;
-  line-height: 1.05;
-  letter-spacing: -0.02em;
-  text-align: center;
-  color: var(--text);
-}
-
-.dropzone-subtext,
-.instructions li,
-.privacy-disclaimer strong {
-  font-size: 18px;
-  font-weight: 400;
-  line-height: 1.38;
-  text-align: center;
+  font-size: 20px;
+  line-height: 28px;
   color: var(--text-secondary);
 }
 
-.dropzone-formats {
-  text-align: center;
+.landing-actions {
+  display: flex;
+  flex-wrap: wrap;
+  gap: 12px;
+  margin-top: 4px;
 }
 
-.privacy-disclaimer-text {
+.button-spinner {
+  width: 14px;
+  height: 14px;
+  border: 1.5px solid currentColor;
+  border-right-color: transparent;
+  border-radius: 50%;
+  animation: spin 0.8s linear infinite;
+}
+
+.landing-hint {
+  margin-top: -14px;
   font-size: 14px;
-  line-height: 1.5;
+  line-height: 20px;
   color: var(--text-faint);
 }
 
-.or-divider {
-  width: fit-content;
-  margin: -0.75rem 0;
-  padding: 4px 24px 6px;
-  border: 1px solid var(--border);
-  background: var(--bg);
+.landing-error {
+  display: flex;
+  align-items: baseline;
+  gap: 16px;
+  max-width: 52ch;
+  padding: 12px 14px;
+  border-radius: var(--radius-control);
+  box-shadow: inset 0 0 0 1px color-mix(in oklab, var(--error) 45%, var(--bg));
+  background: color-mix(in oklab, var(--error) 6%, var(--bg));
+  color: var(--error);
+  font-size: 15px;
+  line-height: 22px;
 }
 
-.instructions {
-  position: relative;
-  flex-direction: column;
-  padding-bottom: 72px;
-  text-align: center;
-}
-
-.instructions h3 {
-  margin-bottom: 1.5rem;
-}
-
-.instructions ol {
-  list-style-position: inside;
-  line-height: 2.2;
-}
-
-.instructions li {
-  margin-bottom: 1rem;
-}
-
-.watch-demo-button {
-  position: absolute;
-  right: 16px;
-  bottom: 16px;
-  padding: 12px 20px;
-  border: 1px solid var(--border);
-  font-size: 14px;
-  text-decoration: none;
-  color: var(--text);
-  transition:
-    border-color 0.2s ease,
-    color 0.2s ease;
-}
-
-@media (hover: hover) {
-  .watch-demo-button:hover {
-    border-color: var(--accent);
-    color: var(--accent);
-  }
-}
-
-.instructions a:not(.watch-demo-button),
-.privacy-disclaimer a {
-  font-size: 18px;
-  line-height: 1.38;
-  text-decoration: none;
-  color: var(--accent);
-}
-
-@media (hover: hover) {
-  .instructions a:not(.watch-demo-button):hover,
-  .privacy-disclaimer a:hover {
-    text-decoration: underline;
-  }
-}
-
-.privacy-disclaimer {
-  flex-direction: column;
-}
-
-.privacy-disclaimer p {
-  text-align: center;
+.landing-error .link {
+  flex: none;
   color: var(--text-secondary);
+  font-size: 14px;
 }
 
-@media (max-width: 768px) {
-  .file-upload-container {
-    min-height: auto;
-    gap: 1.25rem;
-    padding: 2rem 0;
+/* The lane for the sheets below 1024px. */
+.landing-band {
+  display: none;
+}
+
+.landing-foot {
+  display: grid;
+  gap: 20px;
+  width: 100%;
+  margin-top: 28px;
+}
+
+.landing-steps {
+  display: grid;
+  grid-template-columns: repeat(3, minmax(0, 1fr));
+  gap: 16px;
+  max-width: 560px;
+  list-style: none;
+  padding-top: 20px;
+  border-top: 1px solid var(--border);
+}
+
+.landing-steps li {
+  display: flex;
+  gap: 10px;
+  align-items: baseline;
+}
+
+.landing-steps li > span:last-child {
+  display: grid;
+  gap: 2px;
+}
+
+.landing-step-index {
+  flex: none;
+  font-weight: 500;
+  font-size: 15px;
+  color: var(--text-faint);
+  font-variant-numeric: tabular-nums;
+}
+
+.landing-step-title {
+  justify-self: start;
+  font-weight: 500;
+  font-size: 15px;
+  line-height: 22px;
+}
+
+.landing-step-detail {
+  font-size: 14px;
+  line-height: 20px;
+  color: var(--text-faint);
+}
+
+.landing-privacy {
+  max-width: 560px;
+  font-size: 14px;
+  line-height: 20px;
+  color: var(--text-faint);
+}
+
+/*
+ * Dragging a file over the page: the window motif, a hairline frame with corner handles and a
+ * faint engineering grid inside, around the one line that matters.
+ */
+.drop-overlay {
+  position: fixed;
+  inset: 0;
+  z-index: 70;
+  padding: 24px;
+  background: color-mix(in oklab, var(--bg) 84%, transparent);
+  backdrop-filter: blur(6px);
+  -webkit-backdrop-filter: blur(6px);
+  pointer-events: none;
+  animation: lift-in var(--duration-quick) var(--ease-settle) both;
+}
+
+.drop-window {
+  --minor: color-mix(in srgb, var(--grid-ink) 3.5%, transparent);
+  --major: color-mix(in srgb, var(--grid-ink) 8%, transparent);
+  position: relative;
+  display: grid;
+  align-items: end;
+  height: 100%;
+  padding: 48px;
+  border: 1.5px solid color-mix(in srgb, var(--accent) 70%, transparent);
+  background:
+    linear-gradient(to right, var(--major) 1px, transparent 1px) 0 0 / 64px 64px,
+    linear-gradient(var(--major) 1px, transparent 1px) 0 0 / 64px 64px,
+    linear-gradient(to right, var(--minor) 1px, transparent 1px) 0 0 / 8px 8px,
+    linear-gradient(var(--minor) 1px, transparent 1px) 0 0 / 8px 8px;
+}
+
+.drop-window-handle {
+  position: absolute;
+  width: 9px;
+  height: 9px;
+  background: var(--bg);
+  border: 1.5px solid var(--accent);
+}
+
+.drop-window-handle-tl {
+  top: -5px;
+  left: -5px;
+}
+
+.drop-window-handle-tr {
+  top: -5px;
+  right: -5px;
+}
+
+.drop-window-handle-bl {
+  bottom: -5px;
+  left: -5px;
+}
+
+.drop-window-handle-br {
+  bottom: -5px;
+  right: -5px;
+}
+
+.drop-window-title {
+  font-weight: 500;
+  font-size: clamp(56px, 9vw, 160px);
+  line-height: 0.95;
+  letter-spacing: -0.04em;
+  animation: rise var(--duration-arrive) var(--ease-settle) both;
+}
+
+@media (max-width: 1023px) {
+  .landing {
+    align-items: flex-start;
   }
 
-  .dropzone,
-  .instructions,
-  .privacy-disclaimer {
-    padding: 24px;
+  .landing-lane {
+    display: none;
   }
 
-  .instructions {
-    padding-bottom: 72px;
+  .landing-grid {
+    position: absolute;
   }
 
-  .dropzone-text,
-  .instructions h3 {
+  .landing-inner {
+    padding-block: 32px 40px;
+  }
+
+  .landing-copy {
+    max-width: none;
+  }
+
+  .landing-band {
+    display: block;
+    width: 100%;
+    height: min(110vw, 460px);
+    margin-block: -8px -16px;
+  }
+
+  .landing-foot {
+    margin-top: 0;
+  }
+}
+
+@media (max-width: 767px) {
+  .landing-title {
+    text-wrap: balance;
+  }
+
+  .landing-lede p {
     font-size: 18px;
+    line-height: 26px;
   }
 
-  .instructions h3 {
-    margin-bottom: 1rem;
+  .landing-actions {
+    width: 100%;
   }
 
-  .dropzone-subtext,
-  .instructions li,
-  .privacy-disclaimer strong,
-  .instructions a:not(.watch-demo-button),
-  .privacy-disclaimer a {
-    font-size: 14px;
+  .landing-actions .button {
+    flex: 1 1 100%;
   }
 
-  .instructions li {
-    margin-bottom: 0.75rem;
+  .landing-band {
+    height: 420px;
   }
 
-  .watch-demo-button {
-    right: 12px;
-    bottom: 12px;
-    padding: 10px 16px;
+  .landing-steps {
+    grid-template-columns: minmax(0, 1fr);
+    gap: 12px;
   }
 }

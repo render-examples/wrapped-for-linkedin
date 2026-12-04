@@ -1,48 +1,27 @@
-.unified-dashboard {
+.dashboard-replay {
   display: flex;
-  flex-direction: column;
-  gap: 4rem;
-  width: 100%;
-  max-width: 1400px;
-  margin: 0 auto;
-  padding: 2rem 1rem;
+  flex-wrap: wrap;
+  align-items: flex-end;
+  justify-content: space-between;
+  gap: 16px 24px;
+  padding-block: 32px;
+  border-bottom: 1px solid var(--border);
 }
 
-.fallback-section {
-  width: 100%;
-  padding: 2rem;
-  text-align: center;
+.dashboard-replay-title {
+  font-size: 40px;
+  line-height: 44px;
+  letter-spacing: -0.025em;
 }
 
-.fallback-title {
-  margin-bottom: 2rem;
-  font-size: 2.5rem;
+.dashboard-replay-text {
+  margin-top: 6px;
+  font-size: 16px;
+  color: var(--text-secondary);
 }
 
-.empty-state {
-  padding: 3rem 2rem;
-  border: 1px dashed var(--border);
-  color: var(--text-faint);
-}
-
-@keyframes fadeInUp {
-  from {
-    opacity: 0;
-    transform: translateY(20px);
-  }
-  to {
-    opacity: 1;
-    transform: translateY(0);
-  }
-}
-
-.unified-dashboard > * {
-  animation: fadeInUp 0.6s ease-out both;
-}
-
-@media (max-width: 768px) {
-  .unified-dashboard {
-    gap: 3rem;
-    padding: 1rem 0;
+@media (max-width: 767px) {
+  .dashboard-replay .button {
+    width: 100%;
   }
 }

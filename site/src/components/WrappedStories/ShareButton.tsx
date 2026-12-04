@@ -232,22 +232,33 @@ export const ShareButton: React.FC<ShareButtonProps> = ({
       <div className="share-button-container">
         <button
           ref={buttonRef}
-          className="share-button"
+          className="button primary share-button"
           onClick={handleToggleDropdown}
           disabled={isExporting}
-          aria-label="Share and export Wrapped for LinkedIn"
+          aria-haspopup="menu"
           aria-expanded={isDropdownOpen}
           aria-controls={isDropdownOpen ? menuId : undefined}
         >
           {isExporting ? (
             <>
               <span className="share-spinner" />
-              <span>Exporting...</span>
+              <span>Exporting…</span>
             </>
           ) : (
             <>
-              <img src="/images/dashboard/linkedin-logo.png" alt="" className="linkedin-logo-btn" />
               <span>Share</span>
+              <svg
+                className="button-arrow"
+                width="14"
+                height="14"
+                viewBox="0 0 14 14"
+                fill="none"
+                stroke="currentColor"
+                strokeWidth="1.5"
+                aria-hidden="true"
+              >
+                <path d="M3 11 11 3M5 3h6v6" />
+              </svg>
             </>
           )}
         </button>
@@ -267,19 +278,19 @@ export const ShareButton: React.FC<ShareButtonProps> = ({
               onKeyDown={handleMenuKeyDown}
             >
               <button className="dropdown-option" onClick={handlePNGExport}>
-                <img src="/images/share/png-file.png" alt="" className="option-icon" />
-                <div className="option-content">
-                  <div className="option-title">PNG</div>
-                  <div className="option-description">Export current card as a PNG</div>
-                </div>
+                <span className="option-tag">PNG</span>
+                <span className="option-content">
+                  <span className="option-title">This card</span>
+                  <span className="option-description">1080 × 1350, for a LinkedIn post</span>
+                </span>
               </button>
 
               <button className="dropdown-option" onClick={handlePDFExport}>
-                <img src="/images/share/pdf-file.png" alt="" className="option-icon" />
-                <div className="option-content">
-                  <div className="option-title">PDF</div>
-                  <div className="option-description">Export all cards as a single PDF</div>
-                </div>
+                <span className="option-tag">PDF</span>
+                <span className="option-content">
+                  <span className="option-title">All {allCardRefs.length} cards</span>
+                  <span className="option-description">One document, posts as a carousel</span>
+                </span>
               </button>
             </div>
           </>,

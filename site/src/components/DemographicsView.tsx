@@ -8,84 +8,64 @@ interface DemographicsViewProps {
 
 const MAX_ITEMS_PER_CATEGORY = 5;
 
-interface DemographicCategoryProps {
-  title: string;
-  items: DemographicItem[];
-  icon: string;
-}
-
-const DemographicCategory: React.FC<DemographicCategoryProps> = ({ title, items, icon }) => {
+const DemographicCategory: React.FC<{ title: string; items: DemographicItem[] }> = ({
+  title,
+  items,
+}) => {
   const topItems = items.slice(0, MAX_ITEMS_PER_CATEGORY);
-
   if (topItems.length === 0) return null;
+  // Bars are scaled to the category's top item, so the leader always fills the row.
+  const max = Math.max(...topItems.map((item) => item.percentage), 0.0001);
 
   return (
     <div className="demographic-category">
-      <div className="category-header">
-        <img src={icon} alt="" className="category-icon" />
-        <h3 className="mono-label">{title}</h3>
-      </div>
-      <div className="category-items">
-        {topItems.map((item) => (
-          <div key={item.name} className="demographic-item">
-            <div className="item-info">
-              <span className="item-name">{item.name}</span>
-              <span className="item-percentage">{Math.round(item.percentage * 100)}%</span>
-            </div>
-            <div className="item-bar">
-              <div
-                className="item-bar-fill"
-                style={{ width: `${Math.min(item.percentage * 100, 100)}%` }}
+      <h3 className="overline">{title}</h3>
+      <ol className="category-items">
+        {topItems.map((item, index) => (
+          <li key={item.name} className="demographic-item">
+            <span className="item-name">{item.name}</span>
+            <span className="item-percentage">
+              {Math.max(1, Math.round(item.percentage * 100))}%
+            </span>
+            <span className="item-bar" aria-hidden="true">
+              <span
+                className={`item-bar-fill ${index === 0 ? 'is-primary' : ''}`}
+                style={{ width: `${Math.min((item.percentage / max) * 100, 100)}%` }}
               />
-            </div>
-          </div>
+            </span>
+          </li>
         ))}
-      </div>
+      </ol>
     </div>
   );
 };
 
-const CATEGORIES: { key: keyof DemographicInsights; title: string; icon: string }[] = [
-  { key: 'job_titles', title: 'Job titles', icon: '/images/demographics/job-titles.png' },
-  { key: 'locations', title: 'Locations', icon: '/images/demographics/locations.png' },
-  { key: 'industries', title: 'Industries', icon: '/images/demographics/industries.png' },
-  {
-    key: 'seniority',
-    title: 'Seniority levels',
-    icon: '/images/demographics/seniority-levels.png',
-  },
-  { key: 'company_size', title: 'Company size', icon: '/images/demographics/company-size.png' },
-  { key: 'companies', title: 'Companies', icon: '/images/demographics/companies.png' },
+const CATEGORIES: { key: keyof DemographicInsights; title: string }[] = [
+  { key: 'job_titles', title: 'Job titles' },
+  { key: 'locations', title: 'Locations' },
+  { key: 'industries', title: 'Industries' },
+  { key: 'seniority', title: 'Seniority' },
+  { key: 'company_size', title: 'Company size' },
+  { key: 'companies', title: 'Companies' },
 ];
 
 export const DemographicsView: React.FC<DemographicsViewProps> = ({ demographics }) => {
   const hasData = CATEGORIES.some(({ key }) => (demographics[key]?.length ?? 0) > 0);
-
-  if (!hasData) {
-    return (
-      <div className="demographics-view empty-state">
-        <p>No demographic data available</p>
-      </div>
-    );
-  }
+  if (!hasData) return null;
 
   return (
-    <div className="demographics-view">
-      <div className="demographics-header">
-        <p className="section-eyebrow">Your audience</p>
-        <h2 className="section-title">Who saw your posts</h2>
+    <section className="container wrapped-section" aria-labelledby="audience-title">
+      <div className="section-head">
+        <h2 className="section-title" id="audience-title">
+          Who saw your posts
+        </h2>
       </div>
 
       <div className="demographics-grid">
-        {CATEGORIES.map(({ key, title, icon }) => (
-          <DemographicCategory
-            key={key}
-            title={title}
-            items={demographics[key] ?? []}
-            icon={icon}
-          />
+        {CATEGORIES.map(({ key, title }) => (
+          <DemographicCategory key={key} title={title} items={demographics[key] ?? []} />
         ))}
       </div>
-    </div>
+    </section>
   );
 };

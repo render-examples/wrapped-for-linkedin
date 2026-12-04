@@ -16,88 +16,60 @@ export const TopPostsDisplay: React.FC<TopPostsDisplayProps> = ({ posts }) => {
   }
 
   return (
-    <div className="top-posts-section">
-      <div className="section-header">
-        <p className="section-eyebrow">Top posts</p>
-        <h2 className="section-title">What resonated most</h2>
+    <section className="container wrapped-section top-posts-section" aria-labelledby="posts-title">
+      <div className="section-head section-head-split">
+        <div className="section-head">
+          <h2 className="section-title" id="posts-title">
+            Your top posts
+          </h2>
+        </div>
+
+        <details className="metrics-faq">
+          <summary className="faq-summary">Why the numbers differ from LinkedIn</summary>
+          <div className="faq-content">
+            <p>
+              <strong>Time window.</strong> The export covers the last 365 days. Older posts show
+              what they earned inside that window, not their all-time totals.
+            </p>
+            <p>
+              <strong>Engagement types.</strong> The export counts reactions, comments, shares,
+              reposts, and clicks. A post on LinkedIn shows only reactions and comments.
+            </p>
+            <p>
+              <strong>Missing posts.</strong> LinkedIn embeds only public posts. For the rest, you
+              get the numbers from your file and a link to the post.
+            </p>
+          </div>
+        </details>
       </div>
 
-      <details className="metrics-faq">
-        <summary className="faq-summary">FAQ</summary>
-        <div className="faq-content">
-          <div className="faq-item">
-            <p className="faq-question">Why are some posts not found?</p>
-            <p className="faq-answer">
-              LinkedIn only allows public posts to be embedded. For other posts, the app shows your
-              stats from the file and a link to open the post on LinkedIn.
-            </p>
-          </div>
-
-          <div className="faq-item">
-            <p className="faq-question">
-              Why don't my exported numbers match what I see on my LinkedIn posts?
-            </p>
-            <p className="faq-answer">
-              <strong>Time window:</strong> Your LinkedIn export captures the last 365 days of
-              activity only. Older posts display metrics from within this rolling window, not their
-              all-time totals.
-            </p>
-            <p className="faq-answer">
-              <strong>Engagement types:</strong> The export includes all engagement types
-              (reactions, comments, shares, reposts, and clicks), while LinkedIn posts publicly show
-              only reactions and comments.
-            </p>
-          </div>
-        </div>
-      </details>
-
-      <div className="posts-container">
+      <ol className="posts-container">
         {posts.slice(0, MAX_DISPLAYED_POSTS).map((post) => (
-          <div key={post.url} className="post-card">
+          <li key={post.url} className="post-card">
             <div className="post-header">
-              <div className="post-rank-badge">{post.rank}</div>
-              <div className="post-date">{formatDateString(post.publish_date)}</div>
+              <span className="post-rank">{String(post.rank).padStart(2, '0')}</span>
+              <span className="post-date overline">{formatDateString(post.publish_date)}</span>
             </div>
 
             <div className="post-embed-wrapper">
               <PostEmbed url={post.url} title={`LinkedIn post #${post.rank}`} variant="list" />
             </div>
 
-            <div className="top-post-stats">
-              <PostStat
-                icon="/images/dashboard/heart.png"
-                label="Engagements"
-                value={post.engagements}
-              />
+            <dl className="top-post-stats">
+              <div>
+                <dt className="overline">Engagements</dt>
+                <dd>{formatNumber(post.engagements)}</dd>
+              </div>
               {post.impressions !== undefined && post.impressions > 0 && (
-                <PostStat
-                  icon="/images/dashboard/sparkle.png"
-                  label="Impressions"
-                  value={post.impressions}
-                />
+                <div>
+                  <dt className="overline">Impressions</dt>
+                  <dd>{formatNumber(post.impressions)}</dd>
+                </div>
               )}
-            </div>
-          </div>
+            </dl>
+          </li>
         ))}
-      </div>
-    </div>
+      </ol>
+    </section>
   );
 };
-
-interface PostStatProps {
-  icon: string;
-  label: string;
-  value: number;
-}
-
-const PostStat: React.FC<PostStatProps> = ({ icon, label, value }) => (
-  <div className="top-post-stat-box">
-    <div className="top-post-stat-icon">
-      <img src={icon} alt="" />
-    </div>
-    <div className="top-post-stat-info">
-      <div className="top-post-stat-value">{formatNumber(value)}</div>
-      <div className="top-post-stat-label">{label}</div>
-    </div>
-  </div>
-);

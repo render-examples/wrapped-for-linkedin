@@ -1,167 +1,122 @@
 .share-button-wrapper {
   position: relative;
-  display: flex;
-  flex-direction: column;
-  align-items: flex-end;
-  gap: 0.75rem;
 }
 
-.share-button-container {
-  display: flex;
-  align-items: center;
-  justify-content: center;
-}
-
+.share-button-container,
 .share-button {
-  display: flex;
-  align-items: center;
-  justify-content: center;
-  gap: 0.5rem;
-  padding: 8px 14px;
-  border: 1px solid var(--border);
-  background: var(--bg);
-  font-family: var(--font-mono);
-  font-size: 11px;
-  letter-spacing: 0.045em;
-  text-transform: uppercase;
-  color: var(--text);
-  transition:
-    border-color 0.2s ease,
-    color 0.2s ease;
-}
-
-@media (hover: hover) {
-  .share-button:hover:not(:disabled) {
-    border-color: var(--accent);
-    color: var(--accent);
-  }
-}
-
-.share-button:disabled {
-  opacity: 0.7;
-}
-
-.linkedin-logo-btn {
-  width: 1rem;
-  height: 1rem;
-  object-fit: contain;
+  width: 100%;
 }
 
 .share-spinner {
-  display: inline-block;
-  width: 0.9rem;
-  height: 0.9rem;
-  border: 2px solid var(--border);
-  border-top-color: var(--accent);
+  width: 14px;
+  height: 14px;
+  border: 1.5px solid currentColor;
+  border-right-color: transparent;
   border-radius: 50%;
   animation: spin 0.8s linear infinite;
-}
-
-.share-feedback {
-  width: 100%;
-  padding: 0.6rem 0.8rem;
-  font-size: 0.85rem;
-  text-align: center;
-}
-
-.share-feedback-icon {
-  display: inline-block;
-  width: 1.1em;
-  height: 1.1em;
-  margin-right: 0.4em;
-  vertical-align: -0.2em;
-}
-
-.share-feedback.error {
-  border: 1px solid var(--error);
-  color: var(--error);
 }
 
 .share-dropdown-backdrop {
   position: fixed;
   inset: 0;
-  z-index: 9998;
+  z-index: 90;
 }
 
+/* Keep the min-width the same as MENU_WIDTH in menuPosition.ts. */
 .share-dropdown-menu {
   position: fixed;
-  z-index: 9999;
+  z-index: 91;
+  display: grid;
   min-width: 280px;
-  border: 1px solid var(--border);
-  background: var(--bg-secondary);
-  animation: slideDownFade 0.2s ease;
-}
-
-@keyframes slideDownFade {
-  from {
-    opacity: 0;
-    transform: translateY(-10px);
-  }
-  to {
-    opacity: 1;
-    transform: translateY(0);
-  }
+  padding: 4px;
+  border-radius: var(--radius-control);
+  background: var(--bg);
+  box-shadow:
+    inset 0 0 0 1px var(--border-strong),
+    0 12px 32px -12px rgb(32 0 8 / 0.25);
+  animation: lift-in var(--duration-quick) var(--ease-settle) both;
 }
 
 .dropdown-option {
-  display: flex;
+  display: grid;
+  grid-template-columns: 44px 1fr;
   align-items: center;
-  gap: 1rem;
-  width: 100%;
-  padding: 1rem 1.25rem;
-  border-bottom: 1px solid var(--border);
+  gap: 12px;
+  padding: 10px;
+  border-radius: var(--radius-button);
   text-align: left;
-  color: var(--text);
-}
-
-.dropdown-option:last-child {
-  border-bottom: none;
 }
 
 @media (hover: hover) {
   .dropdown-option:hover {
-    background: var(--bg);
+    background: var(--hover-tint);
   }
 }
 
-.option-icon {
-  flex-shrink: 0;
-  height: 2rem;
+.option-tag {
+  display: grid;
+  place-items: center;
+  height: 28px;
+  border-radius: var(--radius-button);
+  box-shadow: inset 0 0 0 1px var(--border-strong);
+  font-family: var(--font-mono);
+  font-weight: 500;
+  font-size: 11px;
+  letter-spacing: 0.02em;
 }
 
 .option-content {
-  display: flex;
-  flex-direction: column;
-  gap: 0.25rem;
+  display: grid;
+  gap: 2px;
 }
 
 .option-title {
-  font-family: var(--font-heading);
-  font-weight: 600;
+  font-weight: 500;
+  font-size: 15px;
+  line-height: 20px;
 }
 
 .option-description {
   font-size: 13px;
+  line-height: 18px;
   color: var(--text-faint);
 }
 
+.share-feedback {
+  display: flex;
+  align-items: flex-start;
+  gap: 8px;
+  margin-top: 12px;
+  font-size: 14px;
+  line-height: 20px;
+}
+
+.share-feedback.error {
+  color: var(--error);
+}
+
+.share-feedback-icon svg {
+  width: 16px;
+  height: 16px;
+  margin-top: 2px;
+}
+
+/* Keep this breakpoint the same as PHONE_MAX_WIDTH in menuPosition.ts. */
 @media (max-width: 480px) {
   .share-dropdown-backdrop {
     background: var(--scrim);
   }
 
-  .share-button {
-    min-height: 44px;
-  }
-
-  /* Show the menu as a bottom sheet. The menu has no inline position on phones. */
   .share-dropdown-menu {
-    bottom: 0;
     left: 0;
     right: 0;
-    min-width: 0;
-    border-width: 1px 0 0;
-    padding-bottom: env(safe-area-inset-bottom);
-    animation: slideUpSheet 0.2s ease;
+    bottom: 0;
+    padding: 12px 12px calc(12px + env(safe-area-inset-bottom));
+    border-radius: var(--radius-card) var(--radius-card) 0 0;
+    animation: slideUpSheet var(--duration-base) var(--ease-settle) both;
+  }
+
+  .dropdown-option {
+    padding: 14px 10px;
   }
 }
