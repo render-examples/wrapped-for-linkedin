@@ -1,4 +1,4 @@
-/* The Sandboxes heading burn (MotionText in the Brand Hub). */
+/* Heading text that burns in, letter by letter. */
 .burn-line {
   display: block;
 }
@@ -8,8 +8,10 @@
   display: inline-block;
 }
 
-/* A letter shows only where its box has background, so the box runs past the line on every side
-   to take in descenders, accents, and overhangs, without moving the letter. */
+/*
+ * A letter shows only where its box has a background. The box extends past the line on all sides
+ * to include descenders, accents, and overhangs. The negative margin keeps the letter in place.
+ */
 .burn .burn-char {
   padding: 0.26em 0.08em;
   margin: -0.26em -0.08em;

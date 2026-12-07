@@ -95,6 +95,7 @@
   grid-template-columns: 56px minmax(0, 1fr);
   height: clamp(300px, 32vw, 420px);
   padding-block: 28px 32px;
+  overflow: hidden;
 }
 
 .month-chart-axis {
@@ -122,10 +123,6 @@
   width: var(--plot-width, 2000px);
   height: 1px;
   background: color-mix(in oklab, var(--text) 8%, var(--bg));
-}
-
-.month-chart {
-  overflow: hidden;
 }
 
 .month-chart-columns {

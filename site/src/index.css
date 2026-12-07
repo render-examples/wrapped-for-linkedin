@@ -1,9 +1,6 @@
 @import '@styles/fonts.css';
 
-/*
- * Design tokens, from the Render brand system: ink on paper. Every neutral is the text mixed into
- * the ground, so they stay one family.
- */
+/* Design tokens from the Render brand system. */
 :root {
   --bg: #f2efec;
   --text: #200008;
@@ -22,6 +19,7 @@
 }
 
 :root {
+  /* Each neutral mixes the text color into the background. */
   --text-secondary: color-mix(in oklab, var(--text) 74%, var(--bg));
   --text-faint: color-mix(in oklab, var(--text) 60%, var(--bg));
   --border: color-mix(in oklab, var(--text) 20%, var(--bg));
@@ -90,8 +88,6 @@ html {
 body {
   min-width: 320px;
   min-height: 100vh;
-  background: var(--bg);
-  color: var(--text);
 }
 
 #root {
@@ -162,10 +158,8 @@ button:disabled {
   white-space: nowrap;
 }
 
-/* Eyebrows, labels, chips: Mono Medium caps. */
-.overline,
-.mono-label,
-.section-eyebrow {
+/* Small labels in mono medium capitals. */
+.overline {
   font-family: var(--font-mono);
   font-weight: 500;
   font-size: 12px;
@@ -173,11 +167,6 @@ button:disabled {
   letter-spacing: 0.02em;
   text-transform: uppercase;
   color: var(--text-faint);
-}
-
-/* The one Iris eyebrow on an expressive surface. */
-.overline-accent {
-  color: var(--accent);
 }
 
 /* Section headings. */
@@ -277,7 +266,7 @@ button:disabled {
 }
 
 .button.primary::before {
-  background: #6c35f5;
+  background: var(--accent);
 }
 
 .button.secondary {
@@ -296,7 +285,7 @@ button:disabled {
   }
 
   .button.primary:hover:not(:disabled) {
-    color: #ffffff;
+    color: var(--accent-text);
   }
 
   .button.secondary:hover:not(:disabled) {
@@ -329,30 +318,7 @@ button:disabled {
   }
 }
 
-/* Small square icon buttons for controls. */
-.icon-button {
-  display: inline-grid;
-  place-items: center;
-  width: 44px;
-  height: 44px;
-  border-radius: var(--radius-control);
-  box-shadow: inset 0 0 0 1px var(--border);
-  color: var(--text);
-}
-
-@media (hover: hover) {
-  .icon-button:hover:not(:disabled) {
-    background: var(--hover-tint);
-    box-shadow: inset 0 0 0 1px var(--border-strong);
-  }
-}
-
-.icon-button svg {
-  width: 18px;
-  height: 18px;
-}
-
-/* Entrances: rise out of a clip, settle, then hold. */
+/* Entrance animations. */
 @keyframes rise {
   from {
     transform: translateY(105%);
@@ -386,19 +352,6 @@ button:disabled {
   to {
     transform: translateY(0);
   }
-}
-
-.rise-line {
-  display: block;
-  overflow: hidden;
-  padding-bottom: 0.08em;
-  margin-bottom: -0.08em;
-}
-
-.rise-line > span {
-  display: block;
-  animation: rise var(--duration-arrive) var(--ease-settle) both;
-  animation-delay: var(--delay, 0ms);
 }
 
 .lift-in {

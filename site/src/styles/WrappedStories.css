@@ -211,8 +211,10 @@
   color: var(--stage-muted);
 }
 
-/* Copy rises out of a clip after the ground wipes, then holds. */
-/* The right padding keeps the mask from cutting off the last glyph, which negative letter-spacing pushes out of the box. */
+/*
+ * Copy rises out of a clip after the ground wipes. The right padding stops the clip from cutting
+ * off the last letter, which negative letter-spacing pushes out of the box.
+ */
 .stage-rise {
   overflow: hidden;
   padding-right: 0.12em;
@@ -222,7 +224,7 @@
 
 .stage-rise > span {
   display: block;
-  animation: rise 1000ms var(--ease-settle) both;
+  animation: rise var(--duration-arrive) var(--ease-settle) both;
   animation-delay: calc(var(--delay, 0ms) + 240ms);
 }
 
@@ -394,7 +396,7 @@
   place-content: center;
   justify-items: center;
   gap: 12px;
-  color: #200008;
+  color: var(--text);
 }
 
 .stage-post .peak-post-fallback-icon svg {
@@ -411,7 +413,7 @@
 
 .stage-post .peak-post-link {
   font-weight: 500;
-  color: #581ccb;
+  color: var(--link);
 }
 
 .stage-post .peak-post-link::after {
@@ -428,7 +430,7 @@
   aspect-ratio: 4 / 5;
   object-fit: cover;
   border-radius: var(--radius-card);
-  animation: lift-in 600ms var(--ease-settle) both;
+  animation: lift-in var(--duration-move) var(--ease-settle) both;
 }
 
 .stage-caption {
@@ -440,7 +442,7 @@
   color: var(--stage-faint);
   white-space: nowrap;
   translate: -50% 0;
-  animation: lift-in 600ms var(--ease-settle) 600ms both;
+  animation: lift-in var(--duration-move) var(--ease-settle) 600ms both;
 }
 
 /* Controls */
@@ -730,9 +732,6 @@
   inset: 0;
   width: 100%;
   height: 100%;
-}
-
-.card-art-image {
   object-fit: cover;
 }
 

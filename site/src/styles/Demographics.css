@@ -47,7 +47,7 @@
   overflow: hidden;
 }
 
-/* One Iris series per chart: the leader of each list. The rest stay neutral. */
+/* The top item in each list uses the accent color. The other items stay neutral. */
 .item-bar-fill {
   display: block;
   height: 100%;

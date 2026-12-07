@@ -1,6 +1,6 @@
 /* The native dialog for the share modals. The browser shows it in the top layer. */
 .share-modal {
-  width: calc(100% - 2rem);
+  width: calc(100% - 32px);
   max-width: 650px;
   max-height: 90vh;
   margin: auto;
@@ -26,31 +26,26 @@
   display: flex;
   align-items: center;
   justify-content: space-between;
-  padding: 1.5rem;
+  padding: 24px;
   border-bottom: 1px solid var(--border);
 }
 
 .instructions-title {
   display: flex;
   align-items: center;
-  gap: 0.5rem;
+  gap: 8px;
   font-size: 24px;
   line-height: 28px;
   letter-spacing: -0.02em;
-}
-
-.instructions-check-icon {
-  width: auto;
-  height: 1.5rem;
 }
 
 .instructions-close-btn {
   display: flex;
   align-items: center;
   justify-content: center;
-  width: 2rem;
-  height: 2rem;
-  font-size: 1.25rem;
+  width: 32px;
+  height: 32px;
+  font-size: 20px;
   color: var(--text-faint);
 }
 
@@ -67,7 +62,7 @@
 }
 
 .instructions-actions {
-  padding: 1.5rem 1.5rem 0;
+  padding: 24px 24px 0;
 }
 
 .btn-share-linkedin {
@@ -75,34 +70,34 @@
 }
 
 .btn-linkedin-icon {
-  width: 1.1rem;
-  height: 1.1rem;
+  width: 17.6px;
+  height: 17.6px;
   object-fit: contain;
 }
 
 .instructions-content {
   display: flex;
   flex-direction: column;
-  gap: 1.5rem;
-  padding: 1.5rem;
+  gap: 24px;
+  padding: 24px;
   color: var(--text-secondary);
 }
 
 .instructions-text,
 .instruction-step {
-  font-size: 1rem;
+  font-size: 16px;
   line-height: 1.6;
 }
 
 .instructions-steps {
   display: flex;
   flex-direction: column;
-  gap: 0.75rem;
+  gap: 12px;
 }
 
 .instruction-image {
   max-width: 100%;
-  margin-top: 0.5rem;
+  margin-top: 8px;
   border: 1px solid var(--border);
   border-radius: var(--radius-control);
 }
@@ -111,7 +106,7 @@
   display: flex;
   flex-direction: column;
   align-items: center;
-  gap: 0.75rem;
+  gap: 12px;
 }
 
 .instruction-images-column .instruction-image {
@@ -120,14 +115,14 @@
 }
 
 .instructions-disclaimer {
-  padding: 1rem;
+  padding: 16px;
   border: 1px solid var(--border);
   border-radius: var(--radius-control);
   background: var(--bg-inset);
 }
 
 .disclaimer-text {
-  font-size: 0.9rem;
+  font-size: 14.4px;
   color: var(--text-faint);
 }
 
@@ -146,11 +141,11 @@
 
   .instructions-header,
   .instructions-content {
-    padding: 1rem;
+    padding: 16px;
   }
 
   .instructions-actions {
-    padding: 1rem 1rem 0;
+    padding: 16px 16px 0;
   }
 
   .instructions-close-btn {

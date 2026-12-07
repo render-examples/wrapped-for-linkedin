@@ -186,8 +186,8 @@
 }
 
 /*
- * Dragging a file over the page: the window motif, a hairline frame with corner handles and a
- * faint engineering grid inside, around the one line that matters.
+ * The overlay that shows when a file is dragged over the page. It has a thin frame with corner
+ * handles and a faint grid inside.
  */
 .drop-overlay {
   position: fixed;

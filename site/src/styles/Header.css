@@ -79,7 +79,6 @@ html[data-header='section'] .header-blur {
   line-height: 24px;
   letter-spacing: -0.01em;
   white-space: nowrap;
-  color: inherit;
 }
 
 .header-chip {
@@ -100,7 +99,6 @@ html[data-header='section'] .header-blur {
   display: inline-flex;
   align-items: center;
   gap: 12px;
-  color: inherit;
   text-decoration: none;
 }
 
