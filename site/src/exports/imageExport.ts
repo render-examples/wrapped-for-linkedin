@@ -26,26 +26,6 @@ function getBackgroundColor(element: HTMLElement): string {
   return ground && ground !== 'rgba(0, 0, 0, 0)' ? ground : style.getPropertyValue('--bg').trim();
 }
 
-/**
- * html-to-image does not render gradient text (`background-clip: text`)
- * correctly. Replace it with solid text in the element's own color.
- * Call this after the clone is in the DOM, so computed styles are available.
- */
-function flattenGradientText(clone: HTMLElement): void {
-  const elements = [clone, ...Array.from(clone.querySelectorAll<HTMLElement>('*'))];
-  for (const el of elements) {
-    const style = getComputedStyle(el);
-    const clip = style.getPropertyValue('-webkit-background-clip') || style.backgroundClip;
-    if (clip !== 'text') {
-      continue;
-    }
-    el.style.setProperty('background', 'none', 'important');
-    el.style.setProperty('-webkit-background-clip', 'border-box', 'important');
-    el.style.setProperty('background-clip', 'border-box', 'important');
-    el.style.setProperty('-webkit-text-fill-color', 'currentColor', 'important');
-  }
-}
-
 function waitForImages(root: HTMLElement): Promise<void> {
   const images = Array.from(root.querySelectorAll('img'));
   return Promise.all(
@@ -116,7 +96,6 @@ export async function exportCardAsImage(element: HTMLElement): Promise<string> {
     const container = mountOffscreen(clone);
 
     try {
-      flattenGradientText(clone);
       await waitForImages(clone);
 
       const dataUrl = await toPng(clone, {

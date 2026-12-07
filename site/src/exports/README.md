@@ -22,9 +22,8 @@ The function does these steps:
 1. Check the cache. The cache key uses a hash of the card HTML.
 2. Clone the card.
 3. Add the clone to a hidden container on the page. Each card's print is an image, a wrap or the best month calendar, so the clone keeps it as is.
-4. Replace gradient text with solid text, because html-to-image does not render `background-clip: text`.
-5. Wait for images to load, then render the PNG.
-6. Store the PNG in the cache and remove the container.
+4. Wait for images to load, then render the PNG.
+5. Store the PNG in the cache and remove the container.
 
 The PNG background is the card's own ground color. The `story-card-export` class turns off the card's entrance animations, so the PNG is the finished frame.
 
