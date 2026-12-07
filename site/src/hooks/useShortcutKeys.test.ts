@@ -62,4 +62,13 @@ describe('isShortcutBlocked', () => {
   it('blocks a key while a modal is open', () => {
     expect(isShortcutBlocked(keyEvent(element([])), doc(true))).toBe(true);
   });
+
+  it('blocks ArrowRight while a menu is open', () => {
+    // A fake document with an open share menu and nothing else.
+    const withMenu = {
+      querySelector: (selector: string) =>
+        selector.split(',').some((part) => part.trim() === '[role="menu"]') ? {} : null,
+    };
+    expect(isShortcutBlocked(keyEvent(element([]), { key: 'ArrowRight' }), withMenu)).toBe(true);
+  });
 });

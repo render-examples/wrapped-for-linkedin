@@ -61,21 +61,45 @@ export const ShareButton: React.FC<ShareButtonProps> = ({
   // The menu is in a portal at the end of the page, so Tab from the button does not reach it.
   useEffect(() => {
     if (isDropdownOpen) {
-      dropdownRef.current?.querySelector('button')?.focus();
+      dropdownRef.current?.querySelector<HTMLElement>('[role="menuitem"]')?.focus();
     }
   }, [isDropdownOpen]);
 
   const closeDropdown = useCallback(() => setIsDropdownOpen(false), []);
 
-  // Close the menu on Escape and return focus to the share button.
-  // Stop the event, so the story viewer does not also handle it.
+  // Close the menu on Escape and return focus to the share button. Move between the items
+  // with the arrow keys, Home, and End. Stop each handled key, so the story viewer ignores it.
   const handleMenuKeyDown = useCallback((event: React.KeyboardEvent) => {
-    if (event.key === 'Escape') {
-      event.stopPropagation();
-      event.preventDefault();
-      setIsDropdownOpen(false);
-      buttonRef.current?.focus();
+    const items = Array.from(
+      dropdownRef.current?.querySelectorAll<HTMLElement>('[role="menuitem"]') ?? [],
+    );
+    const current = items.indexOf(document.activeElement as HTMLElement);
+    let next: number;
+    switch (event.key) {
+      case 'Escape':
+        event.stopPropagation();
+        event.preventDefault();
+        setIsDropdownOpen(false);
+        buttonRef.current?.focus();
+        return;
+      case 'ArrowDown':
+        next = (current + 1) % items.length;
+        break;
+      case 'ArrowUp':
+        next = (current - 1 + items.length) % items.length;
+        break;
+      case 'Home':
+        next = 0;
+        break;
+      case 'End':
+        next = items.length - 1;
+        break;
+      default:
+        return;
     }
+    event.stopPropagation();
+    event.preventDefault();
+    items[next]?.focus();
   }, []);
 
   /**
@@ -270,9 +294,11 @@ export const ShareButton: React.FC<ShareButtonProps> = ({
               className="share-dropdown-menu"
               style={dropdownPosition ?? undefined}
               ref={dropdownRef}
+              role="menu"
+              aria-label="Share"
               onKeyDown={handleMenuKeyDown}
             >
-              <button className="dropdown-option" onClick={handlePNGExport}>
+              <button role="menuitem" className="dropdown-option" onClick={handlePNGExport}>
                 <span className="option-tag">PNG</span>
                 <span className="option-content">
                   <span className="option-title">This card</span>
@@ -280,7 +306,7 @@ export const ShareButton: React.FC<ShareButtonProps> = ({
                 </span>
               </button>
 
-              <button className="dropdown-option" onClick={handlePDFExport}>
+              <button role="menuitem" className="dropdown-option" onClick={handlePDFExport}>
                 <span className="option-tag">PDF</span>
                 <span className="option-content">
                   <span className="option-title">All {allCardRefs.length} cards</span>
