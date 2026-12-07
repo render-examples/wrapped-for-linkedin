@@ -61,8 +61,7 @@ export const FileUpload: React.FC<FileUploadProps> = ({
   const bandRef = useRef<HTMLDivElement>(null);
   const [isReading, setIsReading] = useState(false);
   const [clothUnsupported, setClothUnsupported] = useState(false);
-  // Show the dashboard from the cache when there is cached data.
-  const { save: saveToCache } = useCache(onDataLoaded);
+  const { save: saveToCache } = useCache();
 
   const sampleData = useSampleData(onDataLoaded, (sampleError) => onError(sampleError.message));
 

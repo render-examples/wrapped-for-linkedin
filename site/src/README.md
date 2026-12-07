@@ -74,7 +74,7 @@ src/
 │   ├── pdfExport.ts     # Export cards as PDF
 │   └── imageCache.ts    # Cache for exported images
 ├── hooks/               # React hooks
-│   ├── useCache.ts      # Load, save, and clear cached data
+│   ├── useCache.ts      # Save and clear cached data
 │   ├── useShortcutKeys.ts # Window key shortcuts that skip modals, menus, and text fields
 │   ├── useStoryNavigation.ts # Current story card and moves between cards
 │   ├── useMediaQuery.ts # Whether a media query matches
