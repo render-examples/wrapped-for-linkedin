@@ -26,6 +26,18 @@ const GROUND = BRAND.plum;
 const LOW = mixHex(BRAND.plum, BRAND.paper, 0.14);
 const FONT = '"PP Neue Montreal", "Helvetica Neue", Arial, sans-serif';
 
+// The weights the calendar draws with.
+const FACES = [`500 16px ${FONT}`, `400 16px ${FONT}`];
+
+export function isCalendarFontLoaded(): boolean {
+  return FACES.every((face) => document.fonts.check(face));
+}
+
+/** Load the calendar's web font. Draw the calendar again after this resolves. */
+export async function loadCalendarFont(): Promise<void> {
+  await Promise.all(FACES.map((face) => document.fonts.load(face)));
+}
+
 const canvases = new Map<string, HTMLCanvasElement>();
 
 export function calendarCanvas(
@@ -100,8 +112,7 @@ export function calendarCanvas(
   });
 
   addGrain(ctx, width, height);
-  // Before the web font loads, the canvas falls back to another face. Draw again next time.
-  if (document.fonts.check(labelFont)) canvases.set(key, canvas);
-  else void document.fonts.load(labelFont);
+  // Before the web font loads, the canvas uses a fallback face. Draw again next time.
+  if (isCalendarFontLoaded()) canvases.set(key, canvas);
   return canvas;
 }

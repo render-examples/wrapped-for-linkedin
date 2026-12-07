@@ -17,15 +17,16 @@ export function printCanvas(
     : calendarCanvas(print.calendar, width, height);
 }
 
-const urls = new Map<string, string>();
+// Keyed by canvas, so a calendar drawn again after its font loads gets a new URL.
+const urls = new WeakMap<HTMLCanvasElement, string>();
 
 /** The print as a JPEG data URL, for images and exports. */
 export function printDataUrl(print: Print, width = WRAP_WIDTH, height = WRAP_HEIGHT): string {
-  const key = `${JSON.stringify(print)}@${width}x${height}`;
-  let url = urls.get(key);
+  const canvas = printCanvas(print, width, height);
+  let url = urls.get(canvas);
   if (!url) {
-    url = printCanvas(print, width, height).toDataURL('image/jpeg', 0.9);
-    urls.set(key, url);
+    url = canvas.toDataURL('image/jpeg', 0.9);
+    urls.set(canvas, url);
   }
   return url;
 }

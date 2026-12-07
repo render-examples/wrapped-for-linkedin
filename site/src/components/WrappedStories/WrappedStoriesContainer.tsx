@@ -7,6 +7,7 @@ import { PostEmbed } from '@components/PostEmbed';
 import { Carousel, rectOf } from '@/cloth/choreo';
 import { COLORWAYS } from '@/art/palette';
 import { printCanvas, printDataUrl } from '@/wraps/prints';
+import { isCalendarFontLoaded, loadCalendarFont } from '@/wraps/calendar';
 import type { ShareableCard, ShareInfo } from '@/types/wrappedStories';
 import { isCardNavigationTouch } from '@utils/storyTouch';
 import { useShortcutKeys } from '@/hooks/useShortcutKeys';
@@ -70,6 +71,7 @@ export const WrappedStoriesContainer: React.FC<WrappedStoriesContainerProps> = (
   const visualRef = useRef<HTMLDivElement>(null);
   const [sheetSize, setSheetSize] = useState<{ width: number; height: number } | null>(null);
   const [clothUnsupported, setClothUnsupported] = useState(false);
+  const [calendarFontLoaded, setCalendarFontLoaded] = useState(isCalendarFontLoaded);
 
   // The card before the current one keeps its ground under the wipe.
   const [indices, setIndices] = useState({
@@ -143,17 +145,33 @@ export const WrappedStoriesContainer: React.FC<WrappedStoriesContainerProps> = (
   useEffect(() => carousel.track(rectOf(visualRef)), [carousel]);
   useEffect(() => carousel.goTo(currentIndex), [carousel, currentIndex]);
 
+  // A calendar drawn before its font loads uses a fallback face. Draw it again after the load.
+  useEffect(() => {
+    if (calendarFontLoaded) return;
+    let active = true;
+    loadCalendarFont().then(
+      () => {
+        if (active) setCalendarFontLoaded(true);
+      },
+      (error) => console.warn('Calendar font did not load:', error),
+    );
+    return () => {
+      active = false;
+    };
+  }, [calendarFontLoaded]);
+
   const sources = useMemo(
     () =>
       sheetSize
         ? cards.map((card) => ({
-            key: card.id,
+            // A new key makes the scene replace the texture.
+            key: 'calendar' in card.print && !calendarFontLoaded ? `${card.id}-fallback` : card.id,
             image: printCanvas(card.print),
             width: sheetSize.width,
             height: sheetSize.height,
           }))
         : [],
-    [cards, sheetSize],
+    [cards, sheetSize, calendarFontLoaded],
   );
 
   const handlePauseAutoPlay = useCallback(() => setUserPaused(true), []);
