@@ -43,8 +43,8 @@
   display: flex;
   align-items: center;
   justify-content: center;
-  width: 32px;
-  height: 32px;
+  width: 44px;
+  height: 44px;
   font-size: 20px;
   color: var(--text-faint);
 }
@@ -146,10 +146,5 @@
 
   .instructions-actions {
     padding: 16px 16px 0;
-  }
-
-  .instructions-close-btn {
-    width: 44px;
-    height: 44px;
   }
 }
