@@ -12,7 +12,7 @@ import {
   type SystemIconId,
 } from '@/wraps/glyphData';
 
-export type { GlyphId, ReactionId, SystemIconId };
+export type { ReactionId, SystemIconId };
 
 export type GlyphColors = Partial<Record<GlyphRole, string>> & { line: string };
 
@@ -42,7 +42,7 @@ export const REACTIONS: ReactionId[] = [
   'curious',
 ];
 
-export function isReaction(id: GlyphId): id is ReactionId {
+function isReaction(id: GlyphId): id is ReactionId {
   return id in REACTION_COLORS;
 }
 

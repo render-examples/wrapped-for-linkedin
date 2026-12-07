@@ -1,6 +1,6 @@
 /**
  * Draws sheets of wrapping paper as cloth. A choreography says where each sheet is held every
- * frame (a carousel, a curtain, a single hanging sheet); the scene simulates and draws them.
+ * frame (a carousel, a curtain, or a scatter); the scene simulates and draws them.
  *
  * World units are CSS pixels with the origin at the canvas center and y up, and the camera sits
  * where a sheet flat at z = 0 is drawn at exactly its size on the page.
@@ -8,7 +8,7 @@
 
 import { createProgram } from '@/cloth/gl';
 import { BRAND, hexToRgb } from '@/art/palette';
-import { BREEZE, refine, Sheet, STARCH, type Brush, type Frame } from '@/cloth/sheet';
+import { BREEZE, gridNormals, refine, Sheet, STARCH, type Brush, type Frame } from '@/cloth/sheet';
 
 export interface SheetSource {
   key: string;
@@ -42,6 +42,22 @@ export interface Choreography {
 }
 
 const FOV = (28 * Math.PI) / 180;
+// The projection's scale for FOV: 1 / tan(FOV / 2).
+const FOCAL = 1 / Math.tan(FOV / 2);
+
+const UNIFORMS = [
+  'uViewProj',
+  'uShadowPass',
+  'uShadowDir',
+  'uGroundZ',
+  'uTex',
+  'uEye',
+  'uBack',
+  'uShadowInk',
+  'uShadowAlpha',
+] as const;
+
+type Uniform = (typeof UNIFORMS)[number];
 
 const VERTEX = /* glsl */ `#version 300 es
 in vec3 aPos;
@@ -118,7 +134,7 @@ export class ClothScene {
   private canvas: HTMLCanvasElement;
   private gl: WebGL2RenderingContext;
   private program: WebGLProgram;
-  private u: Record<string, WebGLUniformLocation | null> = {};
+  private u: Record<Uniform, WebGLUniformLocation | null>;
   private drawn: Drawn[] = [];
   private textures = new Map<string, WebGLTexture>();
   private choreography: Choreography | null = null;
@@ -127,7 +143,6 @@ export class ClothScene {
   private time = 0;
   private width = 1;
   private height = 1;
-  private dpr = 1;
   private viewProj = new Float32Array(16);
   private eye = 1;
   private pointer: { x: number; y: number; vx: number; vy: number; at: number } | null = null;
@@ -150,31 +165,23 @@ export class ClothScene {
     this.gl = gl;
     this.program = createProgram(gl, VERTEX, FRAGMENT);
     gl.useProgram(this.program);
-    for (const name of [
-      'uViewProj',
-      'uShadowPass',
-      'uShadowDir',
-      'uGroundZ',
-      'uTex',
-      'uEye',
-      'uBack',
-      'uShadowInk',
-      'uShadowAlpha',
-    ]) {
-      this.u[name] = gl.getUniformLocation(this.program, name);
-    }
+    this.u = Object.fromEntries(
+      UNIFORMS.map((name) => [name, gl.getUniformLocation(this.program, name)]),
+    ) as Record<Uniform, WebGLUniformLocation | null>;
     gl.uniform3fv(this.u.uBack, hexToRgb(BRAND.stone100));
     gl.uniform3fv(this.u.uShadowInk, hexToRgb(BRAND.ink));
     const shadow = [0.18, -0.28, -1];
     const length = Math.hypot(...shadow);
     gl.uniform3f(this.u.uShadowDir, shadow[0] / length, shadow[1] / length, shadow[2] / length);
     gl.uniform1i(this.u.uTex, 0);
-    canvas.addEventListener('webglcontextlost', (event) => {
-      event.preventDefault();
-      this.lost = true;
-      this.stop();
-    });
+    canvas.addEventListener('webglcontextlost', this.onContextLost);
   }
+
+  private onContextLost = (event: Event) => {
+    event.preventDefault();
+    this.lost = true;
+    this.stop();
+  };
 
   get view(): View {
     const { width, height } = this;
@@ -191,12 +198,11 @@ export class ClothScene {
   /** Whether a point in the window, in CSS pixels, is over a sheet on screen. */
   hitTest(x: number, y: number): boolean {
     const origin = this.canvas.getBoundingClientRect();
-    const f = 1 / Math.tan(FOV / 2);
     const project = (p: Float32Array, k: number): [number, number] => {
       const depth = this.eye - p[k + 2];
       return [
-        origin.left + this.width / 2 + (p[k] * f * (this.height / 2)) / depth,
-        origin.top + this.height / 2 - (p[k + 1] * f * (this.height / 2)) / depth,
+        origin.left + this.width / 2 + (p[k] * FOCAL * (this.height / 2)) / depth,
+        origin.top + this.height / 2 - (p[k + 1] * FOCAL * (this.height / 2)) / depth,
       ];
     };
     for (const d of this.drawn) {
@@ -224,7 +230,7 @@ export class ClothScene {
     return false;
   }
 
-  get sheets(): readonly Sheet[] {
+  private get sheets(): readonly Sheet[] {
     return this.drawn.map((d) => d.sheet);
   }
 
@@ -333,17 +339,16 @@ export class ClothScene {
   resize(width: number, height: number) {
     this.width = Math.max(1, width);
     this.height = Math.max(1, height);
-    this.dpr = Math.min(window.devicePixelRatio || 1, 2);
-    this.canvas.width = Math.round(this.width * this.dpr);
-    this.canvas.height = Math.round(this.height * this.dpr);
-    const f = 1 / Math.tan(FOV / 2);
-    this.eye = (this.height / 2) * f;
+    const dpr = Math.min(window.devicePixelRatio || 1, 2);
+    this.canvas.width = Math.round(this.width * dpr);
+    this.canvas.height = Math.round(this.height * dpr);
+    this.eye = (this.height / 2) * FOCAL;
     const near = this.eye * 0.1;
     const far = this.eye * 4;
     const nf = 1 / (near - far);
     const m = new Float32Array(16);
-    m[0] = f / (this.width / this.height);
-    m[5] = f;
+    m[0] = FOCAL / (this.width / this.height);
+    m[5] = FOCAL;
     m[10] = (far + near) * nf;
     m[11] = -1;
     m[14] = 2 * far * near * nf - (far + near) * nf * this.eye;
@@ -397,6 +402,7 @@ export class ClothScene {
   dispose() {
     this.stop();
     this.choreography = null;
+    this.canvas.removeEventListener('webglcontextlost', this.onContextLost);
   }
 
   private brush(): Brush | null {
@@ -435,7 +441,7 @@ export class ClothScene {
   }
 
   /** Draw every sheet flat on its pose, without simulating. For reduced motion. */
-  renderOnce() {
+  private renderOnce() {
     if (this.lost || !this.choreography) return;
     const poses = this.choreography.pose(0, performance.now(), this.view, this.sheets);
     this.drawn.forEach((d, i) => {
@@ -446,7 +452,7 @@ export class ClothScene {
     this.draw();
   }
 
-  clear() {
+  private clear() {
     const { gl } = this;
     gl.viewport(0, 0, this.canvas.width, this.canvas.height);
     gl.clearColor(0, 0, 0, 0);
@@ -497,34 +503,6 @@ export class ClothScene {
   }
 
   private refinedNormals(d: Drawn) {
-    const rx = d.sheet.nx * 2 - 1;
-    const ry = d.sheet.ny * 2 - 1;
-    const p = d.refined;
-    const n = d.normals;
-    for (let j = 0; j < ry; j++) {
-      for (let i = 0; i < rx; i++) {
-        const l = (j * rx + Math.max(i - 1, 0)) * 3;
-        const r = (j * rx + Math.min(i + 1, rx - 1)) * 3;
-        const up = (Math.max(j - 1, 0) * rx + i) * 3;
-        const dn = (Math.min(j + 1, ry - 1) * rx + i) * 3;
-        const ax = p[r] - p[l];
-        const ay = p[r + 1] - p[l + 1];
-        const az = p[r + 2] - p[l + 2];
-        const bx = p[up] - p[dn];
-        const by = p[up + 1] - p[dn + 1];
-        const bz = p[up + 2] - p[dn + 2];
-        let x = ay * bz - az * by;
-        let y = az * bx - ax * bz;
-        let z = ax * by - ay * bx;
-        const length = Math.hypot(x, y, z) || 1;
-        x /= length;
-        y /= length;
-        z /= length;
-        const k = (j * rx + i) * 3;
-        n[k] = x;
-        n[k + 1] = y;
-        n[k + 2] = z;
-      }
-    }
+    gridNormals(d.refined, d.normals, d.sheet.nx * 2 - 1, d.sheet.ny * 2 - 1);
   }
 }

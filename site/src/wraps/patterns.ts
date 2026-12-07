@@ -3,8 +3,8 @@
  * Some repeat LinkedIn's reactions, some set its system icons on colored shapes, and the rest
  * are abstract.
  *
- * Wraps draw once into a canvas and are cached. The cloth uses the canvas as a texture, and the
- * share cards use its data URL.
+ * Wraps draw once into a canvas and are cached. The cloth uses the canvas as a texture, and
+ * `prints.ts` turns it into a data URL for the share cards.
  */
 
 import { BRAND, mixHex } from '@/art/palette';
@@ -46,10 +46,12 @@ interface Wrap {
 
 export const WRAP_WIDTH = 1024;
 export const WRAP_HEIGHT = 1280;
+// Width over height of a wrap. Sheets use it so their prints are not stretched.
+export const WRAP_ASPECT = WRAP_WIDTH / WRAP_HEIGHT;
 
 const { ink, paper } = BRAND;
 
-export function seeded(seed: number): () => number {
+function seeded(seed: number): () => number {
   let a = seed >>> 0;
   return () => {
     a = (a + 0x6d2b79f5) >>> 0;
@@ -84,6 +86,11 @@ function halfDrop(
   }
 }
 
+// `n` wrapped into 0 to `length` - 1, also for negative `n`.
+function cycle(n: number, length: number): number {
+  return ((n % length) + length) % length;
+}
+
 function dot(ctx: Ctx, x: number, y: number, r: number) {
   ctx.beginPath();
   ctx.arc(x, y, r, 0, Math.PI * 2);
@@ -102,7 +109,7 @@ function reactionWrap(ground: string, ids: ReactionId[], across: number, filler?
         halfDrop(w, cols, rows, h, (x, y) => dot(ctx, x + cell / 2, y, cell * 0.045));
       }
       halfDrop(w, cols, rows, h, (x, y, col, row) => {
-        const id = ids[(((col + row * 2) % ids.length) + ids.length) % ids.length];
+        const id = ids[cycle(col + row * 2, ids.length)];
         const angle = (random() - 0.5) * 0.45;
         drawGlyph(ctx, id, x, y, cell * 0.82, REACTION_COLORS[id], { angle });
       });
@@ -245,7 +252,7 @@ const WRAPS: Record<WrapId, Wrap> = {
       const rows = Math.round(h / cell);
       const fills = [BRAND.sky, BRAND.lime, BRAND.pink];
       halfDrop(w, cols, rows, h, (x, y, col, row) => {
-        globe(ctx, x, y, cell * 0.3, fills[(((col + row) % 3) + 3) % 3], BRAND.iris900);
+        globe(ctx, x, y, cell * 0.3, fills[cycle(col + row, fills.length)], BRAND.iris900);
         pin(ctx, x + cell * 0.5, y - cell * 0.08, cell * 0.075, BRAND.vermilion, BRAND.iris900);
       });
     },
@@ -366,17 +373,18 @@ const WRAPS: Record<WrapId, Wrap> = {
   },
 };
 
+const GRAIN_SIZE = 256;
 let grainTile: HTMLCanvasElement | null = null;
 
 // Print grain: a tile of light and dark specks.
 function grain(): HTMLCanvasElement {
   if (grainTile) return grainTile;
   grainTile = document.createElement('canvas');
-  grainTile.width = grainTile.height = 256;
+  grainTile.width = grainTile.height = GRAIN_SIZE;
   const ctx = grainTile.getContext('2d')!;
-  const image = ctx.createImageData(256, 256);
+  const image = ctx.createImageData(GRAIN_SIZE, GRAIN_SIZE);
   const random = seeded(7);
-  for (let i = 0; i < 256 * 256; i++) {
+  for (let i = 0; i < GRAIN_SIZE * GRAIN_SIZE; i++) {
     const n = (random() + random() + random()) / 3 - 0.5;
     const v = n > 0 ? 255 : 0;
     image.data[i * 4] = image.data[i * 4 + 1] = image.data[i * 4 + 2] = v;
@@ -397,11 +405,6 @@ export function addGrain(ctx: Ctx, width: number, height: number) {
 }
 
 const canvases = new Map<string, HTMLCanvasElement>();
-const urls = new Map<WrapId, string>();
-
-export function wrapGround(id: WrapId): string {
-  return WRAPS[id].ground;
-}
 
 /**
  * The wrap drawn at a size, WRAP_WIDTH × WRAP_HEIGHT by default. `density` multiplies how many
@@ -427,14 +430,4 @@ export function wrapCanvas(
   addGrain(ctx, width, height);
   canvases.set(key, canvas);
   return canvas;
-}
-
-/** The wrap as a JPEG data URL, for images and exports. */
-export function wrapDataUrl(id: WrapId): string {
-  let url = urls.get(id);
-  if (!url) {
-    url = wrapCanvas(id).toDataURL('image/jpeg', 0.9);
-    urls.set(id, url);
-  }
-  return url;
 }

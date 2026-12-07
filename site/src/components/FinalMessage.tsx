@@ -5,7 +5,7 @@ import { rectOf, Scatter, type Slot } from '@/cloth/choreo';
 import { BRAND } from '@/art/palette';
 import { useMediaQuery } from '@/hooks/useMediaQuery';
 import { currentYear } from '@utils/currentYear';
-import { wrapCanvas, type WrapId } from '@/wraps/patterns';
+import { WRAP_ASPECT, wrapCanvas, type WrapId } from '@/wraps/patterns';
 import '@styles/FinalMessage.css';
 
 interface FinalMessageProps {
@@ -89,7 +89,12 @@ export const FinalMessage: React.FC<FinalMessageProps> = ({ onUploadNewData }) =
       base
         ? tosses.map(([id, scale]) => {
             const height = Math.round(base * scale);
-            return { key: id, image: wrapCanvas(id), width: Math.round(height * 0.8), height };
+            return {
+              key: id,
+              image: wrapCanvas(id),
+              width: Math.round(height * WRAP_ASPECT),
+              height,
+            };
           })
         : [],
     [base, tosses],

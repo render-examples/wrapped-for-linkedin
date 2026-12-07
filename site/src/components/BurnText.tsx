@@ -4,6 +4,8 @@ import '@styles/BurnText.css';
 
 // The most a title's letters take to arrive, whatever its length.
 const SPREAD_MS = 760;
+// The longest delay between one letter and the next.
+const MAX_STEP_MS = 24;
 
 interface BurnTextProps {
   // Lines of the heading.
@@ -25,7 +27,7 @@ export const BurnText: React.FC<BurnTextProps> = ({ lines, burn, delay = 0, play
   const ref = useRef<HTMLSpanElement>(null);
   const reduced = usePrefersReducedMotion();
   const count = lines.join('').replace(/\s/g, '').length;
-  const step = Math.min(24, SPREAD_MS / Math.max(1, count));
+  const step = Math.min(MAX_STEP_MS, SPREAD_MS / Math.max(1, count));
 
   useEffect(() => {
     const element = ref.current;

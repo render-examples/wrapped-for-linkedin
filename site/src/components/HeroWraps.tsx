@@ -1,7 +1,7 @@
 import React, { useEffect, useMemo, useState } from 'react';
-import { ClothCanvas } from '@components/ClothCanvas';
+import { CLOTH_CONTROLS, ClothCanvas } from '@components/ClothCanvas';
 import { Carousel, rectOf } from '@/cloth/choreo';
-import { wrapCanvas, type WrapId } from '@/wraps/patterns';
+import { WRAP_ASPECT, wrapCanvas, type WrapId } from '@/wraps/patterns';
 
 // The order the sheets come by in: mostly reactions, with icon prints and abstract ones between.
 const HERO_WRAPS: WrapId[] = [
@@ -53,7 +53,7 @@ export const HeroWraps: React.FC<HeroWrapsProps> = ({ laneRef, compact, onUnsupp
       setSize((current) =>
         current && Math.abs(current.height - sheetHeight) < 8
           ? current
-          : { width: Math.round(sheetHeight * 0.8), height: sheetHeight },
+          : { width: Math.round(sheetHeight * WRAP_ASPECT), height: sheetHeight },
       );
     });
     observer.observe(lane);
@@ -131,7 +131,7 @@ export const HeroWraps: React.FC<HeroWrapsProps> = ({ laneRef, compact, onUnsupp
       if (event.button !== 0) return;
       const target = event.target as Element;
       if (!target.closest('.landing')) return;
-      if (target.closest('a, button, input, label, [role="alert"]')) return;
+      if (target.closest(CLOTH_CONTROLS)) return;
       start = { x: event.clientX, y: event.clientY, onSheet: root.dataset.cloth === 'grab' };
       last = { x: event.clientX, y: event.clientY, t: event.timeStamp };
       claimed = false;

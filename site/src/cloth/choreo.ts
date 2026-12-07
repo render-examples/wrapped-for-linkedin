@@ -3,7 +3,7 @@
  * moves, the cloth trails and billows behind it, then settles.
  */
 
-import type { Frame, Sheet } from '@/cloth/sheet';
+import { flatFrame, type Frame, type Sheet } from '@/cloth/sheet';
 import type { Choreography, SheetPose, View } from '@/cloth/scene';
 
 /** A box on the page, in CSS pixels in the window. */
@@ -35,7 +35,7 @@ const normalize = (v: Vec): Vec => {
  * A sheet's axes for a direction on the page, leaned back by `lean` and turned by `turn`
  * (radians). The sheet's across axis runs along the direction.
  */
-export function basis(angle: number, lean: number, turn: number): Pick<Frame, 'u' | 'v' | 'n'> {
+function basis(angle: number, lean: number, turn: number): Pick<Frame, 'u' | 'v' | 'n'> {
   const u0: Vec = [Math.cos(angle), Math.sin(angle), 0];
   const v0: Vec = [-Math.sin(angle), Math.cos(angle), 0];
   // Lean: the top tips away from the viewer.
@@ -65,12 +65,8 @@ function offscreen(x: number, y: number, sheet: Sheet, view: View): boolean {
   return Math.abs(x) > view.width / 2 + reach || Math.abs(y) > view.height / 2 + reach;
 }
 
-function flat(): Frame {
-  return { c: [0, 0, 0], u: [1, 0, 0], v: [0, 1, 0], n: [0, 0, 1] };
-}
-
 const hidden = (sheets: readonly Sheet[]): SheetPose[] =>
-  sheets.map(() => ({ frame: flat(), visible: false }));
+  sheets.map(() => ({ frame: flatFrame(0, 0), visible: false }));
 
 interface CarouselOptions {
   // The lane the sheets travel along. Set it later with track().
@@ -369,6 +365,8 @@ export class Curtain implements Choreography {
   private start: number | null = null;
   private covered = false;
   private done = false;
+  // Timings, in seconds: a layer's sweep in, the hold while the page is covered, a layer's peel
+  // away, and the delay between layers.
   static readonly IN = 0.72;
   static readonly HOLD = 0.16;
   static readonly OUT = 0.78;

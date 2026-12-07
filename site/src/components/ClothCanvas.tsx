@@ -18,7 +18,7 @@ interface ClothCanvasProps {
 }
 
 // Over these, the pointer means the control, not the sheet under it.
-const CONTROLS = 'a, button, input, label, [role="alert"]';
+export const CLOTH_CONTROLS = 'a, button, input, label, [role="alert"]';
 
 /**
  * A canvas of cloth sheets. It fills its parent (or the window) and ignores the pointer itself;
@@ -70,14 +70,14 @@ export const ClothCanvas: React.FC<ClothCanvasProps> = ({
     observer.observe(canvas);
 
     const root = document.documentElement;
+    const overSheet = (event: PointerEvent) =>
+      !(event.target as Element).closest?.(CLOTH_CONTROLS) &&
+      scene.hitTest(event.clientX, event.clientY);
     const move = (event: PointerEvent) => {
       if (event.pointerType === 'touch') return;
       scene.movePointer(event.clientX, event.clientY);
       if (isGrabbable() && root.dataset.cloth !== 'grabbing') {
-        const over =
-          !(event.target as Element).closest?.(CONTROLS) &&
-          scene.hitTest(event.clientX, event.clientY);
-        root.dataset.cloth = over ? 'grab' : '';
+        root.dataset.cloth = overSheet(event) ? 'grab' : '';
       }
     };
     const leave = () => {
@@ -88,10 +88,7 @@ export const ClothCanvas: React.FC<ClothCanvasProps> = ({
     // capture phase, so it runs before the choreography's own press handler.
     const press = (event: PointerEvent) => {
       if (!isGrabbable() || event.pointerType === 'touch') return;
-      const over =
-        !(event.target as Element).closest?.(CONTROLS) &&
-        scene.hitTest(event.clientX, event.clientY);
-      root.dataset.cloth = over ? 'grab' : '';
+      root.dataset.cloth = overSheet(event) ? 'grab' : '';
     };
     window.addEventListener('pointermove', move);
     window.addEventListener('pointerdown', press, { capture: true });
@@ -126,7 +123,9 @@ export const ClothCanvas: React.FC<ClothCanvasProps> = ({
   return (
     <canvas
       ref={canvasRef}
-      className={`cloth-canvas ${fixed ? 'cloth-canvas-fixed' : ''} ${className ?? ''}`}
+      className={['cloth-canvas', fixed && 'cloth-canvas-fixed', className]
+        .filter(Boolean)
+        .join(' ')}
       aria-hidden="true"
     />
   );

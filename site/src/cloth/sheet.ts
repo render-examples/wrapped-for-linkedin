@@ -61,13 +61,13 @@ export function flatFrame(x: number, y: number, z = 0): Frame {
 export class Sheet {
   readonly nx: number;
   readonly ny: number;
-  readonly count: number;
+  private readonly count: number;
   readonly w: number;
   readonly h: number;
   readonly pos: Float32Array;
   private readonly prev: Float32Array;
   private readonly vel: Float32Array;
-  readonly normal: Float32Array;
+  private readonly normal: Float32Array;
   private readonly home: Float32Array;
   private readonly inv: Float32Array;
   private readonly gust: Float32Array;
@@ -322,32 +322,36 @@ export class Sheet {
     this.frame = frame;
   }
 
-  computeNormals() {
-    const { pos, normal, nx, ny } = this;
-    for (let j = 0; j < ny; j++) {
-      for (let i = 0; i < nx; i++) {
-        const l = (j * nx + Math.max(i - 1, 0)) * 3;
-        const r = (j * nx + Math.min(i + 1, nx - 1)) * 3;
-        const up = (Math.max(j - 1, 0) * nx + i) * 3;
-        const dn = (Math.min(j + 1, ny - 1) * nx + i) * 3;
-        const ax = pos[r] - pos[l];
-        const ay = pos[r + 1] - pos[l + 1];
-        const az = pos[r + 2] - pos[l + 2];
-        const bx = pos[up] - pos[dn];
-        const by = pos[up + 1] - pos[dn + 1];
-        const bz = pos[up + 2] - pos[dn + 2];
-        let x = ay * bz - az * by;
-        let y = az * bx - ax * bz;
-        let z = ax * by - ay * bx;
-        const length = Math.hypot(x, y, z) || 1;
-        x /= length;
-        y /= length;
-        z /= length;
-        const k = (j * nx + i) * 3;
-        normal[k] = x;
-        normal[k + 1] = y;
-        normal[k + 2] = z;
-      }
+  private computeNormals() {
+    gridNormals(this.pos, this.normal, this.nx, this.ny);
+  }
+}
+
+/**
+ * Normals for a grid of points, `nx` across and `ny` down, from central differences. Writes into
+ * `out`, which has the same layout as `pos`.
+ */
+export function gridNormals(pos: Float32Array, out: Float32Array, nx: number, ny: number) {
+  for (let j = 0; j < ny; j++) {
+    for (let i = 0; i < nx; i++) {
+      const l = (j * nx + Math.max(i - 1, 0)) * 3;
+      const r = (j * nx + Math.min(i + 1, nx - 1)) * 3;
+      const up = (Math.max(j - 1, 0) * nx + i) * 3;
+      const dn = (Math.min(j + 1, ny - 1) * nx + i) * 3;
+      const ax = pos[r] - pos[l];
+      const ay = pos[r + 1] - pos[l + 1];
+      const az = pos[r + 2] - pos[l + 2];
+      const bx = pos[up] - pos[dn];
+      const by = pos[up + 1] - pos[dn + 1];
+      const bz = pos[up + 2] - pos[dn + 2];
+      const x = ay * bz - az * by;
+      const y = az * bx - ax * bz;
+      const z = ax * by - ay * bx;
+      const length = Math.hypot(x, y, z) || 1;
+      const k = (j * nx + i) * 3;
+      out[k] = x / length;
+      out[k + 1] = y / length;
+      out[k + 2] = z / length;
     }
   }
 }
