@@ -12,7 +12,7 @@ import {
   formatNumber,
   getWrappedYear,
 } from '@utils/formatters';
-import { getEarnedBadges } from '@utils/badges';
+import { getEarnedBadges, type Badge } from '@utils/badges';
 import { getMonthlySeries, type MonthPoint } from '@utils/monthlySeries';
 
 const AUDIENCE_ITEMS_PER_SECTION = 3;
@@ -61,8 +61,12 @@ export function getSummaryMetrics(data: CardData): { label: string; value?: stri
 /**
  * Make the shareable cards from parsed Excel data.
  * The cards are in story order. Cards without data are skipped.
+ * Pass the earned badges if the caller already has them.
  */
-export function generateShareableCards(data: ParsedExcelData): ShareableCard[] {
+export function generateShareableCards(
+  data: ParsedExcelData,
+  badges: Badge[] = getEarnedBadges(data),
+): ShareableCard[] {
   const cards: ShareableCard[] = [];
   const discovery = data.discovery_data;
   const year = getWrappedYear(discovery);
@@ -202,7 +206,6 @@ export function generateShareableCards(data: ParsedExcelData): ShareableCard[] {
     });
   }
 
-  const badges = getEarnedBadges(data);
   if (badges.length > 0) {
     cards.push({
       id: 'badges',

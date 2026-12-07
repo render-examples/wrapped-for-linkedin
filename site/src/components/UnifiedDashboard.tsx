@@ -27,12 +27,12 @@ export const UnifiedDashboard: React.FC<UnifiedDashboardProps> = ({ data, onUplo
   const compact = useMediaQuery('(max-width: 1023px)');
   const [storiesOpen, setStoriesOpen] = useState(true);
 
-  const wrappedCards = useMemo(
-    () => (discoveryData ? generateShareableCards(data) : []),
-    [data, discoveryData],
-  );
-
   const earnedBadges = useMemo(() => getEarnedBadges(data), [data]);
+
+  const wrappedCards = useMemo(
+    () => (discoveryData ? generateShareableCards(data, earnedBadges) : []),
+    [data, discoveryData, earnedBadges],
+  );
   const year = getWrappedYear(discoveryData);
 
   const shareInfo = useMemo<ShareInfo>(
