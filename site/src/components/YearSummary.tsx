@@ -1,4 +1,4 @@
-import React, { useMemo, useState } from 'react';
+import React, { useId, useMemo, useState } from 'react';
 import { calculateBestMonth } from '@utils/bestMonthCalculator';
 import { formatDate, formatNumber, getWrappedYear } from '@utils/formatters';
 import { getMonthlySeries, type MonthPoint } from '@utils/monthlySeries';
@@ -82,6 +82,8 @@ export const YearSummary: React.FC<YearSummaryProps> = ({ discovery, engagementB
   const bestMonth = engagementByDay?.length ? calculateBestMonth(engagementByDay) : null;
   const months = useMemo(() => getMonthlySeries(engagementByDay), [engagementByDay]);
   const [metric, setMetric] = useState<Metric>('impressions');
+  // A unique name keeps the radios in one group per instance.
+  const metricGroup = useId();
 
   const metrics: Kpi[] = [
     ['Total impressions', formatNumber(discovery.total_impressions || 0)],
@@ -117,19 +119,22 @@ export const YearSummary: React.FC<YearSummaryProps> = ({ discovery, engagementB
       {months.length > 1 && (
         <figure className="year-figure">
           <div className="year-toolbar">
-            <div className="segmented" role="radiogroup" aria-label="Measure">
+            <fieldset className="segmented">
+              <legend className="visually-hidden">Measure</legend>
               {METRICS.map(({ id, label }) => (
-                <button
-                  key={id}
-                  role="radio"
-                  aria-checked={metric === id}
-                  className={metric === id ? 'is-selected' : undefined}
-                  onClick={() => setMetric(id)}
-                >
+                <label key={id}>
+                  <input
+                    type="radio"
+                    name={metricGroup}
+                    className="visually-hidden"
+                    value={id}
+                    checked={metric === id}
+                    onChange={() => setMetric(id)}
+                  />
                   {label}
-                </button>
+                </label>
               ))}
-            </div>
+            </fieldset>
             <figcaption className="year-caption">
               {METRICS.find((m) => m.id === metric)?.label} by month, {months[0].long} to{' '}
               {months[months.length - 1].long}
