@@ -13,6 +13,8 @@ interface YearSummaryProps {
 
 type Metric = 'impressions' | 'engagements';
 
+type Kpi = [label: string, value: string];
+
 const METRICS: { id: Metric; label: string }[] = [
   { id: 'impressions', label: 'Impressions' },
   { id: 'engagements', label: 'Engagements' },
@@ -33,10 +35,12 @@ function ticksFor(max: number): number[] {
 /** Months as columns. The best month takes the accent; the rest stay neutral. */
 const MonthChart: React.FC<{ months: MonthPoint[]; metric: Metric }> = ({ months, metric }) => {
   const values = months.map((month) => month[metric]);
-  const ticks = ticksFor(Math.max(...values));
+  const max = Math.max(...values);
+  const ticks = ticksFor(max);
   const top = ticks[ticks.length - 1] || 1;
-  const best = values.indexOf(Math.max(...values));
+  const best = values.indexOf(max);
   return (
+    // The key remounts the chart when the metric changes, so the bars grow in again.
     <div className="month-chart" key={metric}>
       <div className="month-chart-axis" aria-hidden="true">
         {ticks.map((tick) => (
@@ -79,12 +83,12 @@ export const YearSummary: React.FC<YearSummaryProps> = ({ discovery, engagementB
   const months = useMemo(() => getMonthlySeries(engagementByDay), [engagementByDay]);
   const [metric, setMetric] = useState<Metric>('impressions');
 
-  const metrics: [string, string][] = [
+  const metrics: Kpi[] = [
     ['Total impressions', formatNumber(discovery.total_impressions || 0)],
     ['People reached', formatNumber(discovery.members_reached || 0)],
     ['New followers', formatNumber(discovery.new_followers || 0)],
     ['Total engagements', formatNumber(discovery.total_engagements || 0)],
-    ...(bestMonth ? [['Best month', bestMonth.monthYear] as [string, string]] : []),
+    ...(bestMonth ? [['Best month', bestMonth.monthYear] satisfies Kpi] : []),
     ['Median daily impressions', formatNumber(discovery.median_daily_impressions || 0)],
   ];
 

@@ -19,22 +19,11 @@ const EXPORT_CSS_HEIGHT = (EXPORT_CSS_WIDTH * EXPORT_HEIGHT) / EXPORT_WIDTH;
 const EXPORT_PIXEL_RATIO = EXPORT_WIDTH / EXPORT_CSS_WIDTH;
 const EXPORT_ZINDEX = 999999;
 
-// Elements that only make sense on screen.
-const SCREEN_ONLY_SELECTORS = ['.share-button-wrapper', '.card-logo'].join(', ');
-
 // Each card has its own ground. Fall back to the page background from the `--bg` token.
 function getBackgroundColor(element: HTMLElement): string {
   const style = getComputedStyle(element);
   const ground = style.backgroundColor;
   return ground && ground !== 'rgba(0, 0, 0, 0)' ? ground : style.getPropertyValue('--bg').trim();
-}
-
-// Remove screen-only elements and mark the clone for export-only layout.
-function prepareCloneContent(clone: HTMLElement): void {
-  clone.querySelectorAll(SCREEN_ONLY_SELECTORS).forEach((el) => el.remove());
-
-  clone.classList.remove('previous');
-  clone.classList.add('active', 'story-card-export');
 }
 
 /**
@@ -123,7 +112,7 @@ export async function exportCardAsImage(element: HTMLElement): Promise<string> {
     }
 
     const clone = element.cloneNode(true) as HTMLElement;
-    prepareCloneContent(clone);
+    clone.classList.add('story-card-export');
     const container = mountOffscreen(clone);
 
     try {

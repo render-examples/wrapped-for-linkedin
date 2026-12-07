@@ -20,7 +20,7 @@ The PNG is 1080 × 1350 on every device. The function lays out a clone of the ca
 The function does these steps:
 
 1. Check the cache. The cache key uses a hash of the card HTML.
-2. Clone the card and remove screen-only elements.
+2. Clone the card.
 3. Add the clone to a hidden container on the page. Each card's print is an image, a wrap or the best month calendar, so the clone keeps it as is.
 4. Replace gradient text with solid text, because html-to-image does not render `background-clip: text`.
 5. Wait for images to load, then render the PNG.

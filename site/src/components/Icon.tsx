@@ -1,16 +1,10 @@
 import React from 'react';
 import {
-  Briefcase,
-  CalendarBlank,
-  Confetti,
   Fire,
   Handshake,
   IconBase,
   PushPin,
   RocketLaunch,
-  Sparkle,
-  UsersThree,
-  WarningCircle,
   X,
   XCircle,
   type Icon as PhosphorIcon,
@@ -82,18 +76,12 @@ Gem.displayName = 'Gem';
 
 // Data files keep icon names as strings. This map turns a name into an icon.
 const ICONS = {
-  briefcase: Briefcase,
-  calendar: CalendarBlank,
-  confetti: Confetti,
   fire: Fire,
   gem: Gem,
   handshake: Handshake,
   pin: PushPin,
   rocket: RocketLaunch,
-  sparkle: Sparkle,
   thought: ThoughtBubble,
-  users: UsersThree,
-  warning: WarningCircle,
   close: X,
   error: XCircle,
 } satisfies Record<string, PhosphorIcon>;

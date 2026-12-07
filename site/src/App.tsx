@@ -17,6 +17,12 @@ import '@/App.css';
 // The page the curtain uncovers: the cards for some data, or the landing page.
 type Next = { data: ParsedExcelData | null };
 
+const FOOTER_LINKS = [
+  { label: 'X', href: 'https://x.com/render' },
+  { label: 'LinkedIn', href: 'https://www.linkedin.com/company/renderco' },
+  { label: 'GitHub', href: 'https://github.com/render-examples/wrapped-for-linkedin' },
+];
+
 function App() {
   // Read the cache before the first render, so a reload goes straight back to the cards.
   const [data, setData] = useState<ParsedExcelData | null>(
@@ -59,9 +65,11 @@ function App() {
     window.scrollTo(0, 0);
   }, [curtain]);
 
+  const dismissError = useCallback(() => setError(null), []);
+
   const handleLogoClick = () => {
     if (data) handleClearCache();
-    else setError(null);
+    else dismissError();
   };
 
   // Escape returns to the home page. It does nothing while a modal or menu has the key.
@@ -95,7 +103,7 @@ function App() {
               onDataLoaded={handleDataLoaded}
               onError={setError}
               error={error}
-              onDismissError={() => setError(null)}
+              onDismissError={dismissError}
             />
           )}
         </ErrorBoundary>
@@ -112,30 +120,17 @@ function App() {
             Wrapped for LinkedIn is not affiliated with LinkedIn or Microsoft.
           </p>
           <nav className="footer-links" aria-label="Render and the project">
-            <a
-              className="link link-quiet"
-              href="https://x.com/render"
-              target="_blank"
-              rel="noopener noreferrer"
-            >
-              X
-            </a>
-            <a
-              className="link link-quiet"
-              href="https://www.linkedin.com/company/renderco"
-              target="_blank"
-              rel="noopener noreferrer"
-            >
-              LinkedIn
-            </a>
-            <a
-              className="link link-quiet"
-              href="https://github.com/render-examples/wrapped-for-linkedin"
-              target="_blank"
-              rel="noopener noreferrer"
-            >
-              GitHub
-            </a>
+            {FOOTER_LINKS.map(({ label, href }) => (
+              <a
+                key={label}
+                className="link link-quiet"
+                href={href}
+                target="_blank"
+                rel="noopener noreferrer"
+              >
+                {label}
+              </a>
+            ))}
           </nav>
           <p className="footer-copyright">© Render {currentYear()}</p>
         </div>

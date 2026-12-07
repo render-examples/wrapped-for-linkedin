@@ -19,12 +19,13 @@ export const Header: React.FC<HeaderProps> = ({ onLogoClick }) => {
     const update = () => {
       const header = ref.current;
       if (!header) return;
-      const under = document
+      const fg = document
         .elementsFromPoint(window.innerWidth / 2, header.offsetHeight / 2)
-        .find((el): el is HTMLElement => el instanceof HTMLElement && !!el.dataset.headerFg);
-      if (under) {
+        .map((el) => (el instanceof HTMLElement ? el.dataset.headerFg : undefined))
+        .find(Boolean);
+      if (fg) {
         root.dataset.header = 'section';
-        root.style.setProperty('--header-fg', under.dataset.headerFg!);
+        root.style.setProperty('--header-fg', fg);
       } else {
         delete root.dataset.header;
       }

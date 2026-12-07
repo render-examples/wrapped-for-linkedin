@@ -10,7 +10,7 @@ interface ShareModalHeaderProps {
 }
 
 /**
- * The title row of a share modal: a check mark, the title, and a close button.
+ * The title row of a share modal, with the title and a close button.
  */
 export const ShareModalHeader: React.FC<ShareModalHeaderProps> = ({
   title,
