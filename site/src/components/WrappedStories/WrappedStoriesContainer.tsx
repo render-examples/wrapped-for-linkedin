@@ -314,7 +314,8 @@ export const WrappedStoriesContainer: React.FC<WrappedStoriesContainerProps> = (
           onPointerUp={handlePointerUp}
           onPointerLeave={handlePointerUp}
         >
-          <div className="stage-copy" key={card.id} aria-live="polite">
+          {/* Screen readers announce the copy only when the user moves between cards. */}
+          <div className="stage-copy" key={card.id} aria-live={isAutoPlaying ? 'off' : 'polite'}>
             <StageCopy card={card} />
           </div>
 
