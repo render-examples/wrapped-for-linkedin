@@ -123,6 +123,8 @@ interface Drawn {
   vao: WebGLVertexArrayObject;
   posBuffer: WebGLBuffer;
   normalBuffer: WebGLBuffer;
+  uvBuffer: WebGLBuffer;
+  indexBuffer: WebGLBuffer;
   refined: Float32Array;
   rows: Float32Array;
   normals: Float32Array;
@@ -306,7 +308,7 @@ export class ClothScene {
       }
       const posBuffer = attribute(refined, 'aPos', 3, gl.DYNAMIC_DRAW);
       const normalBuffer = attribute(normals, 'aNormal', 3, gl.DYNAMIC_DRAW);
-      attribute(uvs, 'aUv', 2, gl.STATIC_DRAW);
+      const uvBuffer = attribute(uvs, 'aUv', 2, gl.STATIC_DRAW);
       const indices: number[] = [];
       for (let j = 0; j < ry - 1; j++) {
         for (let i = 0; i < rx - 1; i++) {
@@ -314,7 +316,7 @@ export class ClothScene {
           indices.push(a, a + rx, a + 1, a + 1, a + rx, a + rx + 1);
         }
       }
-      const indexBuffer = gl.createBuffer();
+      const indexBuffer = gl.createBuffer()!;
       gl.bindBuffer(gl.ELEMENT_ARRAY_BUFFER, indexBuffer);
       gl.bufferData(gl.ELEMENT_ARRAY_BUFFER, new Uint16Array(indices), gl.STATIC_DRAW);
       gl.bindVertexArray(null);
@@ -325,6 +327,8 @@ export class ClothScene {
         vao,
         posBuffer,
         normalBuffer,
+        uvBuffer,
+        indexBuffer,
         refined,
         rows: new Float32Array(rx * ny * 3),
         normals,
@@ -332,6 +336,8 @@ export class ClothScene {
         visible: false,
       });
     }
+    // Textures stay in the cache, because other sheets can use them.
+    for (const d of this.drawn) if (!next.includes(d)) this.deleteDrawn(d);
     this.drawn = next;
     if (this.still) this.renderOnce();
   }
@@ -403,6 +409,20 @@ export class ClothScene {
     this.stop();
     this.choreography = null;
     this.canvas.removeEventListener('webglcontextlost', this.onContextLost);
+    const { gl } = this;
+    for (const d of this.drawn) this.deleteDrawn(d);
+    for (const texture of this.textures.values()) gl.deleteTexture(texture);
+    gl.deleteProgram(this.program);
+    this.drawn = [];
+    this.textures.clear();
+  }
+
+  private deleteDrawn(d: Drawn) {
+    const { gl } = this;
+    gl.deleteVertexArray(d.vao);
+    for (const buffer of [d.posBuffer, d.normalBuffer, d.uvBuffer, d.indexBuffer]) {
+      gl.deleteBuffer(buffer);
+    }
   }
 
   private brush(): Brush | null {
