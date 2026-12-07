@@ -277,6 +277,8 @@
   .landing-band {
     display: block;
     width: 100%;
+    /* A sideways drag moves the sheets, and the page still scrolls up and down. */
+    touch-action: pan-y;
     height: min(110vw, 460px);
     margin-block: -8px -16px;
   }
