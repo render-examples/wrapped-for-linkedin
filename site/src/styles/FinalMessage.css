@@ -84,8 +84,7 @@
   color: color-mix(in oklab, var(--inverse-text) 72%, var(--inverse-bg));
 }
 
-.final-message + .app-footer,
-.dashboard:has(.final-message) + .app-footer {
+.app-main:has(.final-message) + .app-footer {
   border-top: 0;
 }
 
