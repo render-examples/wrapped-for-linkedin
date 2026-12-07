@@ -22,7 +22,6 @@ interface UnifiedDashboardProps {
 export const UnifiedDashboard: React.FC<UnifiedDashboardProps> = ({ data, onUploadNewData }) => {
   const { discovery_data: discoveryData, demographics, engagement_by_day: engagementByDay } = data;
   const topPosts = data.top_posts ?? [];
-  const topPostUrl = topPosts[0]?.url;
   const hasAnyData = Boolean(discoveryData || demographics || topPosts.length > 0);
   // Below 1024px the stories play full screen, and open as soon as the cards load.
   const compact = useMediaQuery('(max-width: 1023px)');
@@ -41,10 +40,9 @@ export const UnifiedDashboard: React.FC<UnifiedDashboardProps> = ({ data, onUplo
       impressions: formatNumber(discoveryData?.total_impressions || 0),
       membersReached: formatNumber(discoveryData?.members_reached || 0),
       year,
-      topPostUrl,
       topBadgeSentence: earnedBadges[0]?.shareSentence,
     }),
-    [discoveryData, topPostUrl, earnedBadges, year],
+    [discoveryData, earnedBadges, year],
   );
 
   const showStories = wrappedCards.length > 0 && (!compact || storiesOpen);

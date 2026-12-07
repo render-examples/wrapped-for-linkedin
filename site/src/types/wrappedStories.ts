@@ -70,8 +70,6 @@ export interface ShareInfo {
   impressions: string;
   membersReached: string;
   year: number;
-  // URL of the top post, used for the Peak Performer screenshot in exports.
-  topPostUrl?: string;
   // Share sentence of the user's top badge, if they earned one.
   topBadgeSentence?: string;
 }

@@ -36,8 +36,8 @@ export const TopPostsDisplay: React.FC<TopPostsDisplayProps> = ({ posts }) => {
               reposts, and clicks. A post on LinkedIn shows only reactions and comments.
             </p>
             <p>
-              <strong>Missing posts.</strong> LinkedIn embeds only public posts. For the rest, you
-              get the numbers from your file and a link to the post.
+              <strong>Missing posts.</strong> LinkedIn only embeds public posts. For the rest, the
+              embed shows an error, but you still get the numbers and a link to the post.
             </p>
           </div>
         </details>

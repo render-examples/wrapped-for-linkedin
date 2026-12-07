@@ -2,7 +2,6 @@ import React, { useState, useCallback, useRef, useEffect, useId } from 'react';
 import { createPortal } from 'react-dom';
 import { exportCardAsImage } from '@exports/imageExport';
 import { buildCardsPDF } from '@exports/pdfExport';
-import { getPostImage } from '@exports/postScreenshot';
 import {
   DownloadInstructions,
   type ExportType,
@@ -109,9 +108,7 @@ export const ShareButton: React.FC<ShareButtonProps> = ({
     if (!element) {
       throw new Error('Card element not found');
     }
-    const postImage =
-      card.type === 'top-post' && card.data.url ? await getPostImage(card.data.url) : null;
-    const imageDataUrl = await exportCardAsImage(element, { postImage });
+    const imageDataUrl = await exportCardAsImage(element);
     return dataUrlToFile(imageDataUrl, `wrapped-for-linkedin-${card.id}.png`);
   }, [cardRef, card]);
 
@@ -200,8 +197,7 @@ export const ShareButton: React.FC<ShareButtonProps> = ({
         if (cardElements.length === 0) {
           throw new Error('Card elements not found. Make sure cards are displayed first.');
         }
-        const postImage = shareInfo.topPostUrl ? await getPostImage(shareInfo.topPostUrl) : null;
-        const pdf = await buildCardsPDF(cardElements, { postImage });
+        const pdf = await buildCardsPDF(cardElements);
         return new File([pdf], `wrapped_${shareInfo.year}.pdf`, { type: 'application/pdf' });
       },
       'Failed to export PDF',

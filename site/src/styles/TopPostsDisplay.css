@@ -85,8 +85,20 @@
 
 .post-embed-wrapper {
   display: grid;
+  grid-template-rows: 1fr auto;
   min-height: 420px;
   background: var(--bg-inset);
+}
+
+.post-embed-frame {
+  display: grid;
+}
+
+.post-embed-footer {
+  padding: 10px 20px;
+  border-top: 1px solid var(--border);
+  font-size: 14px;
+  line-height: 20px;
 }
 
 .linkedin-iframe {
@@ -98,6 +110,7 @@
 }
 
 .post-fallback {
+  grid-row: 1 / -1;
   display: grid;
   place-content: center;
   justify-items: center;

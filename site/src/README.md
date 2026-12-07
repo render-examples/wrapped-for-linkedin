@@ -1,6 +1,6 @@
 # Wrapped for LinkedIn Architecture
 
-This document describes how the site is structured and how data moves through it. The site parses the analytics file in the browser, and the file never leaves the browser. A separate screenshot service in `screenshot-service/` checks whether a top post is public and takes screenshots of public posts for exported cards. The site sends it only post URNs.
+This document describes how the site is structured and how data moves through it. The site parses the analytics file in the browser, and the file never leaves the browser. The site has no backend. The top post shows in a LinkedIn embed, which the browser loads from linkedin.com.
 
 The site uses React 19, TypeScript, and Vite. It runs on [Render](https://render.com/).
 
@@ -63,7 +63,7 @@ src/
 │   ├── BadgesSection.tsx     # Earned badges
 │   ├── BadgeEmblem.tsx       # One badge sticker
 │   ├── TopPostsDisplay.tsx   # Top posts
-│   ├── PostEmbed.tsx         # LinkedIn post embed, or a link when the post has no embed
+│   ├── PostEmbed.tsx         # LinkedIn post embed and a link to the post
 │   ├── DemographicsView.tsx  # Audience demographics
 │   ├── FinalMessage.tsx      # Closing section, with sheets tossed around the sign-off
 │   ├── Icon.tsx              # SVG icon set
@@ -72,14 +72,12 @@ src/
 │   ├── imageExport.ts   # Export one card as PNG
 │   ├── batchImageExporter.ts # Export many cards
 │   ├── pdfExport.ts     # Export cards as PDF
-│   ├── imageCache.ts    # Cache for exported images
-│   └── postScreenshot.ts # Get post screenshots from the screenshot service
+│   └── imageCache.ts    # Cache for exported images
 ├── hooks/               # React hooks
 │   ├── useCache.ts      # Load, save, and clear cached data
 │   ├── useShortcutKeys.ts # Window key shortcuts that skip modals, menus, and text fields
 │   ├── useStoryNavigation.ts # Current story card and moves between cards
 │   ├── useMediaQuery.ts # Whether a media query matches
-│   ├── usePostStatus.ts # Check whether a post is public
 │   ├── usePrefersReducedMotion.ts # The system's reduced motion setting
 │   └── useSampleData.ts # Load the demo file
 ├── styles/              # Component styles
@@ -96,8 +94,6 @@ src/
 │   ├── linkedinEmbed.ts # Build LinkedIn embed URLs
 │   ├── linkedinShareLink.ts # Build LinkedIn share URLs
 │   ├── monthlySeries.ts # Sum daily impressions and engagements by month
-│   ├── postStatus.ts    # Ask the screenshot service if a post is public
-│   ├── screenshotService.ts # Client for the screenshot service
 │   ├── storageManager.ts # localStorage wrapper
 │   ├── storyTouch.ts    # Decide which taps change the story card
 │   ├── venueComparison.ts # Compare reach to venue sizes
@@ -229,7 +225,7 @@ Shows a band of total impressions, members reached, new followers, total engagem
 
 ### TopPostsDisplay.tsx
 
-Shows the top posts in the order of the export, which ranks them by engagements. Public posts show a LinkedIn embed.
+Shows the top posts in the order of the export, which ranks them by engagements. Each post with a post ID shows a LinkedIn embed and an **Open post** link.
 
 ### DemographicsView.tsx
 
@@ -282,9 +278,6 @@ const [error, setError] = useState<string | null>(null);
 - `webShare.ts` shares files through the system share sheet, or downloads them.
 - `badges.ts` decides which badges the user earned.
 - `bestMonthCalculator.ts` finds the month with the most engagement.
-- `screenshotService.ts` is the client for the screenshot service. It sends only post URNs.
-- `postStatus.ts` asks whether a post is public.
-- `exports/postScreenshot.ts` gets a post screenshot for export. See `exports/README.md`.
 
 ## Styles
 
@@ -294,7 +287,7 @@ Most components have one CSS file in `styles/`. `ShareModal.css` holds the style
 
 ## Deployment
 
-`render.yaml` at the repository root defines the static site and the screenshot service. For the site, Render runs `npm ci` and `npm run build` in `site/`, then serves `site/dist/`. All paths rewrite to `index.html`. `VITE_SCREENSHOT_SERVICE_URL` gives the public URL of the screenshot service at build time.
+`render.yaml` at the repository root defines the static site. Render runs `npm ci` and `npm run build` in `site/`, then serves `site/dist/`. All paths rewrite to `index.html`.
 
 ## Resources
 

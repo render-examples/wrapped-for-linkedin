@@ -234,8 +234,7 @@ export const FileUpload: React.FC<FileUploadProps> = ({
               </li>
             </ol>
             <p className="landing-privacy">
-              Your analytics stay in your browser. To show your top post, the app sends only its
-              public post ID to our screenshot service.{' '}
+              Everything runs in your browser, and your file never leaves your device.{' '}
               <a
                 className="link"
                 href="https://github.com/render-examples/wrapped-for-linkedin/blob/main/site/src/utils/excel/excelProcessor.ts"

@@ -7,7 +7,7 @@
  */
 
 import { exportCardsAsImagesBatch } from '@exports/batchImageExporter';
-import { EXPORT_HEIGHT, EXPORT_WIDTH, type ExportCardOptions } from '@exports/imageExport';
+import { EXPORT_HEIGHT, EXPORT_WIDTH } from '@exports/imageExport';
 
 const PDF_PAGE_WIDTH_MM = 216;
 const PDF_PAGE_HEIGHT_MM = (PDF_PAGE_WIDTH_MM * EXPORT_HEIGHT) / EXPORT_WIDTH;
@@ -24,10 +24,7 @@ async function loadJsPDF() {
 /**
  * Build one PDF of all cards, one card per page. The caller saves or shares the Blob.
  */
-export async function buildCardsPDF(
-  cardElements: HTMLElement[],
-  options: ExportCardOptions = {},
-): Promise<Blob> {
+export async function buildCardsPDF(cardElements: HTMLElement[]): Promise<Blob> {
   if (cardElements.length === 0) {
     throw new Error('No cards provided for PDF export');
   }
@@ -35,7 +32,7 @@ export async function buildCardsPDF(
   const jsPDF = await loadJsPDF();
 
   try {
-    const imageDataUrls = await exportCardsAsImagesBatch(cardElements, options);
+    const imageDataUrls = await exportCardsAsImagesBatch(cardElements);
 
     const pdf = new jsPDF({
       orientation: 'portrait',

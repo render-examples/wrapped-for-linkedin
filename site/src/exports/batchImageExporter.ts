@@ -2,7 +2,7 @@
  * Export several cards as PNG images in parallel batches.
  */
 
-import { exportCardAsImage, type ExportCardOptions } from '@exports/imageExport';
+import { exportCardAsImage } from '@exports/imageExport';
 
 const BATCH_SIZE = 8;
 
@@ -10,10 +10,7 @@ const BATCH_SIZE = 8;
  * Export cards as images, a batch at a time.
  * @returns Image data URLs in the same order as the cards.
  */
-export async function exportCardsAsImagesBatch(
-  cardElements: HTMLElement[],
-  options: ExportCardOptions = {},
-): Promise<string[]> {
+export async function exportCardsAsImagesBatch(cardElements: HTMLElement[]): Promise<string[]> {
   if (cardElements.length === 0) {
     throw new Error('No cards provided for batch export');
   }
@@ -23,7 +20,7 @@ export async function exportCardsAsImagesBatch(
   for (let i = 0; i < cardElements.length; i += BATCH_SIZE) {
     const batch = cardElements.slice(i, i + BATCH_SIZE);
     const batchResults = await Promise.allSettled(
-      batch.map((cardElement) => exportCardAsImage(cardElement, options)),
+      batch.map((cardElement) => exportCardAsImage(cardElement)),
     );
     results.push(...batchResults);
   }

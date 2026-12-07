@@ -79,12 +79,6 @@ const CardArt: React.FC<{ card: ShareableCard }> = ({ card }) => (
       }
       alt=""
     />
-    {/* The export puts the post's screenshot here, when the screenshot service has one. */}
-    {card.type === 'top-post' && card.data.url && (
-      <div className="peak-post-embed-wrapper">
-        <div className="peak-post-embed-container" />
-      </div>
-    )}
     {card.printCaption && <span className="card-art-caption">{card.printCaption}</span>}
   </div>
 );

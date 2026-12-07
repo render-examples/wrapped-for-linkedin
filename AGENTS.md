@@ -5,10 +5,9 @@ Wrapped for LinkedIn turns a LinkedIn analytics Excel export into year-in-review
 ## Layout
 
 - `site/` is the React 19, TypeScript, and Vite app. It deploys as a Render static site.
-- `screenshot-service/` is an Express service. It uses Playwright and Chromium to take screenshots of public LinkedIn post embeds for exported cards. It deploys as a Render Docker web service.
-- `render.yaml` defines both services.
+- `render.yaml` defines the static site.
 
-The root `package.json` is not used for development. Run npm commands in `site/` or `screenshot-service/`.
+The root `package.json` is not used for development. Run npm commands in `site/`.
 
 ## Commands
 
@@ -16,10 +15,9 @@ Run these before you commit:
 
 ```bash
 cd site && npx prettier --check . && npm run lint && npm test && npm run build
-cd screenshot-service && npm test
 ```
 
-Start the site with `bin/preview.sh`. Start the screenshot service with `ALLOWED_ORIGINS=http://localhost:5173 npm start` in `screenshot-service/`.
+Start the site with `bin/preview.sh`.
 
 After you change `site/og/og-image.html`, run `npm run og` in `site/` and commit the new `site/public/images/og-image.png`.
 
@@ -35,17 +33,7 @@ After you change `site/og/og-image.html`, run `npm run og` in `site/` and commit
 
 ## Privacy
 
-The analytics file must stay in the browser. Do not send file contents to any server.
-
-The site may send only post URNs to the screenshot service. The service must log only status codes. Do not log post URLs, URNs, IP addresses, or headers.
-
-## Screenshot service conventions
-
-- The service is TypeScript. Node runs the `.ts` files directly by removing the types, so there is no build step. `npm test` runs `tsc` to check types, then the Node.js test runner.
-- Node cannot run TypeScript syntax that generates code, such as `enum`, `namespace`, and constructor parameter properties. `erasableSyntaxOnly` in `tsconfig.json` rejects them. Import local files with the `.ts` extension.
-- `src/app.ts` builds the Express app with injected dependencies, so tests run without Chromium. Keep Playwright calls in `src/linkedin.ts`.
-- Keep the Playwright version in `package.json` the same as the image tag in `Dockerfile`.
-- If you change a service URL, update `VITE_SCREENSHOT_SERVICE_URL` and `ALLOWED_ORIGINS` in `render.yaml`.
+The analytics file must stay in the browser. Do not send file contents or any other user data to a server. The site has no backend.
 
 ## Writing
 

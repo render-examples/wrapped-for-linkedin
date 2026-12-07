@@ -120,7 +120,7 @@ export const FinalMessage: React.FC<FinalMessageProps> = ({ onUploadNewData }) =
         </h2>
         <p className="final-message-subtitle">
           Share a card or the whole set, then come back next December. This app is open source and
-          runs on Render, so you can deploy your own copy in a few clicks.
+          runs entirely in your browser, so you can deploy your own copy to Render for free.
         </p>
         <div className="final-actions">
           <a className="button primary" href="#top" onClick={() => window.scrollTo({ top: 0 })}>
