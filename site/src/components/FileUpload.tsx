@@ -222,7 +222,7 @@ export const FileUpload: React.FC<FileUploadProps> = ({
                     Or watch the{' '}
                     <a
                       className="link"
-                      href="https://www.youtube.com/watch?v=fpvWoG_PB00"
+                      href="https://www.youtube.com/watch?v=QkCoRfxMUUc"
                       target="_blank"
                       rel="noopener noreferrer"
                     >
