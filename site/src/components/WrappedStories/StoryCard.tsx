@@ -3,6 +3,7 @@ import { BadgeSticker } from '@components/BadgeEmblem';
 import { COLORWAYS } from '@/art/palette';
 import { printDataUrl } from '@/wraps/prints';
 import type { CardData, ShareableCard } from '@/types/wrappedStories';
+import { formatAudiencePercentage, formatBadgeCount } from '@utils/formatters';
 
 interface StoryCardProps {
   card: ShareableCard;
@@ -13,7 +14,8 @@ interface StoryCardProps {
 }
 
 // Values longer than these, in characters, set smaller so the card keeps its footer clear.
-const LONG_VALUE = 7;
+// The story stage uses LONG_VALUE too.
+export const LONG_VALUE = 7;
 const XLONG_VALUE = 22;
 
 /**
@@ -128,7 +130,7 @@ const CardBody: React.FC<{ card: ShareableCard }> = ({ card }) => {
                       <li key={item.name} className="audience-item">
                         <span className="audience-item-name">{item.name}</span>
                         <span className="audience-item-percentage">
-                          {item.percentage < 1 ? '<1' : item.percentage}%
+                          {formatAudiencePercentage(item.percentage)}
                         </span>
                       </li>
                     ))}
@@ -144,9 +146,7 @@ const CardBody: React.FC<{ card: ShareableCard }> = ({ card }) => {
       return (
         <div className="card-copy card-copy-badges">
           <p className="card-label">{card.data.label}</p>
-          <p className="card-value card-value-long">
-            {card.data.badges.length === 1 ? '1 badge' : `${card.data.badges.length} badges`}
-          </p>
+          <p className="card-value card-value-long">{formatBadgeCount(card.data.badges.length)}</p>
           <ul className="story-badge-list">
             {card.data.badges.map((badge) => (
               <li key={badge.id} className="story-badge">

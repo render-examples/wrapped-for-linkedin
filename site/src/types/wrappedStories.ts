@@ -29,8 +29,6 @@ export interface CardData {
   impressions?: string;
   url?: string;
   date?: string;
-  // Top industry card. A fraction from 0 to 1.
-  percentage?: number;
   // Year summary card.
   membersReached?: string;
   engagements?: string;
@@ -42,7 +40,7 @@ export interface AudienceSection {
   items: { name: string; percentage: number }[];
 }
 
-type StoryBadge = Pick<Badge, 'id' | 'name' | 'description' | 'icon'>;
+type StoryBadge = Pick<Badge, 'id' | 'name' | 'description'>;
 
 interface CardBase {
   id: string;

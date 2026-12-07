@@ -6,7 +6,12 @@ import type { AudienceSection, ShareableCard } from '@/types/wrappedStories';
 import type { DemographicInsights, DemographicItem, ParsedExcelData } from '@utils/excel/types';
 import { calculateBestMonth } from '@utils/bestMonthCalculator';
 import { formatVenueComparison } from '@utils/venueComparison';
-import { formatDateString, formatNumber, getWrappedYear } from '@utils/formatters';
+import {
+  formatBadgeCount,
+  formatDateString,
+  formatNumber,
+  getWrappedYear,
+} from '@utils/formatters';
 import { getEarnedBadges } from '@utils/badges';
 import { getMonthlySeries, type MonthPoint } from '@utils/monthlySeries';
 
@@ -116,7 +121,6 @@ export function generateShareableCards(data: ParsedExcelData): ShareableCard[] {
         value: topIndustry.name,
         label: 'Top industry',
         context: `${percentage}% of your audience works in it.`,
-        percentage: topIndustry.percentage,
       },
     });
   }
@@ -139,9 +143,10 @@ export function generateShareableCards(data: ParsedExcelData): ShareableCard[] {
 
   const bestMonth = calculateBestMonth(data.engagement_by_day ?? []);
   if (bestMonth) {
-    const monthYear = bestMonth.monthYear.split(' ')[1];
+    const bestYear = bestMonth.monthYear.split(' ')[1];
     const isBest = (month: MonthPoint) =>
       `${month.short} ${month.key.slice(0, 4)}` === bestMonth.monthYear;
+    // Search every month, because the best month can be older than the months the calendar shows.
     const match = getMonthlySeries(data.engagement_by_day, Infinity).find(isBest);
     const fullMonth = match ? match.long.split(' ')[0] : bestMonth.month;
     const months = getMonthlySeries(data.engagement_by_day);
@@ -164,7 +169,7 @@ export function generateShareableCards(data: ParsedExcelData): ShareableCard[] {
       data: {
         value: fullMonth,
         label: 'Best month',
-        context: `${bestMonth.engagements.toLocaleString('en-US')} engagements in ${fullMonth} ${monthYear}.`,
+        context: `${bestMonth.engagements.toLocaleString('en-US')} engagements in ${fullMonth} ${bestYear}.`,
       },
     });
   }
@@ -197,11 +202,8 @@ export function generateShareableCards(data: ParsedExcelData): ShareableCard[] {
       print: { wrap: 'thumbs' },
       data: {
         label: 'Badges',
-        context:
-          badges.length === 1
-            ? 'You earned 1 badge this year.'
-            : `You earned ${badges.length} badges this year.`,
-        badges: badges.map(({ id, name, description, icon }) => ({ id, name, description, icon })),
+        context: `You earned ${formatBadgeCount(badges.length)} this year.`,
+        badges: badges.map(({ id, name, description }) => ({ id, name, description })),
       },
     });
   }

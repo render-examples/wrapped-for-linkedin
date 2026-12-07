@@ -1,5 +1,5 @@
 import React, { createRef, useState, useEffect, useRef, useCallback, useMemo } from 'react';
-import { StoryCard } from '@components/WrappedStories/StoryCard';
+import { LONG_VALUE, StoryCard } from '@components/WrappedStories/StoryCard';
 import { ShareButton } from '@components/WrappedStories/ShareButton';
 import { ClothCanvas } from '@components/ClothCanvas';
 import { BadgeSticker } from '@components/BadgeEmblem';
@@ -9,6 +9,7 @@ import { COLORWAYS } from '@/art/palette';
 import { printCanvas, printDataUrl } from '@/wraps/prints';
 import type { ShareableCard, ShareInfo } from '@/types/wrappedStories';
 import { isCardNavigationTouch } from '@utils/storyTouch';
+import { formatAudiencePercentage, formatBadgeCount } from '@utils/formatters';
 import { useShortcutKeys } from '@/hooks/useShortcutKeys';
 import { useStoryNavigation } from '@/hooks/useStoryNavigation';
 import '@styles/WrappedStories.css';
@@ -319,7 +320,12 @@ export const WrappedStoriesContainer: React.FC<WrappedStoriesContainerProps> = (
 
           <div className="stage-visual" ref={visualRef}>
             {clothUnsupported ? (
-              <img className="stage-flat" key={card.id} src={printDataUrl(card.print)} alt="" />
+              <img
+                className="stage-flat"
+                key={`${card.id}-flat`}
+                src={printDataUrl(card.print)}
+                alt=""
+              />
             ) : (
               <ClothCanvas
                 sources={sources}
@@ -329,7 +335,7 @@ export const WrappedStoriesContainer: React.FC<WrappedStoriesContainerProps> = (
               />
             )}
             {card.type === 'top-post' && card.data.url && (
-              <div className="stage-post" key={card.id}>
+              <div className="stage-post" key={`${card.id}-post`}>
                 <PostEmbed url={card.data.url} title="Your top post" variant="card" />
               </div>
             )}
@@ -361,7 +367,7 @@ export const WrappedStoriesContainer: React.FC<WrappedStoriesContainerProps> = (
             </span>
           </div>
           <ShareButton
-            card={card}
+            cardId={card.id}
             cardRef={cardRefs[currentIndex]}
             allCardRefs={cardRefs}
             shareInfo={shareInfo}
@@ -413,8 +419,6 @@ const Follow: React.FC<{ delay: number; className?: string; children: React.Reac
   </div>
 );
 
-const LONG_VALUE = 7;
-
 /** The copy for a card, at stage size. */
 const StageCopy: React.FC<{ card: ShareableCard }> = ({ card }) => {
   const { data } = card;
@@ -446,7 +450,7 @@ const StageCopy: React.FC<{ card: ShareableCard }> = ({ card }) => {
                   {section.items.map((item) => (
                     <li key={item.name}>
                       <span>{item.name}</span>
-                      <span>{item.percentage < 1 ? '<1' : item.percentage}%</span>
+                      <span>{formatAudiencePercentage(item.percentage)}</span>
                     </li>
                   ))}
                 </ol>
@@ -461,7 +465,7 @@ const StageCopy: React.FC<{ card: ShareableCard }> = ({ card }) => {
         <>
           {label}
           <Line delay={140} className="stage-value stage-value-long">
-            {card.data.badges.length === 1 ? '1 badge' : `${card.data.badges.length} badges`}
+            {formatBadgeCount(card.data.badges.length)}
           </Line>
           <Follow delay={420} className="stage-badges">
             <ul>

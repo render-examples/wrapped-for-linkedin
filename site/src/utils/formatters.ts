@@ -20,6 +20,16 @@ export function formatNumber(num: number): string {
   return `${Math.round(num / 100_000) / 10}M`;
 }
 
+/** Format a badge count, for example "1 badge" or "3 badges". */
+export function formatBadgeCount(count: number): string {
+  return count === 1 ? '1 badge' : `${count} badges`;
+}
+
+/** Format a whole-number percentage of the audience. A value under 1 shows as "<1%". */
+export function formatAudiencePercentage(percentage: number): string {
+  return `${percentage < 1 ? '<1' : percentage}%`;
+}
+
 // Parse an ISO date (YYYY-MM-DD) as a local date, so the day does not change with the time zone.
 function parseISODate(dateString: string): Date {
   const [year, month, day] = dateString.split('-').map(Number);

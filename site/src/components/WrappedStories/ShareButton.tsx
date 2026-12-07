@@ -18,11 +18,11 @@ import {
 import { buildShareText } from '@utils/linkedinShareLink';
 import { Icon } from '@components/Icon';
 import { getMenuPosition, type MenuPosition } from '@components/WrappedStories/menuPosition';
-import type { ShareableCard, ShareInfo } from '@/types/wrappedStories';
+import type { ShareInfo } from '@/types/wrappedStories';
 import '@styles/ShareButton.css';
 
 interface ShareButtonProps {
-  card: ShareableCard;
+  cardId: string;
   cardRef: React.RefObject<HTMLDivElement | null>;
   allCardRefs: React.RefObject<HTMLDivElement | null>[];
   shareInfo: ShareInfo;
@@ -35,7 +35,7 @@ type CardFile = { cardId: string; file: File };
  * A share button with a menu. Export the current card as a PNG, or all cards as one PDF.
  */
 export const ShareButton: React.FC<ShareButtonProps> = ({
-  card,
+  cardId,
   cardRef,
   allCardRefs,
   shareInfo,
@@ -109,14 +109,13 @@ export const ShareButton: React.FC<ShareButtonProps> = ({
       throw new Error('Card element not found');
     }
     const imageDataUrl = await exportCardAsImage(element);
-    return dataUrlToFile(imageDataUrl, `wrapped-for-linkedin-${card.id}.png`);
-  }, [cardRef, card]);
+    return dataUrlToFile(imageDataUrl, `wrapped-for-linkedin-${cardId}.png`);
+  }, [cardRef, cardId]);
 
   /**
    * Start the PNG render in the background, once per card.
    */
   const startPrerender = useCallback(() => {
-    const cardId = card.id;
     if (prerenderRef.current?.cardId === cardId) {
       return;
     }
@@ -135,7 +134,7 @@ export const ShareButton: React.FC<ShareButtonProps> = ({
         }
       },
     );
-  }, [card.id, renderCardFile]);
+  }, [cardId, renderCardFile]);
 
   /**
    * Close the menu and clear the last error before an export or a share.
@@ -168,7 +167,7 @@ export const ShareButton: React.FC<ShareButtonProps> = ({
 
   const handlePNGExport = useCallback(async () => {
     // Call share before any await. Browsers allow a share only during or just after a tap.
-    if (prerendered?.cardId === card.id) {
+    if (prerendered?.cardId === cardId) {
       const file = prerendered.file;
       beginExport('current-card');
       const result = await shareFile(file, buildShareText(shareInfo));
@@ -180,9 +179,9 @@ export const ShareButton: React.FC<ShareButtonProps> = ({
       return;
     }
 
-    const pending = prerenderRef.current?.cardId === card.id ? prerenderRef.current.promise : null;
+    const pending = prerenderRef.current?.cardId === cardId ? prerenderRef.current.promise : null;
     await runExport('current-card', () => pending ?? renderCardFile(), 'Failed to export card');
-  }, [card.id, prerendered, shareInfo, beginExport, renderCardFile, runExport]);
+  }, [cardId, prerendered, shareInfo, beginExport, renderCardFile, runExport]);
 
   /**
    * Export all cards as one PDF.
