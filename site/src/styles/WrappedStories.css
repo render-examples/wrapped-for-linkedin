@@ -1,645 +1,1014 @@
 /*
- * Wrapped stories.
- *
- * A story card is a size container. Sizes inside the card use container units
- * (cqw), so the card has the same layout on any screen and in the export, which
- * renders a clone at a fixed size.
+ * The story stage. The full window on a large screen, running up under the header, which takes
+ * the card's colors; full screen over the page below 1024px. Each card brings its own ground,
+ * which wipes across the last one.
  */
-
-/* Container */
-.wrapped-stories-container {
+.stage {
+  --stage-muted: color-mix(in oklab, var(--stage-fg) 74%, var(--stage-ground));
+  --stage-faint: color-mix(in oklab, var(--stage-fg) 56%, var(--stage-ground));
+  --stage-rule: color-mix(in oklab, var(--stage-fg) 22%, var(--stage-ground));
   position: relative;
-  width: 100%;
-  max-width: 700px;
-  margin: 0 auto;
-  padding: 1rem;
+  height: 100svh;
+  min-height: 700px;
+  margin-top: calc(-1 * var(--header-height));
+  padding-top: var(--header-height);
+  overflow: hidden;
+  isolation: isolate;
+  color: var(--stage-fg);
 }
 
-/* The viewport has the same 4:5 aspect ratio as the 1080 × 1350 export. */
-.story-viewport {
-  position: relative;
-  width: min(100%, 480px);
-  aspect-ratio: 4 / 5;
-  margin: 0 auto 1.5rem;
-  touch-action: pan-y;
-  /* The progress bar sizes itself in cqw, like the cards. */
-  container-type: inline-size;
-}
-
-/* Story card */
-.story-card {
-  --card-accent: var(--accent);
+.stage-grounds {
   position: absolute;
   inset: 0;
-  container-type: size;
-  display: flex;
-  flex-direction: column;
-  border: 1px solid var(--border);
-  background: var(--bg);
-  color: var(--text);
-  text-align: left;
-  overflow: hidden;
-  opacity: 0;
-  pointer-events: none;
-  transition: opacity 0.4s ease;
+  z-index: -1;
 }
 
-.story-card.active {
-  z-index: 10;
-  opacity: 1;
-  pointer-events: auto;
-}
-
-/* A thin accent line at the top of each card. */
-.story-card::before {
-  content: '';
+.stage-ground {
   position: absolute;
-  top: 0;
-  left: 0;
-  right: 0;
-  height: 1cqw;
-  background: var(--card-accent);
+  inset: 0;
+  visibility: hidden;
 }
 
-/* Progress bar. It sits on top of the active card. */
-.story-progress-container {
-  position: absolute;
-  top: 3cqw;
-  left: 6cqw;
-  right: 6cqw;
-  z-index: 20;
+.stage-ground.is-current,
+.stage-ground.is-previous {
+  visibility: visible;
 }
 
-.progress-bars {
-  display: flex;
-  gap: 1cqw;
+/* Forward wipes left to right; back runs right to left. */
+.stage-ground.is-current {
+  z-index: 1;
+  animation: ground-wipe-forward 760ms var(--ease-wipe) both;
 }
 
-.progress-bar {
-  flex: 1;
-  height: 2px;
-  background: var(--border);
-  overflow: hidden;
+.stage-ground.is-current.wipe-backward {
+  animation-name: ground-wipe-backward;
 }
 
-.progress-bar.completed .progress-fill {
-  width: 100%;
-}
-
-.progress-fill {
-  display: block;
-  width: 0%;
-  height: 100%;
-  background: var(--text);
-}
-
-.progress-bar.active .progress-fill {
-  animation: progressFill 0.3s ease forwards;
-}
-
-.progress-bars.autoplay .progress-bar.active .progress-fill {
-  animation: progressFill var(--auto-play-duration, 5000ms) linear forwards;
-}
-
-.progress-bars.backward .progress-bar.active .progress-fill {
-  width: 100%;
-  animation: none;
-}
-
-@keyframes progressFill {
+@keyframes ground-wipe-forward {
   from {
-    width: 0%;
+    clip-path: inset(0 100% 0 0);
   }
   to {
-    width: 100%;
+    clip-path: inset(0);
   }
 }
 
-/* Card layout */
-.card-content-wrapper {
+@keyframes ground-wipe-backward {
+  from {
+    clip-path: inset(0 0 0 100%);
+  }
+  to {
+    clip-path: inset(0);
+  }
+}
+
+.stage-frame {
   position: relative;
-  z-index: 5;
-  display: flex;
-  flex-direction: column;
-  flex: 1;
-  min-height: 0;
-  gap: 4cqw;
-  padding: 10cqw 6cqw 5cqw;
-}
-
-.card-header {
-  display: flex;
-  align-items: center;
-  justify-content: space-between;
-  gap: 4cqw;
-}
-
-.card-title {
-  font-family: var(--font-mono);
-  font-size: 3.2cqw;
-  font-weight: 400;
-  line-height: 1.4;
-  letter-spacing: 0.045em;
-  text-transform: uppercase;
-  color: var(--card-accent);
-}
-
-.card-logo {
-  width: 12cqw;
-  height: 12cqw;
-  flex-shrink: 0;
-}
-
-.card-body {
-  display: flex;
-  flex-direction: column;
-  justify-content: center;
-  flex: 1;
-  min-height: 0;
-  gap: 3cqw;
-}
-
-.card-icon {
-  display: block;
-  width: 10cqw;
-  height: 10cqw;
-}
-
-.card-value {
-  font-family: var(--font-heading);
-  font-size: 17cqw;
-  font-weight: 300;
-  line-height: 1;
-  letter-spacing: -0.06em;
-  font-variant-numeric: tabular-nums;
-  overflow-wrap: anywhere;
-  color: var(--text);
-}
-
-/* Long text values, such as an industry name or a month. */
-.audience-industry .card-value,
-.best-month .card-value {
-  font-size: 11cqw;
-  line-height: 1.05;
-  letter-spacing: -0.04em;
-}
-
-.story-card .card-label {
-  font-family: var(--font-mono);
-  font-size: 3.2cqw;
-  line-height: 1.5;
-  letter-spacing: 0.045em;
-  text-transform: uppercase;
-  color: var(--text-faint);
-}
-
-.card-context {
-  font-size: 4.2cqw;
-  line-height: 1.45;
-  color: var(--text-secondary);
-}
-
-.card-footer {
-  display: flex;
-  align-items: center;
-  justify-content: space-between;
-  gap: 4cqw;
-  padding-top: 3cqw;
-  border-top: 1px solid var(--border);
-}
-
-.branding {
-  font-family: var(--font-mono);
-  font-size: 2.6cqw;
-  letter-spacing: 0.045em;
-  text-transform: uppercase;
-  white-space: nowrap;
-  color: var(--text-faint);
-}
-
-/* Year in review card */
-.summary-metrics {
   display: grid;
-  grid-template-columns: 1fr 1fr;
-  border-top: 1px solid var(--border);
-  border-left: 1px solid var(--border);
+  grid-template-rows: auto minmax(0, 1fr) auto;
+  gap: 16px;
+  height: 100%;
+  max-width: calc(var(--page-max) + var(--page-margin) * 2);
+  margin-inline: auto;
+  padding: 20px var(--page-margin) 40px;
 }
 
-.metric {
+/* Progress: one segment per card, its title under it. */
+.stage-top {
   display: flex;
-  flex-direction: column;
-  gap: 2cqw;
-  padding: 4cqw;
-  border-right: 1px solid var(--border);
-  border-bottom: 1px solid var(--border);
+  align-items: flex-start;
+  gap: 16px;
 }
 
-.metric-value {
-  font-family: var(--font-heading);
-  font-size: 9cqw;
-  font-weight: 300;
-  line-height: 1;
-  letter-spacing: -0.04em;
-  font-variant-numeric: tabular-nums;
-}
-
-.metric-label,
-.peak-metric-label,
-.story-badge-rule {
-  font-family: var(--font-mono);
-  font-size: 2.6cqw;
-  letter-spacing: 0.045em;
-  text-transform: uppercase;
-  color: var(--text-faint);
-}
-
-/* Peak Performer card */
-.peak-performer-content {
-  display: flex;
-  flex-direction: column;
-  gap: 3cqw;
-  min-height: 0;
+.stage-progress {
   flex: 1;
-}
-
-.peak-post-metrics {
   display: grid;
-  grid-template-columns: 1fr 1fr;
-  gap: 3cqw;
+  grid-auto-flow: column;
+  grid-auto-columns: minmax(0, 1fr);
+  gap: 8px;
+  list-style: none;
 }
 
-.peak-metric {
-  display: flex;
-  align-items: center;
-  gap: 2.5cqw;
-}
-
-.peak-metric-icon {
-  width: 6cqw;
-  height: 6cqw;
-  flex-shrink: 0;
-}
-
-.peak-metric-icon img {
+.stage-step {
+  display: grid;
+  gap: 10px;
   width: 100%;
-  height: 100%;
-  object-fit: contain;
+  padding-block: 4px;
+  text-align: left;
+  color: var(--stage-faint);
 }
 
-.peak-metric-info {
-  display: flex;
-  flex-direction: column;
-  gap: 1cqw;
-}
-
-.peak-metric-value {
-  font-family: var(--font-heading);
-  font-size: 8cqw;
-  font-weight: 300;
-  line-height: 1;
-  letter-spacing: -0.04em;
-}
-
-.peak-post-embed-wrapper {
-  display: flex;
-  flex: 1;
-  min-height: 0;
-}
-
-.peak-post-embed-container,
-.peak-post-unavailable,
-.peak-post-fallback,
-.peak-post-export-image,
-.peak-post-export-fallback {
-  width: 100%;
-  height: 100%;
-  min-height: 0;
-  border: 1px solid var(--border);
-}
-
-.peak-post-embed-container {
+.stage-step-bar {
+  position: relative;
+  height: 2px;
   overflow: hidden;
-  background: var(--bg-secondary);
+  border-radius: 1px;
+  background: var(--stage-rule);
 }
 
-.peak-post-iframe {
-  display: block;
-  width: 100%;
-  height: 100%;
-  border: none;
+.stage-step.is-seen .stage-step-bar {
+  background: var(--stage-fg);
 }
 
-.peak-post-unavailable,
-.peak-post-fallback,
-.peak-post-export-fallback {
-  display: flex;
-  flex-direction: column;
-  align-items: center;
-  justify-content: center;
-  gap: 3cqw;
-  background: var(--art-surface);
+.stage-step-fill {
+  position: absolute;
+  inset: 0;
+  background: var(--stage-fg);
+  transform-origin: left;
+  opacity: 0.5;
 }
 
-.peak-post-fallback-icon,
-.peak-post-export-fallback-icon {
-  width: 14cqw;
-  height: 14cqw;
+.stage-step-fill.is-playing {
+  opacity: 1;
+  animation: progress-fill var(--auto-play-duration) linear both;
 }
 
-.fallback-message {
-  font-size: 4cqw;
-  color: var(--text-secondary);
+@keyframes progress-fill {
+  from {
+    transform: scaleX(0);
+  }
+  to {
+    transform: scaleX(1);
+  }
 }
 
-.post-status-link {
-  font-size: 3.6cqw;
-  text-decoration: none;
-  color: var(--accent);
+.stage-step-label {
+  overflow: hidden;
+  font-size: 13px;
+  line-height: 18px;
+  font-weight: 500;
+  white-space: nowrap;
+  text-overflow: ellipsis;
+}
+
+.stage-step.is-current {
+  color: var(--stage-fg);
 }
 
 @media (hover: hover) {
-  .post-status-link:hover {
-    text-decoration: underline;
+  .stage-step:hover {
+    color: var(--stage-fg);
   }
 }
 
-/* The server-side screenshot of the post, used in exports.
-   The box is as tall as the image. A post taller than the free space is cut at the bottom. */
-.story-card-export .peak-post-embed-wrapper:has(.peak-post-export-image) {
-  flex: 0 1 auto;
+.stage-close {
+  display: none;
+}
+
+/* Body: the copy, and the sheets beside it. */
+.stage-body {
+  display: grid;
+  grid-template-columns: minmax(0, 5fr) minmax(0, 6fr);
+  align-items: center;
+  gap: 40px;
+  min-height: 0;
+}
+
+.stage-copy {
+  display: grid;
+  align-content: center;
+  justify-items: start;
+  gap: 20px;
+  max-width: 640px;
+}
+
+.stage-visual {
+  position: relative;
+  align-self: stretch;
+  min-height: 0;
+  /* Sheets come and go softly at the sides. */
+  mask-image: linear-gradient(to right, transparent, #000 10%, #000 90%, transparent);
+}
+
+.stage-label {
+  font-size: 20px;
+  line-height: 24px;
+  font-weight: 500;
+  letter-spacing: -0.005em;
+  color: var(--stage-light);
+}
+
+.stage-value {
+  margin-left: -0.05em;
+  font-size: clamp(88px, 11.5vw, 200px);
+  line-height: 0.9;
+  font-weight: 500;
+  letter-spacing: -0.05em;
+}
+
+.stage-value-long {
+  margin-left: -0.03em;
+  font-size: clamp(56px, 6vw, 104px);
+  line-height: 0.96;
+  letter-spacing: -0.04em;
+  text-wrap: balance;
+}
+
+.stage-context {
+  max-width: 26ch;
+  font-size: 24px;
+  line-height: 32px;
+  color: var(--stage-muted);
+}
+
+/*
+ * Copy rises out of a clip after the ground wipes. The right padding stops the clip from cutting
+ * off the last letter, which negative letter-spacing pushes out of the box.
+ */
+.stage-rise {
   overflow: hidden;
+  padding-right: 0.12em;
+  padding-bottom: 0.12em;
+  margin-bottom: -0.12em;
 }
 
-.peak-post-export-image {
-  flex: none;
-  height: auto;
-  background-color: #fff;
-  background-repeat: no-repeat;
-  background-position: top center;
-  background-size: 100% auto;
+.stage-rise > span {
+  display: block;
+  animation: rise var(--duration-arrive) var(--ease-settle) both;
+  animation-delay: calc(var(--delay, 0ms) + 240ms);
 }
 
-.peak-post-export-fallback {
-  flex: 1;
+.stage-follow {
+  width: 100%;
+  animation: lift-in 700ms var(--ease-settle) both;
+  animation-delay: calc(var(--delay, 0ms) + 240ms);
 }
 
-.peak-post-context {
-  font-size: 3.6cqw;
-  color: var(--text-faint);
+.stage-metrics {
+  display: grid;
+  gap: 16px;
+  max-width: 520px;
 }
 
-/* Audience card */
-.audience-snapshot {
-  display: flex;
-  flex-direction: column;
-  gap: 3cqw;
+.stage-metrics dl {
+  display: grid;
+  grid-template-columns: repeat(2, minmax(0, 1fr));
+  border-top: 1px solid var(--stage-rule);
 }
 
-.audience-snapshot .card-context {
-  font-size: 3.4cqw;
+.stage-metrics dl > div {
+  display: grid;
+  gap: 4px;
+  padding: 14px 0;
+  border-bottom: 1px solid var(--stage-rule);
 }
 
-.audience-section {
-  display: flex;
-  flex-direction: column;
-  gap: 1cqw;
+.stage-metrics dl > div:nth-child(odd) {
+  padding-right: 16px;
+  border-right: 1px solid var(--stage-rule);
 }
 
-.audience-section-label {
-  font-family: var(--font-mono);
-  font-size: 2.8cqw;
-  letter-spacing: 0.045em;
-  text-transform: uppercase;
-  color: var(--card-accent);
+.stage-metrics dl > div:nth-child(even) {
+  padding-left: 16px;
 }
 
-.audience-list {
-  display: flex;
-  flex-direction: column;
+.stage-metrics dt {
+  font-size: 14px;
+  line-height: 20px;
+  color: var(--stage-faint);
+}
+
+.stage-metrics dd {
+  font-size: 32px;
+  line-height: 36px;
+  font-weight: 500;
+  letter-spacing: -0.02em;
+}
+
+.stage-link {
+  justify-self: start;
+  font-weight: 500;
+  color: var(--stage-fg);
+  text-decoration: underline 1px;
+  text-underline-offset: 4px;
+}
+
+.stage-audience {
+  display: grid;
+  max-width: 560px;
+  border-top: 1px solid var(--stage-rule);
+}
+
+.stage-audience-section {
+  display: grid;
+  grid-template-columns: 150px minmax(0, 1fr);
+  gap: 16px;
+  padding: 14px 0;
+  border-bottom: 1px solid var(--stage-rule);
+}
+
+.stage-audience-label {
+  padding-top: 2px;
+  font-size: 14px;
+  line-height: 20px;
+  color: var(--stage-faint);
+}
+
+.stage-audience ol {
+  display: grid;
+  gap: 4px;
   list-style: none;
-  border-top: 1px solid var(--border);
 }
 
-.audience-item {
+.stage-audience li {
   display: flex;
   justify-content: space-between;
-  gap: 4cqw;
-  padding: 0.9cqw 0;
-  border-bottom: 1px solid var(--border);
-  font-size: 3.4cqw;
-  line-height: 1.3;
+  gap: 12px;
+  font-size: 18px;
+  line-height: 26px;
 }
 
-.audience-item-name {
+.stage-audience li span:first-child {
   overflow: hidden;
   white-space: nowrap;
   text-overflow: ellipsis;
 }
 
-.audience-item-percentage {
-  flex-shrink: 0;
+.stage-audience li span:last-child {
+  color: var(--stage-muted);
   font-variant-numeric: tabular-nums;
-  color: var(--text-secondary);
 }
 
-/* Badges card */
-.story-badges {
-  display: flex;
-  flex-direction: column;
-  gap: 4cqw;
+.stage-badges ul {
+  display: grid;
+  grid-template-columns: repeat(2, minmax(0, 1fr));
+  gap: 20px 28px;
+  max-width: 600px;
+  list-style: none;
 }
 
-.story-badge-list {
-  display: flex;
-  flex-direction: column;
-  gap: 2.5cqw;
-}
-
-.story-badge {
-  display: flex;
+.stage-badges li {
+  display: grid;
+  grid-template-columns: 56px minmax(0, 1fr);
+  grid-template-rows: auto auto;
+  column-gap: 14px;
   align-items: center;
-  gap: 3.5cqw;
 }
 
-.story-badge-art {
-  width: 8cqw;
-  flex-shrink: 0;
+.stage-badge-sticker {
+  grid-row: span 2;
+  width: 56px;
 }
 
-.story-badge-text {
-  display: flex;
-  flex-direction: column;
-  gap: 0.8cqw;
+.stage-badge-name {
+  align-self: end;
+  font-size: 20px;
+  line-height: 24px;
+  font-weight: 500;
+  letter-spacing: -0.01em;
 }
 
-/* Smaller than the shared label size, so five badges fit on the card. */
-.story-badge-rule {
-  font-size: 2.3cqw;
+.stage-badge-rule {
+  align-self: start;
+  font-size: 14px;
+  line-height: 20px;
+  color: var(--stage-faint);
 }
 
-.story-badge-name {
-  font-family: var(--font-heading);
-  font-size: 4.8cqw;
-  font-weight: 600;
-  line-height: 1.1;
-  letter-spacing: -0.03em;
+/* The top post, laid on its sheet. */
+.stage-post {
+  position: absolute;
+  z-index: 2;
+  left: 50%;
+  top: 50%;
+  display: grid;
+  grid-template-rows: minmax(0, 1fr) auto;
+  width: min(400px, 76%);
+  height: min(440px, 70%);
+  overflow: hidden;
+  border-radius: var(--radius-card);
+  background: #ffffff;
+  box-shadow: 0 24px 64px -28px rgb(16 0 8 / 0.55);
+  translate: -50% -50%;
+  animation: lift-in 700ms var(--ease-settle) 520ms both;
 }
 
-/* Export clone. It has no progress bar, so it needs less space at the top. */
-.story-card-export .card-content-wrapper {
-  padding-top: 7cqw;
+.stage-post .peak-post-embed-container,
+.stage-post .peak-post-iframe {
+  width: 100%;
+  height: 100%;
+  border: 0;
+}
+
+.stage-post .peak-post-fallback {
+  grid-row: 1 / -1;
+  display: grid;
+  place-content: center;
+  justify-items: center;
+  gap: 12px;
+  color: var(--text);
+}
+
+.stage-post .peak-post-fallback-icon svg {
+  width: 32px;
+  height: 32px;
+}
+
+.stage-post .peak-post-footer {
+  padding: 10px 16px;
+  border-top: 1px solid rgb(32 0 8 / 0.12);
+  font-size: 14px;
+  line-height: 20px;
+}
+
+.stage-post .peak-post-link {
+  font-weight: 500;
+  color: var(--link);
+}
+
+.stage-post .peak-post-link::after {
+  content: ' ↗';
+}
+
+.stage-flat {
+  position: absolute;
+  inset: 0;
+  width: auto;
+  max-width: 76%;
+  height: 76%;
+  margin: auto;
+  aspect-ratio: 4 / 5;
+  object-fit: cover;
+  border-radius: var(--radius-card);
+  animation: lift-in var(--duration-move) var(--ease-settle) both;
+}
+
+.stage-caption {
+  position: absolute;
+  left: 50%;
+  bottom: 4px;
+  font-size: 13px;
+  line-height: 18px;
+  color: var(--stage-faint);
+  white-space: nowrap;
+  translate: -50% 0;
+  animation: lift-in var(--duration-move) var(--ease-settle) 600ms both;
 }
 
 /* Controls */
-.story-controls {
-  position: relative;
-  display: flex;
-  justify-content: center;
-  gap: 1rem;
-}
-
-.control-button {
+.stage-controls {
   display: flex;
   align-items: center;
-  justify-content: center;
-  min-width: 46px;
-  min-height: 46px;
-  padding: 0 1rem;
-  border: 1px solid var(--border);
-  background: var(--bg);
-  font-size: 14px;
-  color: var(--text);
-  transition: border-color 0.2s ease;
+  justify-content: space-between;
+  gap: 16px;
+}
+
+.stage-nav {
+  display: flex;
+  align-items: center;
+  gap: 8px;
+}
+
+.stage-icon {
+  display: grid;
+  place-items: center;
+  width: 48px;
+  height: 48px;
+  border-radius: var(--radius-control);
+  background: color-mix(in oklab, var(--stage-fg) 9%, transparent);
+  box-shadow: inset 0 0 0 1px color-mix(in oklab, var(--stage-fg) 30%, transparent);
+  color: var(--stage-fg);
+  transition:
+    background var(--duration-quick) var(--ease-settle),
+    box-shadow var(--duration-quick) var(--ease-settle);
+}
+
+.stage-icon svg {
+  width: 20px;
+  height: 20px;
+  stroke-width: 1.75;
 }
 
 @media (hover: hover) {
-  .control-button:hover,
-  .side-nav-button:hover {
-    border-color: var(--accent);
+  .stage-icon:hover {
+    background: color-mix(in oklab, var(--stage-fg) 16%, transparent);
+    box-shadow: inset 0 0 0 1px color-mix(in oklab, var(--stage-fg) 52%, transparent);
   }
 }
 
-.control-button.autoplay-button {
-  color: transparent;
-  background-repeat: no-repeat;
-  background-position: center;
-  background-size: 20px 20px;
+.stage-icon:active {
+  background: color-mix(in oklab, var(--stage-fg) 22%, transparent);
 }
 
-.control-button.autoplay-button.playing {
-  background-image: url('/images/dashboard/pause.svg');
+.stage-count {
+  margin-left: 10px;
+  font-size: 15px;
+  color: var(--stage-muted);
+  font-variant-numeric: tabular-nums;
 }
 
-.control-button.autoplay-button:not(.playing) {
-  background-image: url('/images/dashboard/play.png');
+.stage .share-button-container,
+.stage .share-button {
+  width: auto;
 }
 
-.control-button.mobile-only-upload {
-  display: none;
+.stage .share-button {
+  min-width: 160px;
+  min-height: 48px;
 }
 
-.side-nav-button {
-  position: absolute;
-  top: calc(50% - 2rem);
-  z-index: 20;
-  width: 48px;
-  height: 48px;
-  border: 1px solid var(--border);
-  background-color: var(--bg);
-  background-repeat: no-repeat;
-  background-position: center;
-  background-size: 20px 20px;
-  color: transparent;
-  transition: border-color 0.2s ease;
+.stage .button.primary {
+  background: var(--stage-fg);
+  color: var(--stage-ground);
 }
 
-.side-nav-prev {
-  left: 0;
-  background-image: url('/images/dashboard/arrow-left.svg');
+.stage :focus-visible {
+  outline-color: var(--stage-fg);
 }
 
-.side-nav-next {
-  right: 0;
-  background-image: url('/images/dashboard/arrow-right.svg');
+/* Below 1024px, the stories open full screen over the page, sheets above the copy. */
+.stage-overlay {
+  position: fixed;
+  inset: 0;
+  z-index: 60;
+  height: 100dvh;
+  min-height: 0;
+  margin-top: 0;
+  padding-top: 0;
 }
 
-/* Swipe arrows */
-.swipe-arrow {
-  position: absolute;
-  top: 50%;
-  z-index: 15;
-  font-size: 3rem;
-  color: var(--text);
-  pointer-events: none;
-  transform: translateY(-50%);
-}
-
-.swipe-arrow-left {
-  right: 1rem;
-  animation: slideArrowLeft 0.6s ease forwards;
-}
-
-.swipe-arrow-right {
-  left: 1rem;
-  animation: slideArrowRight 0.6s ease forwards;
-}
-
-@keyframes slideArrowLeft {
-  0% {
-    opacity: 0;
-  }
-  40% {
-    opacity: 1;
-  }
-  100% {
-    opacity: 0;
-    transform: translateY(-50%) translateX(20px);
-  }
-}
-
-@keyframes slideArrowRight {
-  0% {
-    opacity: 0;
-  }
-  40% {
-    opacity: 1;
-  }
-  100% {
-    opacity: 0;
-    transform: translateY(-50%) translateX(-20px);
-  }
-}
-
-@media (max-width: 768px) {
-  .wrapped-stories-container {
-    padding: 1rem 0;
+@media (max-width: 1023px) {
+  .stage-frame {
+    gap: 10px;
+    padding: calc(10px + env(safe-area-inset-top)) 16px calc(22px + env(safe-area-inset-bottom));
   }
 
-  /* The bar looks 2px high, but the tap area is 22px high. */
-  .progress-bar {
-    height: 22px;
-    background: linear-gradient(var(--border), var(--border)) center / 100% 2px no-repeat;
+  .stage-top {
+    align-items: center;
+    gap: 8px;
   }
 
-  .progress-fill {
-    height: 2px;
-    margin-top: 10px;
+  .stage-progress {
+    gap: 4px;
   }
 
-  /* Touch and tap handle navigation on phones. */
-  .side-nav-button {
+  .stage-step {
+    gap: 0;
+    padding-block: 10px;
+  }
+
+  .stage-step-label {
     display: none;
   }
 
-  /* Stop a long press from selecting text during a tap or swipe. */
-  .story-viewport {
-    width: 100%;
-    user-select: none;
+  .stage-close {
+    display: grid;
+    place-items: center;
+    flex: none;
+    width: 40px;
+    height: 40px;
+    margin-right: -8px;
+    color: var(--stage-fg);
   }
 
-  .control-button.mobile-only-upload {
-    position: absolute;
-    right: 0;
-    display: flex;
+  .stage-close svg {
+    width: 20px;
+    height: 20px;
   }
+
+  .stage-body {
+    grid-template-columns: minmax(0, 1fr);
+    grid-template-rows: minmax(0, 1fr) auto;
+    align-items: stretch;
+    gap: 20px;
+    margin-inline: -16px;
+  }
+
+  .stage-visual {
+    order: -1;
+    mask-image: linear-gradient(to right, transparent, #000 6%, #000 94%, transparent);
+  }
+
+  .stage-copy {
+    align-content: end;
+    gap: 10px;
+    padding-inline: 16px;
+  }
+
+  .stage-label {
+    font-size: 16px;
+    line-height: 20px;
+  }
+
+  .stage-value {
+    font-size: clamp(64px, 21vw, 120px);
+  }
+
+  .stage-value-long {
+    font-size: clamp(40px, 11vw, 72px);
+  }
+
+  .stage-context {
+    font-size: 18px;
+    line-height: 26px;
+  }
+
+  .stage-metrics dd {
+    font-size: 24px;
+    line-height: 28px;
+  }
+
+  .stage-metrics dl > div {
+    padding: 10px 0;
+  }
+
+  .stage-audience-section {
+    grid-template-columns: minmax(0, 1fr);
+    gap: 4px;
+    padding: 10px 0;
+  }
+
+  .stage-audience li {
+    font-size: 16px;
+    line-height: 22px;
+  }
+
+  .stage-badges ul {
+    grid-template-columns: minmax(0, 1fr);
+    gap: 10px;
+  }
+
+  .stage-badges li {
+    grid-template-columns: 44px minmax(0, 1fr);
+  }
+
+  .stage-badge-sticker {
+    width: 44px;
+  }
+
+  .stage-badge-name {
+    font-size: 17px;
+  }
+
+  .stage-post {
+    display: none;
+  }
+
+  .stage-caption {
+    bottom: 0;
+  }
+
+  .stage-nav .stage-icon:first-child,
+  .stage-nav .stage-icon:nth-child(3),
+  .stage-count {
+    display: none;
+  }
+
+  .stage-controls .share-button-wrapper {
+    flex: 1;
+  }
+
+  .stage-controls .share-button-container,
+  .stage-controls .share-button {
+    width: 100%;
+  }
+}
+
+/* The share cards, off screen, for the exports. */
+.export-deck {
+  position: fixed;
+  top: 0;
+  left: -10000px;
+  width: 432px;
+  pointer-events: none;
+}
+
+.export-deck .story-card {
+  margin-bottom: 24px;
+}
+
+/*
+ * The share card. Sizes are in container units, so the card lays out the same off screen and
+ * in the 1080 × 1350 export.
+ */
+.story-card {
+  --card-muted: color-mix(in oklab, var(--card-fg) 72%, var(--card-ground));
+  --card-faint: color-mix(in oklab, var(--card-fg) 56%, var(--card-ground));
+  --card-rule: color-mix(in oklab, var(--card-fg) 20%, var(--card-ground));
+  position: relative;
+  container-type: inline-size;
+  display: flex;
+  flex-direction: column;
+  width: 100%;
+  aspect-ratio: 4 / 5;
+  overflow: hidden;
+  border-radius: var(--radius-card);
+  background: var(--card-ground);
+  color: var(--card-fg);
+}
+
+.card-head,
+.card-foot,
+.card-art-caption,
+.audience-section-label,
+.summary-metric-label,
+.story-badge-rule,
+.card-stat-label {
+  font-family: var(--font-mono);
+  font-weight: 500;
+  letter-spacing: 0.02em;
+  text-transform: uppercase;
+}
+
+.card-head {
+  display: flex;
+  justify-content: space-between;
+  gap: 4cqi;
+  padding: 5.5cqi 6cqi 0;
+  font-size: 2.5cqi;
+  line-height: 1.3;
+  color: var(--card-muted);
+}
+
+.card-art {
+  position: relative;
+  flex: none;
+  height: 56cqi;
+  margin-top: 4.5cqi;
+}
+
+.card-art-image {
+  position: absolute;
+  inset: 0;
+  width: 100%;
+  height: 100%;
+  object-fit: cover;
+}
+
+.card-art-caption {
+  position: absolute;
+  right: 6cqi;
+  top: calc(100% + 6.2cqi);
+  max-width: 40cqi;
+  font-size: 2.2cqi;
+  line-height: 1.3;
+  color: var(--card-faint);
+  text-align: right;
+}
+
+.card-copy {
+  display: grid;
+  align-content: start;
+  gap: 2.2cqi;
+  padding: 6cqi 6cqi 0;
+}
+
+.card-label {
+  font-size: 3cqi;
+  line-height: 1.3;
+  font-weight: 500;
+  color: var(--card-light);
+}
+
+.card-value {
+  margin-left: -0.05em;
+  font-size: 19cqi;
+  line-height: 0.92;
+  font-weight: 500;
+  letter-spacing: -0.045em;
+}
+
+.card-value-long {
+  margin-left: -0.03em;
+  font-size: 10.5cqi;
+  line-height: 1;
+  letter-spacing: -0.035em;
+  text-wrap: balance;
+}
+
+.story-card[data-length] .card-art {
+  height: 50cqi;
+}
+
+.story-card[data-length='xlong'] .card-value-long {
+  font-size: 8.4cqi;
+}
+
+.card-context {
+  max-width: 72cqi;
+  font-size: 3.6cqi;
+  line-height: 1.38;
+  letter-spacing: 0.005em;
+  color: var(--card-muted);
+}
+
+.card-foot {
+  display: flex;
+  justify-content: space-between;
+  align-items: center;
+  gap: 4cqi;
+  margin-top: auto;
+  padding: 0 6cqi 5.5cqi;
+  font-size: 2.1cqi;
+  line-height: 1;
+  color: var(--card-faint);
+}
+
+.card-logo-render {
+  width: auto;
+  height: 2.6cqi;
+  opacity: 0.9;
+}
+
+.card-copy-post {
+  gap: 3.4cqi;
+}
+
+.card-copy-post .card-copy {
+  padding: 0;
+}
+
+.card-stats {
+  display: grid;
+  grid-template-columns: 1fr 1fr;
+  border-top: 1px solid var(--card-rule);
+}
+
+.card-stat {
+  display: grid;
+  gap: 0.8cqi;
+  padding-top: 2.2cqi;
+}
+
+.card-stat + .card-stat {
+  padding-left: 3cqi;
+  border-left: 1px solid var(--card-rule);
+}
+
+.card-stat-label {
+  font-size: 2.1cqi;
+  line-height: 1.3;
+  color: var(--card-faint);
+}
+
+.card-stat-value {
+  font-size: 4.2cqi;
+  line-height: 1.1;
+  font-weight: 500;
+  letter-spacing: -0.02em;
+}
+
+.story-card-top-post .card-art {
+  height: 54cqi;
+}
+
+.story-card-top-post .card-value {
+  font-size: 15cqi;
+}
+
+/* Audience */
+.story-card-audience-snapshot .card-art {
+  height: 24cqi;
+}
+
+.card-copy-audience {
+  gap: 3.5cqi;
+}
+
+.audience-snapshot {
+  display: grid;
+  border-top: 1px solid var(--card-rule);
+}
+
+.audience-section {
+  display: grid;
+  grid-template-columns: 24cqi 1fr;
+  gap: 3cqi;
+  padding: 2.6cqi 0;
+  border-bottom: 1px solid var(--card-rule);
+}
+
+.audience-section-label {
+  padding-top: 0.6cqi;
+  font-size: 2.2cqi;
+  line-height: 1.3;
+  color: var(--card-faint);
+}
+
+.audience-list {
+  display: grid;
+  gap: 1.1cqi;
+  list-style: none;
+}
+
+.audience-item {
+  display: flex;
+  gap: 2cqi;
+  font-size: 3.5cqi;
+  line-height: 1.25;
+}
+
+.audience-item-name {
+  overflow: hidden;
+  text-overflow: ellipsis;
+  white-space: nowrap;
+}
+
+.audience-item-percentage {
+  margin-left: auto;
+  font-variant-numeric: tabular-nums;
+  color: var(--card-muted);
+}
+
+/* Badges */
+.card-copy-badges {
+  gap: 2.6cqi;
+  padding-top: 9cqi;
+}
+
+.story-badge-list {
+  display: grid;
+  margin-top: 4cqi;
+  list-style: none;
+  border-top: 1px solid var(--card-rule);
+}
+
+.story-badge {
+  display: grid;
+  grid-template-columns: 11cqi 1fr;
+  grid-template-rows: auto auto;
+  column-gap: 4cqi;
+  align-items: center;
+  padding: 2.4cqi 0;
+  border-bottom: 1px solid var(--card-rule);
+}
+
+.story-badge-disc {
+  grid-row: span 2;
+  width: 11cqi;
+}
+
+.story-badge-name {
+  align-self: end;
+  font-size: 4.6cqi;
+  line-height: 1.1;
+  font-weight: 500;
+  letter-spacing: -0.02em;
+}
+
+.story-badge-rule {
+  align-self: start;
+  margin-top: 0.8cqi;
+  font-size: 2.2cqi;
+  line-height: 1.3;
+  color: var(--card-faint);
+}
+
+/* Year summary */
+.story-card-year-summary .card-art {
+  height: 41cqi;
+}
+
+.card-copy-summary {
+  gap: 2cqi;
+  padding-top: 5cqi;
+}
+
+.summary-metrics {
+  display: grid;
+  grid-template-columns: 1fr 1fr;
+  margin-top: 2.6cqi;
+  border-top: 1px solid var(--card-rule);
+}
+
+.summary-metric {
+  display: grid;
+  gap: 0.8cqi;
+  padding: 1.8cqi 0;
+  border-bottom: 1px solid var(--card-rule);
+}
+
+.summary-metric:nth-child(odd) {
+  padding-right: 3cqi;
+  border-right: 1px solid var(--card-rule);
+}
+
+.summary-metric:nth-child(even) {
+  padding-left: 3cqi;
+}
+
+.summary-metric-label {
+  font-size: 2.1cqi;
+  line-height: 1.3;
+  color: var(--card-faint);
+}
+
+.summary-metric-value {
+  font-size: 5.8cqi;
+  line-height: 1;
+  font-weight: 500;
+  letter-spacing: -0.03em;
+}
+
+/* The export clone: no motion, every card showing its finished frame. */
+.story-card-export,
+.story-card-export * {
+  animation: none !important;
+  transition: none !important;
+}
+
+.story-card-export {
+  clip-path: none !important;
+  visibility: visible !important;
+  box-shadow: none !important;
 }

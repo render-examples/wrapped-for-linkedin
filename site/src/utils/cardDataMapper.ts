@@ -2,12 +2,18 @@
  * Map parsed Excel data to shareable story cards.
  */
 
-import type { AudienceSection, ShareableCard } from '@/types/wrappedStories';
+import type { AudienceSection, CardData, ShareableCard } from '@/types/wrappedStories';
 import type { DemographicInsights, DemographicItem, ParsedExcelData } from '@utils/excel/types';
 import { calculateBestMonth } from '@utils/bestMonthCalculator';
 import { formatVenueComparison } from '@utils/venueComparison';
-import { formatNumber } from '@utils/formatters';
-import { getEarnedBadges } from '@utils/badges';
+import {
+  formatBadgeCount,
+  formatDateString,
+  formatNumber,
+  getWrappedYear,
+} from '@utils/formatters';
+import { getEarnedBadges, type Badge } from '@utils/badges';
+import { getMonthlySeries, type MonthPoint } from '@utils/monthlySeries';
 
 const AUDIENCE_ITEMS_PER_SECTION = 3;
 
@@ -42,65 +48,77 @@ export function getAudienceSections(demographics?: DemographicInsights): Audienc
   );
 }
 
+/** The metrics on the year summary card, in display order. */
+export function getSummaryMetrics(data: CardData): { label: string; value?: string }[] {
+  return [
+    { label: 'Impressions', value: data.impressions },
+    { label: 'People reached', value: data.membersReached },
+    { label: 'Engagements', value: data.engagements },
+    { label: 'New followers', value: data.newFollowers },
+  ];
+}
+
 /**
  * Make the shareable cards from parsed Excel data.
  * The cards are in story order. Cards without data are skipped.
+ * Pass the earned badges if the caller already has them.
  */
-export function generateShareableCards(data: ParsedExcelData): ShareableCard[] {
+export function generateShareableCards(
+  data: ParsedExcelData,
+  badges: Badge[] = getEarnedBadges(data),
+): ShareableCard[] {
   const cards: ShareableCard[] = [];
+  const discovery = data.discovery_data;
+  const year = getWrappedYear(discovery);
 
-  if (data.discovery_data?.total_impressions) {
+  if (discovery?.total_impressions) {
     cards.push({
       id: 'total-impressions',
       type: 'total-impressions',
-      title: 'Impression Icon',
+      title: 'Impressions',
+      colorway: 'tonal',
+      print: { wrap: 'posts' },
       data: {
-        value: formatNumber(data.discovery_data.total_impressions),
-        label: 'Total impressions',
-        icon: 'sparkle',
-        context: 'Your posts were seen this many times',
+        value: formatNumber(discovery.total_impressions),
+        label: 'Impressions',
+        context: `Your posts were seen ${discovery.total_impressions.toLocaleString('en-US')} times.`,
       },
-      accent: 'var(--accent-purple)',
     });
   }
 
-  if (data.discovery_data?.members_reached) {
-    const membersReached = data.discovery_data.members_reached;
-    const venueFormatted = formatVenueComparison(membersReached);
-    const contextMessage = venueFormatted
-      ? `You reached ${formatNumber(membersReached)} people. ${venueFormatted}!`
-      : 'Your network is powerful';
-
+  if (discovery?.members_reached) {
+    const membersReached = discovery.members_reached;
+    const venue = formatVenueComparison(membersReached);
     cards.push({
       id: 'members-reached',
       type: 'members-reached',
-      title: 'Network Ninja',
+      title: 'Reach',
+      colorway: 'paper',
+      print: { wrap: 'people' },
       data: {
         value: formatNumber(membersReached),
-        label: 'Unique Professionals Reached',
-        icon: 'users',
-        context: contextMessage,
+        label: 'People reached',
+        context: venue ? `${venue}.` : 'That many different people saw your posts.',
       },
-      accent: 'var(--accent-blue)',
     });
   }
 
   if (data.top_posts && data.top_posts.length > 0) {
     const topPost = data.top_posts[0];
-
     cards.push({
       id: 'top-post',
       type: 'top-post',
-      title: 'Peak Performer',
+      title: 'Top post',
+      colorway: 'periwinkle',
+      print: { wrap: 'hearts' },
       data: {
         value: formatNumber(topPost.engagements),
         impressions: topPost.impressions ? formatNumber(topPost.impressions) : undefined,
-        label: 'Engagements on Your Top Post',
-        context: 'Your highest-performing content',
+        label: 'Top post',
+        context: 'Engagements on your best post of the year.',
         url: topPost.url,
-        date: topPost.publish_date,
+        date: topPost.publish_date ? formatDateString(topPost.publish_date) : undefined,
       },
-      accent: 'var(--accent-yellow)',
     });
   }
 
@@ -110,15 +128,14 @@ export function generateShareableCards(data: ParsedExcelData): ShareableCard[] {
     cards.push({
       id: 'top-industry',
       type: 'audience-industry',
-      title: 'Industry Insider',
+      title: 'Top industry',
+      colorway: 'lime',
+      print: { wrap: 'briefcases' },
       data: {
         value: topIndustry.name,
-        label: `${percentage}% of Your Audience`,
-        icon: 'briefcase',
-        context: 'Your primary professional industry',
-        percentage: topIndustry.percentage,
+        label: 'Top industry',
+        context: `${percentage}% of your audience works in it.`,
       },
-      accent: 'var(--accent-green)',
     });
   }
 
@@ -127,60 +144,80 @@ export function generateShareableCards(data: ParsedExcelData): ShareableCard[] {
     cards.push({
       id: 'audience-snapshot',
       type: 'audience-snapshot',
-      title: 'Your Audience',
+      title: 'Your audience',
+      colorway: 'ink',
+      print: { wrap: 'globes' },
       data: {
+        label: 'Your audience',
         context: 'The people who saw your posts',
         sections: audienceSections,
       },
-      accent: 'var(--accent-blue)',
     });
   }
 
   const bestMonth = calculateBestMonth(data.engagement_by_day ?? []);
   if (bestMonth) {
+    const bestYear = bestMonth.monthYear.split(' ')[1];
+    const isBest = (month: MonthPoint) =>
+      `${month.short} ${month.key.slice(0, 4)}` === bestMonth.monthYear;
+    // Search every month, because the best month can be older than the months the calendar shows.
+    const match = getMonthlySeries(data.engagement_by_day, Infinity).find(isBest);
+    const fullMonth = match ? match.long.split(' ')[0] : bestMonth.month;
+    const months = getMonthlySeries(data.engagement_by_day);
     cards.push({
       id: 'best-month',
       type: 'best-month',
-      title: 'Engagement Expert',
-      data: {
-        value: bestMonth.monthYear,
-        label: 'was your month',
-        icon: 'calendar',
-        context: `${bestMonth.engagements.toLocaleString('en-US')} engagements on your content`,
+      title: 'Best month',
+      colorway: 'pink',
+      print: {
+        calendar: {
+          months: months.map((month) => ({
+            label: month.short,
+            value: month.engagements,
+            display: formatNumber(month.engagements),
+          })),
+          best: months.findIndex(isBest),
+        },
       },
-      accent: 'var(--accent-green)',
+      printCaption: 'Engagements by month',
+      data: {
+        value: fullMonth,
+        label: 'Best month',
+        context: `${bestMonth.engagements.toLocaleString('en-US')} engagements in ${fullMonth} ${bestYear}.`,
+      },
     });
   }
 
-  if (data.discovery_data?.new_followers) {
+  if (discovery?.new_followers) {
     cards.push({
       id: 'new-followers',
       type: 'new-followers',
-      title: 'Popular Professional',
+      title: 'New followers',
+      colorway: 'sky',
+      print: { wrap: 'bells' },
       data: {
-        value: `+${formatNumber(data.discovery_data.new_followers)}`,
-        label: 'New Followers this year',
-        icon: 'confetti',
-        context: 'Your community is growing!',
+        value: `+${formatNumber(discovery.new_followers)}`,
+        label: 'New followers',
+        context:
+          discovery.new_followers === 1
+            ? 'One person followed you this year.'
+            : `${discovery.new_followers.toLocaleString('en-US')} people followed you this year.`,
       },
-      accent: 'var(--accent-pink)',
     });
   }
 
-  const badges = getEarnedBadges(data);
   if (badges.length > 0) {
     cards.push({
       id: 'badges',
       type: 'badges',
-      title: 'Your Badges',
+      title: 'Badges',
+      colorway: 'taupe',
+      print: { wrap: 'thumbs' },
       data: {
-        context:
-          badges.length === 1
-            ? 'You earned 1 badge this year'
-            : `You earned ${badges.length} badges this year`,
-        badges: badges.map(({ id, name, description, icon }) => ({ id, name, description, icon })),
+        label: 'Badges',
+        context: `You earned ${formatBadgeCount(badges.length)} this year.`,
+        badges: badges.map(({ id, name, description }) => ({ id, name, description })),
       },
-      accent: 'var(--accent-purple)',
     });
   }
 
@@ -188,15 +225,17 @@ export function generateShareableCards(data: ParsedExcelData): ShareableCard[] {
   cards.push({
     id: 'year-summary',
     type: 'year-summary',
-    title: 'Year in review',
+    title: 'Your year',
+    colorway: 'iris',
+    print: { wrap: 'reactions' },
     data: {
-      impressions: formatNumber(data.discovery_data?.total_impressions || 0),
-      membersReached: formatNumber(data.discovery_data?.members_reached || 0),
-      engagements: formatNumber(data.discovery_data?.total_engagements || 0),
-      newFollowers: formatNumber(data.discovery_data?.new_followers || 0),
-      context: '',
+      value: "That's a wrap",
+      label: `Your ${year}`,
+      impressions: formatNumber(discovery?.total_impressions || 0),
+      membersReached: formatNumber(discovery?.members_reached || 0),
+      engagements: formatNumber(discovery?.total_engagements || 0),
+      newFollowers: formatNumber(discovery?.new_followers || 0),
     },
-    accent: 'var(--accent-purple)',
   });
 
   return cards;

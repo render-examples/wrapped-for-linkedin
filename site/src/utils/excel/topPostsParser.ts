@@ -25,6 +25,18 @@ interface PostData {
 
 type MetricType = 'engagements' | 'impressions';
 
+const LINKEDIN_HOSTS = new Set(['www.linkedin.com', 'linkedin.com']);
+
+/** Whether the URL is an HTTPS link to LinkedIn. The app puts post URLs in links and iframes. */
+function isLinkedInURL(url: string): boolean {
+  try {
+    const { protocol, hostname } = new URL(url);
+    return protocol === 'https:' && LINKEDIN_HOSTS.has(hostname);
+  } catch {
+    return false;
+  }
+}
+
 interface MetricColumns {
   URL: string;
   DATE: string;
@@ -41,7 +53,7 @@ function addPostMetric(
   metricType: MetricType,
 ): void {
   const url = parseURL(rowValues[columns.URL]);
-  if (!url) return;
+  if (!isLinkedInURL(url)) return;
 
   const date = parseDate(rowValues[columns.DATE]);
   const metric = parseNumber(rowValues[columns.VALUE]);

@@ -1,195 +1,203 @@
 import React from 'react';
-import { ShareButton } from '@components/WrappedStories/ShareButton';
-import { Icon } from '@components/Icon';
-import { BadgeEmblem } from '@components/BadgeEmblem';
-import type { CardData, ShareableCard, ShareInfo } from '@/types/wrappedStories';
-import { PostEmbed } from '@components/PostEmbed';
+import { BadgeSticker } from '@components/BadgeEmblem';
+import { COLORWAYS } from '@/art/palette';
+import { printDataUrl } from '@/wraps/prints';
+import type { CardData, ShareableCard } from '@/types/wrappedStories';
+import { getSummaryMetrics } from '@utils/cardDataMapper';
+import { formatAudiencePercentage, formatBadgeCount } from '@utils/formatters';
 
 interface StoryCardProps {
   card: ShareableCard;
-  isActive: boolean;
+  index: number;
+  total: number;
+  year: number;
   cardRef: React.RefObject<HTMLDivElement | null>;
-  allCardRefs: React.RefObject<HTMLDivElement | null>[];
-  shareInfo: ShareInfo;
-  onPauseAutoPlay: () => void;
 }
 
-export const StoryCard: React.FC<StoryCardProps> = ({
-  card,
-  isActive,
-  cardRef,
-  allCardRefs,
-  shareInfo,
-  onPauseAutoPlay,
-}) => {
+// Values longer than these, in characters, set smaller so the card keeps its footer clear.
+// The story stage uses LONG_VALUE too.
+export const LONG_VALUE = 7;
+const XLONG_VALUE = 22;
+
+/**
+ * The 4:5 card people share, exported at 1080 × 1350. It lives off screen in the export deck;
+ * the story stage shows the same content full size.
+ */
+export const StoryCard: React.FC<StoryCardProps> = ({ card, index, total, year, cardRef }) => {
+  const colorway = COLORWAYS[card.colorway];
+  const valueLength = card.data.value?.length ?? 0;
+  const length =
+    valueLength > XLONG_VALUE ? 'xlong' : valueLength > LONG_VALUE ? 'long' : undefined;
   return (
     <div
       ref={cardRef}
-      className={`story-card ${card.type} ${isActive ? 'active' : ''}`}
-      style={{ '--card-accent': card.accent } as React.CSSProperties}
-      role="region"
-      aria-label={card.title}
-      // Hidden cards stay in the page, so remove them from the screen reader and Tab order.
-      inert={!isActive}
+      className={`story-card story-card-${card.type}`}
+      data-length={length}
+      style={
+        {
+          '--card-ground': colorway.ground,
+          '--card-fg': colorway.fg,
+          '--card-light': colorway.light,
+        } as React.CSSProperties
+      }
+      data-dark={colorway.dark || undefined}
     >
-      <div className="card-content-wrapper">
-        <div className="card-header">
-          <h2 className="card-title">{card.title}</h2>
-          <img
-            src="/images/dashboard/wrapped-logo.png"
-            alt="Wrapped for LinkedIn"
-            className="card-logo"
-          />
-        </div>
+      <div className="card-head">
+        <span>Wrapped for LinkedIn / {year}</span>
+        <span className="card-count">
+          {String(index + 1).padStart(2, '0')} / {String(total).padStart(2, '0')}
+        </span>
+      </div>
 
-        <div className="card-body">
-          {card.data.icon && (
-            <span className="card-icon">
-              <Icon name={card.data.icon} />
-            </span>
-          )}
+      <CardBody card={card} />
 
-          <CardBody card={card} />
-        </div>
-
-        <div className="card-footer">
-          <div className="branding">Wrapped for LinkedIn</div>
-          <ShareButton
-            card={card}
-            cardRef={cardRef}
-            allCardRefs={allCardRefs}
-            shareInfo={shareInfo}
-            onPauseAutoPlay={onPauseAutoPlay}
-          />
-        </div>
+      <div className="card-foot">
+        <span>wrappedforlinkedin.onrender.com</span>
+        <img
+          className="card-logo-render"
+          src={
+            colorway.dark
+              ? '/images/render/render-logo-white-full.svg'
+              : '/images/render/render-logo-black-full.svg'
+          }
+          alt="Render"
+        />
       </div>
     </div>
   );
 };
 
-/**
- * The main content of a card. The layout depends on the card type.
- */
+// The art band is about 1080 × 600 in the export. A calendar lays out for it; a wrap is cropped.
+const BAND_WIDTH = 1080;
+const BAND_HEIGHT = 600;
+
+const CardArt: React.FC<{ card: ShareableCard }> = ({ card }) => (
+  <div className="card-art">
+    <img
+      className="card-art-image"
+      src={
+        'calendar' in card.print
+          ? printDataUrl(card.print, BAND_WIDTH, BAND_HEIGHT)
+          : printDataUrl(card.print)
+      }
+      alt=""
+    />
+    {card.printCaption && <span className="card-art-caption">{card.printCaption}</span>}
+  </div>
+);
+
+const Copy: React.FC<{ data: CardData }> = ({ data }) => {
+  const long = (data.value?.length ?? 0) > LONG_VALUE;
+  return (
+    <div className="card-copy">
+      {data.label && <p className="card-label">{data.label}</p>}
+      {data.value && <p className={`card-value ${long ? 'card-value-long' : ''}`}>{data.value}</p>}
+      {data.context && <p className="card-context">{data.context}</p>}
+    </div>
+  );
+};
+
 const CardBody: React.FC<{ card: ShareableCard }> = ({ card }) => {
   switch (card.type) {
     case 'year-summary':
       return (
-        <div className="summary-metrics">
-          <SummaryMetric label="Total impressions" value={card.data.impressions} />
-          <SummaryMetric label="Members reached" value={card.data.membersReached} />
-          <SummaryMetric label="Total engagements" value={card.data.engagements} />
-          <SummaryMetric label="New followers" value={card.data.newFollowers} />
-        </div>
+        <>
+          <CardArt card={card} />
+          <div className="card-copy card-copy-summary">
+            <p className="card-label">{card.data.label}</p>
+            <p className="card-value card-value-long">{card.data.value}</p>
+            <dl className="summary-metrics">
+              {getSummaryMetrics(card.data).map(({ label, value }) => (
+                <SummaryMetric key={label} label={label} value={value} />
+              ))}
+            </dl>
+          </div>
+        </>
       );
 
     case 'audience-snapshot':
       return (
-        <div className="audience-snapshot">
-          {card.data.context && <div className="card-context">{card.data.context}</div>}
-          {card.data.sections.map((section) => (
-            <div key={section.label} className="audience-section">
-              <div className="audience-section-label">{section.label}</div>
-              <ol className="audience-list">
-                {section.items.map((item) => (
-                  <li key={item.name} className="audience-item">
-                    <span className="audience-item-name">{item.name}</span>
-                    <span className="audience-item-percentage">
-                      {item.percentage < 1 ? '<1' : item.percentage}%
-                    </span>
-                  </li>
-                ))}
-              </ol>
+        <>
+          <CardArt card={card} />
+          <div className="card-copy card-copy-audience">
+            <p className="card-label">{card.data.label}</p>
+            <div className="audience-snapshot">
+              {card.data.sections.map((section) => (
+                <div key={section.label} className="audience-section">
+                  <p className="audience-section-label">{section.label}</p>
+                  <ol className="audience-list">
+                    {section.items.map((item) => (
+                      <li key={item.name} className="audience-item">
+                        <span className="audience-item-name">{item.name}</span>
+                        <span className="audience-item-percentage">
+                          {formatAudiencePercentage(item.percentage)}
+                        </span>
+                      </li>
+                    ))}
+                  </ol>
+                </div>
+              ))}
             </div>
-          ))}
-        </div>
+          </div>
+        </>
       );
 
     case 'badges':
       return (
-        <div className="story-badges">
-          {card.data.context && <div className="card-context">{card.data.context}</div>}
-          <div className="story-badge-list">
+        <div className="card-copy card-copy-badges">
+          <p className="card-label">{card.data.label}</p>
+          <p className="card-value card-value-long">{formatBadgeCount(card.data.badges.length)}</p>
+          <ul className="story-badge-list">
             {card.data.badges.map((badge) => (
-              <div key={badge.id} className="story-badge">
-                <BadgeEmblem icon={badge.icon} className="story-badge-art" />
-                <div className="story-badge-text">
-                  <div className="story-badge-name">{badge.name}</div>
-                  <div className="story-badge-rule">{badge.description}</div>
-                </div>
-              </div>
+              <li key={badge.id} className="story-badge">
+                <BadgeSticker id={badge.id} className="story-badge-disc" />
+                <span className="story-badge-name">{badge.name}</span>
+                <span className="story-badge-rule">{badge.description}</span>
+              </li>
             ))}
-          </div>
+          </ul>
         </div>
       );
 
     case 'top-post':
-      return <TopPostBody data={card.data} />;
+      return (
+        <>
+          <CardArt card={card} />
+          <div className="card-copy card-copy-post">
+            <Copy data={card.data} />
+            {(card.data.impressions || card.data.date) && (
+              <dl className="card-stats">
+                {card.data.date && (
+                  <div className="card-stat">
+                    <dt className="card-stat-label">Published</dt>
+                    <dd className="card-stat-value">{card.data.date}</dd>
+                  </div>
+                )}
+                {card.data.impressions && (
+                  <div className="card-stat">
+                    <dt className="card-stat-label">Impressions</dt>
+                    <dd className="card-stat-value">{card.data.impressions}</dd>
+                  </div>
+                )}
+              </dl>
+            )}
+          </div>
+        </>
+      );
 
     default:
       return (
         <>
-          {card.data.value && <div className="card-value">{card.data.value}</div>}
-          {card.data.label && <div className="card-label">{card.data.label}</div>}
-          {card.data.context && <div className="card-context">{card.data.context}</div>}
+          <CardArt card={card} />
+          <Copy data={card.data} />
         </>
       );
   }
 };
 
 const SummaryMetric: React.FC<{ label: string; value?: string }> = ({ label, value }) => (
-  <div className="metric">
-    <div className="metric-value">{value}</div>
-    <div className="metric-label">{label}</div>
-  </div>
-);
-
-interface PeakMetricProps {
-  icon: string;
-  label: string;
-  value: React.ReactNode;
-}
-
-const PeakMetric: React.FC<PeakMetricProps> = ({ icon, label, value }) => (
-  <div className="peak-metric">
-    <div className="peak-metric-icon">
-      <img src={icon} alt="" />
-    </div>
-    <div className="peak-metric-info">
-      <div className="peak-metric-value">{value}</div>
-      <div className="peak-metric-label">{label}</div>
-    </div>
-  </div>
-);
-
-/**
- * The top post card. It shows the post metrics and the LinkedIn embed.
- */
-const TopPostBody: React.FC<{ data: CardData }> = ({ data }) => (
-  <div className="peak-performer-content">
-    <div className="peak-post-metrics">
-      <PeakMetric icon="/images/dashboard/heart.png" label="Engagements" value={data.value} />
-      {data.impressions && (
-        <PeakMetric
-          icon="/images/dashboard/sparkle.png"
-          label="Impressions"
-          value={data.impressions}
-        />
-      )}
-    </div>
-
-    <div className="peak-post-embed-wrapper">
-      {data.url ? (
-        <PostEmbed url={data.url} title="Peak performer post" variant="card" />
-      ) : (
-        <div className="peak-post-fallback">
-          <div className="peak-post-fallback-icon">
-            <Icon name="pin" />
-          </div>
-          <p className="fallback-message">Top post</p>
-        </div>
-      )}
-    </div>
-
-    {data.date && <div className="peak-post-context">Your most impactful moment</div>}
+  <div className="summary-metric">
+    <dt className="summary-metric-label">{label}</dt>
+    <dd className="summary-metric-value">{value}</dd>
   </div>
 );

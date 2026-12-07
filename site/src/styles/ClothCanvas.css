@@ -1,0 +1,22 @@
+.cloth-canvas {
+  position: absolute;
+  inset: 0;
+  width: 100%;
+  height: 100%;
+  pointer-events: none;
+}
+
+/* The base rule sizes in percentages, because 100vw includes the scrollbar. */
+.cloth-canvas-fixed {
+  position: fixed;
+}
+
+html[data-cloth='grab'] {
+  cursor: grab;
+}
+
+html[data-cloth='grabbing'],
+html[data-cloth='grabbing'] * {
+  cursor: grabbing;
+  user-select: none;
+}

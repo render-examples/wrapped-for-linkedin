@@ -1,0 +1,48 @@
+/* Heading text that burns in, letter by letter. */
+.burn-line {
+  display: block;
+}
+
+.burn-word,
+.burn-char {
+  display: inline-block;
+}
+
+/*
+ * A letter shows only where its box has a background. The box extends past the line on all sides
+ * to include descenders, accents, and overhangs. The negative margin keeps the letter in place.
+ */
+.burn .burn-char {
+  padding: 0.26em 0.08em;
+  margin: -0.26em -0.08em;
+  opacity: 0;
+  translate: 0 0.32em;
+  filter: blur(6px);
+  background-image: linear-gradient(
+    to bottom,
+    transparent 0 16%,
+    var(--burn-b) 34%,
+    var(--burn-a) 52%,
+    color-mix(in oklab, var(--burn-a) 40%, currentColor) 64%,
+    currentColor 76%
+  );
+  background-size: 100% 420%;
+  background-position: 50% 0%;
+  background-repeat: no-repeat;
+  -webkit-background-clip: text;
+  background-clip: text;
+  -webkit-text-fill-color: transparent;
+  transition:
+    opacity 700ms var(--ease-settle),
+    translate 1100ms var(--ease-settle),
+    filter 900ms var(--ease-settle),
+    background-position 1700ms cubic-bezier(0.3, 0.1, 0.25, 1);
+  transition-delay: calc(var(--burn-delay) + var(--i) * var(--burn-step));
+}
+
+.burn[data-in] .burn-char {
+  opacity: 1;
+  translate: none;
+  filter: blur(0);
+  background-position: 50% 100%;
+}

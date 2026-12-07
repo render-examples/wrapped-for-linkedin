@@ -2,6 +2,8 @@
  * Format numbers, dates, and the Wrapped year for display.
  */
 
+import { currentYear } from '@utils/currentYear';
+
 /**
  * Format a large number with a K or M suffix and one decimal, for example 1500000 as "1.5M".
  * A trailing ".0" is removed. A value that rounds to 1000K shows as "1M".
@@ -16,6 +18,16 @@ export function formatNumber(num: number): string {
     return `${thousands}K`;
   }
   return `${Math.round(num / 100_000) / 10}M`;
+}
+
+/** Format a badge count, for example "1 badge" or "3 badges". */
+export function formatBadgeCount(count: number): string {
+  return count === 1 ? '1 badge' : `${count} badges`;
+}
+
+/** Format a whole-number percentage of the audience. A value under 1 shows as "<1%". */
+export function formatAudiencePercentage(percentage: number): string {
+  return `${percentage < 1 ? '<1' : percentage}%`;
 }
 
 // Parse an ISO date (YYYY-MM-DD) as a local date, so the day does not change with the time zone.
@@ -47,5 +59,5 @@ export function formatDateString(dateStr: string): string {
  */
 export function getWrappedYear(discovery: { end_date?: string } | undefined): number {
   const year = parseInt(discovery?.end_date?.split('-')[0] ?? '', 10);
-  return isNaN(year) ? new Date().getFullYear() : year;
+  return isNaN(year) ? currentYear() : year;
 }

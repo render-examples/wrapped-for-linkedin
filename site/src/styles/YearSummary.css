@@ -1,20 +1,280 @@
-@import '@styles/SectionTitles.css';
-@import '@styles/SectionSubtitles.css';
-@import '@styles/MetricCards.css';
-
-.metric-card-value {
-  font-family: var(--font-heading);
-  font-size: clamp(48px, 5vw, 84px);
-  font-weight: 300;
-  line-height: 1;
-  letter-spacing: -0.06em;
-  font-variant-numeric: tabular-nums;
-  overflow-wrap: anywhere;
-  color: var(--text);
+.wrapped-section {
+  padding-block: 112px 0;
 }
 
-@media (max-width: 600px) {
-  .metric-card-value {
-    font-size: 48px;
+@media (max-width: 767px) {
+  .wrapped-section {
+    padding-block: 72px 0;
+  }
+}
+
+/* KPIs: one band, hairline dividers. */
+.kpi-band {
+  display: grid;
+  grid-template-columns: repeat(6, minmax(0, 1fr));
+  border-block: 1px solid var(--border);
+}
+
+.kpi {
+  display: grid;
+  align-content: space-between;
+  gap: 6px;
+  padding: 20px 24px 22px;
+  border-left: 1px solid var(--border);
+}
+
+.kpi:first-child {
+  border-left: 0;
+  padding-left: 0;
+}
+
+.kpi dt {
+  font-size: 14px;
+  line-height: 20px;
+  color: var(--text-faint);
+}
+
+.kpi-value {
+  font-weight: 500;
+  font-size: 32px;
+  line-height: 36px;
+  letter-spacing: -0.02em;
+}
+
+.year-figure {
+  display: grid;
+  gap: 24px;
+  margin-top: 56px;
+}
+
+.year-toolbar {
+  display: flex;
+  align-items: center;
+  justify-content: space-between;
+  gap: 16px;
+  flex-wrap: wrap;
+}
+
+.year-caption {
+  font-size: 14px;
+  color: var(--text-faint);
+}
+
+/* Segmented control: selection stays neutral. */
+.segmented {
+  display: inline-flex;
+  margin: 0;
+  padding: 2px;
+  border: 0;
+  border-radius: 6px;
+  box-shadow: inset 0 0 0 1px var(--border);
+}
+
+.segmented label {
+  position: relative;
+  display: inline-flex;
+  align-items: center;
+  cursor: pointer;
+  min-height: 32px;
+  padding: 0 14px;
+  border-radius: var(--radius-control);
+  font-size: 14px;
+  font-weight: 500;
+  color: var(--text-faint);
+}
+
+.segmented label:has(:checked) {
+  background: var(--inverse-bg);
+  color: var(--inverse-text);
+}
+
+.segmented label:has(:focus-visible) {
+  outline: 2px solid var(--focus);
+  outline-offset: 3px;
+}
+
+@media (hover: hover) {
+  .segmented label:not(:has(:checked)):hover {
+    color: var(--text);
+  }
+}
+
+/* The month chart. */
+.month-chart {
+  position: relative;
+  display: grid;
+  grid-template-columns: 56px minmax(0, 1fr);
+  height: clamp(300px, 32vw, 420px);
+  padding-block: 28px 32px;
+  overflow: hidden;
+}
+
+.month-chart-axis {
+  position: relative;
+}
+
+.month-chart-axis span {
+  position: absolute;
+  left: 0;
+  right: 12px;
+  transform: translateY(50%);
+  font-size: 12px;
+  line-height: 16px;
+  color: var(--text-faint);
+  text-align: right;
+  font-variant-numeric: tabular-nums;
+}
+
+/* Gridlines run from each tick across the plot. */
+.month-chart-axis span::after {
+  content: '';
+  position: absolute;
+  top: 50%;
+  left: calc(100% + 12px);
+  width: var(--plot-width, 2000px);
+  height: 1px;
+  background: color-mix(in oklab, var(--text) 8%, var(--bg));
+}
+
+.month-chart-columns {
+  position: relative;
+  display: grid;
+  grid-auto-flow: column;
+  grid-auto-columns: minmax(0, 1fr);
+  gap: clamp(6px, 1.2vw, 16px);
+  list-style: none;
+  border-bottom: 1px solid var(--border-strong);
+}
+
+.month-chart-columns li {
+  position: relative;
+  display: flex;
+  flex-direction: column;
+  min-width: 0;
+}
+
+.month-chart-plot {
+  position: relative;
+  flex: 1;
+  display: flex;
+  align-items: flex-end;
+}
+
+.month-chart-bar {
+  position: relative;
+  width: 100%;
+  border-radius: 2px 2px 0 0;
+  background: var(--series-comparison);
+  transform-origin: bottom;
+  animation: bar-grow var(--duration-arrive) var(--ease-settle) both;
+  animation-delay: calc(var(--i) * 40ms);
+}
+
+.is-best .month-chart-bar {
+  background: var(--accent);
+}
+
+@keyframes bar-grow {
+  from {
+    transform: scaleY(0);
+  }
+  to {
+    transform: scaleY(1);
+  }
+}
+
+.month-chart-value {
+  position: absolute;
+  bottom: calc(100% + 6px);
+  left: 50%;
+  translate: -50% 0;
+  font-size: 13px;
+  line-height: 16px;
+  font-weight: 500;
+  white-space: nowrap;
+  opacity: 0;
+}
+
+.is-best .month-chart-value {
+  opacity: 1;
+}
+
+@media (hover: hover) {
+  .month-chart-columns li:hover .month-chart-bar {
+    background: var(--text);
+  }
+
+  .month-chart-columns li.is-best:hover .month-chart-bar {
+    background: var(--accent);
+  }
+
+  .month-chart-columns li:hover .month-chart-value {
+    opacity: 1;
+  }
+
+  .month-chart-columns:hover li.is-best:not(:hover) .month-chart-value {
+    opacity: 0;
+  }
+}
+
+.month-chart-label {
+  position: absolute;
+  top: calc(100% + 10px);
+  left: 0;
+  right: 0;
+  font-size: 12px;
+  line-height: 16px;
+  color: var(--text-faint);
+  text-align: center;
+}
+
+@media (max-width: 1279px) {
+  .kpi-band {
+    grid-template-columns: repeat(3, minmax(0, 1fr));
+  }
+
+  .kpi:nth-child(3n + 1) {
+    border-left: 0;
+    padding-left: 0;
+  }
+
+  .kpi:nth-child(n + 4) {
+    border-top: 1px solid var(--border);
+  }
+}
+
+@media (max-width: 767px) {
+  .kpi-band {
+    grid-template-columns: repeat(2, minmax(0, 1fr));
+  }
+
+  .kpi,
+  .kpi:nth-child(3n + 1) {
+    border-left: 1px solid var(--border);
+    padding: 16px;
+    border-top: 0;
+  }
+
+  .kpi:nth-child(2n + 1) {
+    border-left: 0;
+    padding-left: 0;
+  }
+
+  .kpi:nth-child(n + 3) {
+    border-top: 1px solid var(--border);
+  }
+
+  .kpi-value {
+    font-size: 24px;
+    line-height: 28px;
+  }
+
+  .month-chart {
+    grid-template-columns: 40px minmax(0, 1fr);
+    height: 280px;
+  }
+
+  .month-chart-label {
+    font-size: 10px;
   }
 }

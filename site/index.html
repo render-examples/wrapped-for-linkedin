@@ -2,9 +2,18 @@
 <html lang="en">
   <head>
     <meta charset="UTF-8" />
-    <link rel="icon" type="image/png" href="/images/favicon.png" />
+    <link rel="icon" type="image/png" sizes="32x32" href="/images/favicon.png" />
+    <link rel="icon" type="image/svg+xml" href="/images/favicon.svg" />
     <link rel="apple-touch-icon" href="/images/apple-touch-icon.png" />
     <meta name="viewport" content="width=device-width, initial-scale=1.0" />
+    <meta name="theme-color" content="#f2efec" />
+    <link
+      rel="preload"
+      href="/fonts/PPNeueMontreal-Variable.woff2"
+      as="font"
+      type="font/woff2"
+      crossorigin
+    />
     <!-- Load the sample file early, so "Try with sample data" opens fast. -->
     <link rel="prefetch" href="/demo-data/linkedin-demo.xlsx" />
 
@@ -12,7 +21,7 @@
     <title>Wrapped for LinkedIn</title>
     <meta
       name="description"
-      content="Wrapped for LinkedIn transforms your LinkedIn activity into an engaging visual story. Discover your most impactful posts, audience demographics, and get your LinkedIn year in review with shareable cards inspired by Spotify Wrapped."
+      content="Turn your LinkedIn analytics export into your year in review: shareable cards for your impressions, reach, top post, audience, and best month, wrapped in paper printed with LinkedIn's reactions."
     />
     <meta name="author" content="Shifra Williams, Venkata Naga Sai Kumar Bysani" />
 
@@ -28,10 +37,6 @@
       property="og:image"
       content="https://wrappedforlinkedin.onrender.com/images/og-image.png"
     />
-    <meta
-      property="og:image:secure_url"
-      content="https://wrappedforlinkedin.onrender.com/images/og-image.png"
-    />
     <meta property="og:image:width" content="1200" />
     <meta property="og:image:height" content="630" />
     <meta property="og:image:alt" content="Wrapped for LinkedIn: your LinkedIn year in review" />
@@ -39,11 +44,10 @@
 
     <!-- Twitter -->
     <meta name="twitter:card" content="summary_large_image" />
-    <meta name="twitter:url" content="https://wrappedforlinkedin.onrender.com/" />
     <meta name="twitter:title" content="Wrapped for LinkedIn - Your year in review" />
     <meta
       name="twitter:description"
-      content="Transform your LinkedIn activity into an engaging visual story. Discover your top posts, audience demographics, and get your LinkedIn year in review."
+      content="Turn your LinkedIn analytics export into your year in review: shareable cards for your impressions, reach, top post, audience, and best month, wrapped in paper printed with LinkedIn's reactions."
     />
     <meta
       name="twitter:image"
@@ -52,7 +56,6 @@
 
     <!-- Additional SEO Tags -->
     <meta name="robots" content="index, follow" />
-    <meta name="language" content="English" />
     <link rel="canonical" href="https://wrappedforlinkedin.onrender.com/" />
 
     <!-- Schema.org Structured Data (JSON-LD) -->
@@ -61,7 +64,7 @@
         "@context": "https://schema.org",
         "@type": "WebApplication",
         "name": "Wrapped for LinkedIn",
-        "description": "Transform your LinkedIn activity into an engaging visual story. Get your LinkedIn year in review with shareable cards.",
+        "description": "Turn your LinkedIn analytics export into your year in review: shareable cards for your impressions, reach, top post, audience, and best month, wrapped in paper printed with LinkedIn's reactions.",
         "url": "https://wrappedforlinkedin.onrender.com/",
         "applicationCategory": "BusinessApplication",
         "offers": {

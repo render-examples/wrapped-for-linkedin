@@ -10,7 +10,7 @@ interface ShareModalHeaderProps {
 }
 
 /**
- * The title row of a share modal: a check mark, the title, and a close button.
+ * The title row of a share modal, with the title and a close button.
  */
 export const ShareModalHeader: React.FC<ShareModalHeaderProps> = ({
   title,
@@ -20,7 +20,6 @@ export const ShareModalHeader: React.FC<ShareModalHeaderProps> = ({
 }) => (
   <div className="instructions-header">
     <h3 className="instructions-title" id={titleId}>
-      <img src="/images/share/check.png" alt="" className="instructions-check-icon" />
       {title}
     </h3>
     <button className="instructions-close-btn" onClick={onDismiss} aria-label={closeLabel}>

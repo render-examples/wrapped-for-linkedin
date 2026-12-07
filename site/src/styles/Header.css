@@ -1,143 +1,134 @@
+/*
+ * The header floats over the page. Over paper, a progressive blur and a paper tint keep it
+ * readable as the sheets pass under. Over the story stage, it drops both and takes the card's
+ * type color, so the stage runs to the top of the window.
+ */
 .app-header {
-  position: fixed;
+  position: sticky;
   top: 0;
-  left: 0;
-  right: 0;
-  z-index: 1000;
-  display: flex;
-  align-items: center;
-  justify-content: space-between;
-  height: 80px;
-  padding: 0 2rem;
-  background: var(--bg);
-  border-bottom: 1px solid var(--border);
+  z-index: 40;
+  height: var(--header-height);
+  color: var(--text);
+  transition: color var(--duration-move) var(--ease-settle);
 }
 
-.header-content {
+html[data-header='section'] .app-header {
+  color: var(--header-fg);
+}
+
+.header-blur {
+  position: absolute;
+  inset: 0 0 -28px;
+  pointer-events: none;
+  transition: opacity var(--duration-base) var(--ease-settle);
+}
+
+html[data-header='section'] .header-blur {
+  opacity: 0;
+}
+
+.header-blur span,
+.header-blur::after {
+  position: absolute;
+  inset: 0;
+}
+
+.header-blur span:nth-child(1) {
+  backdrop-filter: blur(2px);
+  -webkit-backdrop-filter: blur(2px);
+  mask-image: linear-gradient(to bottom, #000 55%, transparent);
+}
+
+.header-blur span:nth-child(2) {
+  backdrop-filter: blur(6px);
+  -webkit-backdrop-filter: blur(6px);
+  mask-image: linear-gradient(to bottom, #000 35%, transparent 75%);
+}
+
+.header-blur span:nth-child(3) {
+  backdrop-filter: blur(14px);
+  -webkit-backdrop-filter: blur(14px);
+  mask-image: linear-gradient(to bottom, #000 15%, transparent 50%);
+}
+
+.header-blur::after {
+  content: '';
+  background: linear-gradient(
+    to bottom,
+    color-mix(in oklab, var(--bg) 82%, transparent),
+    color-mix(in oklab, var(--bg) 46%, transparent) 60%,
+    transparent
+  );
+}
+
+.header-inner {
   position: relative;
-  z-index: 1;
   display: flex;
   align-items: center;
   justify-content: space-between;
-  width: 100%;
+  gap: 16px;
   height: 100%;
 }
 
-.header-left,
-.header-right {
-  display: flex;
+.header-title {
+  display: inline-flex;
   align-items: center;
+  gap: 10px;
+  font-weight: 500;
+  font-size: 17px;
+  line-height: 24px;
+  letter-spacing: -0.01em;
+  white-space: nowrap;
 }
 
-.header-left {
-  gap: 0.5rem;
-}
-
-.header-right {
-  gap: 1.5rem;
-}
-
-.wrapped-for-linkedin-title-container {
-  display: flex;
+.header-chip {
+  display: inline-flex;
   align-items: center;
-  padding: 0;
-  -webkit-tap-highlight-color: transparent;
-  user-select: none;
+  height: 22px;
+  padding: 1px 8px 0;
+  border-radius: 999px;
+  font-weight: 500;
+  font-size: 12px;
+  line-height: 1;
+  letter-spacing: 0;
+  background: color-mix(in oklab, currentColor 8%, transparent);
+  box-shadow: inset 0 0 0 1px color-mix(in oklab, currentColor 16%, transparent);
 }
 
-.logo-wrapper {
-  display: flex;
+.header-render {
+  display: inline-flex;
   align-items: center;
-}
-
-.wrapped-for-linkedin-title-svg {
-  display: block;
-  width: auto;
-  height: 32px;
-}
-
-.render-logo-link {
-  display: flex;
-  align-items: center;
-  gap: 0.75rem;
+  gap: 12px;
   text-decoration: none;
-  transition: opacity 0.2s ease;
+}
+
+.header-render-label {
+  font-size: 14px;
+  line-height: 20px;
+  opacity: 0.68;
+}
+
+.header-render-logo {
+  display: block;
+  height: 18px;
+  aspect-ratio: 633 / 120;
+  background: currentColor;
+  mask: url('/images/render/render-logo-black-full.svg') center / contain no-repeat;
+  -webkit-mask: url('/images/render/render-logo-black-full.svg') center / contain no-repeat;
 }
 
 @media (hover: hover) {
-  .render-logo-link:hover {
-    opacity: 0.8;
+  .header-render:hover .header-render-label {
+    opacity: 1;
   }
 }
 
-.render-powered-text {
-  margin-top: 2px;
-  margin-right: 0.5rem;
-  font-family: var(--font-mono);
-  font-size: 11px;
-  letter-spacing: 0.045em;
-  text-transform: uppercase;
-  white-space: nowrap;
-  color: var(--text-faint);
-}
-
-.render-logo {
-  flex-shrink: 0;
-  width: auto;
-  height: 22px;
-  object-fit: contain;
-}
-
-@media (max-width: 768px) {
-  .app-header {
-    height: 70px;
-    padding: 0 16px;
+@media (max-width: 767px) {
+  .header-title {
+    font-size: 16px;
   }
 
-  .wrapped-for-linkedin-title-svg {
-    height: 24px;
-  }
-
-  .render-logo {
-    height: 20px;
-  }
-
-  .render-logo-link {
-    gap: 0.4rem;
-  }
-
-  .wrapped-for-linkedin-title-container,
-  .render-logo-link {
-    min-height: 44px;
-  }
-
-  /* Show the shorter text from data-mobile-text. */
-  .render-powered-text {
-    margin-top: 4px;
-    margin-right: 0.25rem;
-    font-size: 0;
-  }
-
-  .render-powered-text::before {
-    content: attr(data-mobile-text);
-    font-size: 10px;
-  }
-}
-
-@media (max-width: 480px) {
-  .app-header {
-    height: 65px;
-  }
-
-  .wrapped-for-linkedin-title-svg {
-    height: 20px;
-  }
-
-  .render-logo {
-    height: 16px;
-  }
-
-  .header-right {
-    gap: 1rem;
+  .header-render-label {
+    display: none;
   }
 }

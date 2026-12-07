@@ -3,7 +3,6 @@
  * The list order is the rank. The first earned badge is the top badge.
  */
 
-import type { IconName } from '@components/Icon';
 import type { ParsedExcelData } from '@utils/excel/types';
 import { formatNumber } from '@utils/formatters';
 
@@ -21,7 +20,6 @@ export interface Badge {
   description: string;
   // The first line of the LinkedIn share text.
   shareSentence: string;
-  icon: IconName;
   isEarned: (data: ParsedExcelData) => boolean;
 }
 
@@ -55,7 +53,6 @@ export const BADGES: Badge[] = [
     name: 'Millionaire',
     description: `${formatNumber(MILLIONAIRE_IMPRESSIONS)}+ total impressions`,
     shareSentence: `I hit ${formatNumber(MILLIONAIRE_IMPRESSIONS)}+ impressions on LinkedIn this year. Did you?`,
-    icon: 'gem',
     isEarned: (data) => (data.discovery_data?.total_impressions ?? 0) >= MILLIONAIRE_IMPRESSIONS,
   },
   {
@@ -63,7 +60,6 @@ export const BADGES: Badge[] = [
     name: 'Main character',
     description: `A post with ${formatNumber(VIRAL_POST_IMPRESSIONS)}+ impressions`,
     shareSentence: `One of my posts hit ${formatNumber(VIRAL_POST_IMPRESSIONS)} impressions this year. Did yours?`,
-    icon: 'rocket',
     isEarned: (data) => (data.top_posts?.[0]?.impressions ?? 0) >= VIRAL_POST_IMPRESSIONS,
   },
   {
@@ -71,7 +67,6 @@ export const BADGES: Badge[] = [
     name: 'Community builder',
     description: `${COMMUNITY_BUILDER_FOLLOWERS.toLocaleString('en-US')}+ new followers`,
     shareSentence: `I gained ${COMMUNITY_BUILDER_FOLLOWERS.toLocaleString('en-US')}+ new followers this year. Did you?`,
-    icon: 'handshake',
     isEarned: (data) => (data.discovery_data?.new_followers ?? 0) >= COMMUNITY_BUILDER_FOLLOWERS,
   },
   {
@@ -79,7 +74,6 @@ export const BADGES: Badge[] = [
     name: 'Thought leader',
     description: `${THOUGHT_LEADER_POSTS}+ posts with ${THOUGHT_LEADER_ENGAGEMENTS}+ engagements`,
     shareSentence: `I wrote ${THOUGHT_LEADER_POSTS}+ posts that got ${THOUGHT_LEADER_ENGAGEMENTS}+ engagements each this year. Did you?`,
-    icon: 'thought',
     isEarned: (data) => countEngagedPosts(data) >= THOUGHT_LEADER_POSTS,
   },
   {
@@ -87,7 +81,6 @@ export const BADGES: Badge[] = [
     name: 'Grindset',
     description: `Engagement in all ${GRINDSET_MONTHS} months`,
     shareSentence: 'I showed up on LinkedIn every month this year. Did you?',
-    icon: 'fire',
     isEarned: (data) => countActiveMonths(data) >= GRINDSET_MONTHS,
   },
 ];

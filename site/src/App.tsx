@@ -1,141 +1,142 @@
-import { useCallback, useState } from 'react';
+import { useCallback, useEffect, useState } from 'react';
 import { ErrorBoundary } from 'react-error-boundary';
 import { FileUpload } from '@components/FileUpload';
 import { UnifiedDashboard } from '@components/UnifiedDashboard';
 import { ErrorDisplay } from '@components/ErrorDisplay';
 import { Header } from '@components/Header';
+import { PageCurtain } from '@components/PageCurtain';
+import { prepareCurtain } from '@/wraps/curtain';
 import { useCache } from '@/hooks/useCache';
 import { useShortcutKeys } from '@/hooks/useShortcutKeys';
+import { usePrefersReducedMotion } from '@/hooks/usePrefersReducedMotion';
+import { storageManager } from '@utils/storageManager';
+import { currentYear } from '@utils/currentYear';
 import type { ParsedExcelData } from '@utils/excel/types';
 import '@/App.css';
 
+// The page the curtain uncovers: the cards for some data, or the landing page.
+type Next = { data: ParsedExcelData | null };
+
+const FOOTER_LINKS = [
+  { label: 'X', href: 'https://x.com/render' },
+  { label: 'LinkedIn', href: 'https://www.linkedin.com/company/renderco' },
+  { label: 'GitHub', href: 'https://github.com/render-examples/wrapped-for-linkedin' },
+];
+
 function App() {
-  const [data, setData] = useState<ParsedExcelData | null>(null);
+  // Read the cache before the first render, so a reload goes straight back to the cards.
+  const [data, setData] = useState<ParsedExcelData | null>(
+    () => storageManager.load()?.data ?? null,
+  );
   const [error, setError] = useState<string | null>(null);
+  const [curtain, setCurtain] = useState<Next | null>(null);
   const { clear: clearCache } = useCache();
+  const reducedMotion = usePrefersReducedMotion();
 
-  const handleDataLoaded = (parsed: ParsedExcelData) => {
-    setData(parsed);
-    setError(null);
-    window.scrollTo(0, 0);
-  };
+  useEffect(() => (reducedMotion ? undefined : prepareCurtain()), [reducedMotion]);
 
-  const resetState = useCallback(() => {
-    setData(null);
-    setError(null);
-    window.scrollTo(0, 0);
-  }, []);
+  // Change pages behind a sheet of wrapping paper, or at once with reduced motion.
+  const changePage = useCallback(
+    (next: Next) => {
+      setError(null);
+      if (reducedMotion) {
+        setData(next.data);
+        window.scrollTo(0, 0);
+      } else {
+        setCurtain(next);
+      }
+    },
+    [reducedMotion],
+  );
+
+  const handleDataLoaded = useCallback(
+    (parsed: ParsedExcelData) => changePage({ data: parsed }),
+    [changePage],
+  );
 
   const handleClearCache = useCallback(() => {
     clearCache();
-    resetState();
-  }, [clearCache, resetState]);
+    changePage({ data: null });
+  }, [clearCache, changePage]);
+
+  const handleCovered = useCallback(() => {
+    if (!curtain) return;
+    setData(curtain.data);
+    window.scrollTo(0, 0);
+  }, [curtain]);
+
+  const dismissError = useCallback(() => setError(null), []);
 
   const handleLogoClick = () => {
-    // If the dashboard shows data, also clear the cache.
-    if (data) {
-      handleClearCache();
-    } else {
-      resetState();
-    }
+    if (data) handleClearCache();
+    else dismissError();
   };
-
-  const currentYear = new Date().getFullYear();
 
   // Escape returns to the home page. It does nothing while a modal or menu has the key.
   useShortcutKeys((event) => {
-    if (event.key === 'Escape' && data) {
+    if (event.key === 'Escape' && data && !curtain) {
       handleClearCache();
     }
   });
 
   return (
-    <div className="app-container">
-      <div className="landing-content">
-        {data && <div className="background-overlay" />}
+    <div className={`app ${data ? 'app-wrapped' : 'app-landing'}`}>
+      <Header onLogoClick={handleLogoClick} />
 
-        <Header onLogoClick={handleLogoClick} />
-
-        <main className="app-main">
-          {data && (
-            <button
-              className="button secondary upload-new-data-btn"
-              onClick={handleClearCache}
-              title="Upload new data"
-            >
-              Upload new data
-            </button>
+      <main className="app-main">
+        {/* Cached data can cause a render error, so Try again also clears the cache. */}
+        <ErrorBoundary
+          fallbackRender={({ resetErrorBoundary }) => (
+            <ErrorDisplay
+              error="The app could not show this data. Upload your file again."
+              onRetry={resetErrorBoundary}
+            />
           )}
-
-          {error && <ErrorDisplay error={error} onRetry={resetState} />}
-
-          {!error && (
-            // Cached data can cause a render error, so Try again also clears the cache.
-            <ErrorBoundary
-              fallbackRender={({ resetErrorBoundary }) => (
-                <ErrorDisplay
-                  error="The app could not show this data. Upload your file again."
-                  onRetry={resetErrorBoundary}
-                />
-              )}
-              onReset={handleClearCache}
-              onError={(renderError) => console.error('Render error:', renderError)}
-              resetKeys={[data]}
-            >
-              {data ? (
-                <UnifiedDashboard data={data} onUploadNewData={handleClearCache} />
-              ) : (
-                <FileUpload onDataLoaded={handleDataLoaded} onError={setError} />
-              )}
-            </ErrorBoundary>
+          onReset={handleClearCache}
+          onError={(renderError) => console.error('Render error:', renderError)}
+          resetKeys={[data]}
+        >
+          {data ? (
+            <UnifiedDashboard data={data} onUploadNewData={handleClearCache} />
+          ) : (
+            <FileUpload
+              onDataLoaded={handleDataLoaded}
+              onError={setError}
+              error={error}
+              onDismissError={dismissError}
+            />
           )}
-        </main>
-      </div>
+        </ErrorBoundary>
+      </main>
 
       <footer className="app-footer">
-        <div className="footer-disclaimer-row">
-          <p className="footer-disclaimer">
-            This site is not affiliated with LinkedIn or Microsoft.
-          </p>
+        <div className="footer-blur" aria-hidden="true">
+          <span />
+          <span />
+          <span />
         </div>
-        <div className="footer-bottom-row">
-          <p className="footer-links">
-            <a
-              href="https://x.com/render"
-              target="_blank"
-              rel="noopener noreferrer"
-              className="footer-link"
-            >
-              X
-            </a>
-            <a
-              href="https://www.linkedin.com/company/renderco"
-              target="_blank"
-              rel="noopener noreferrer"
-              className="footer-link"
-            >
-              LinkedIn
-            </a>
-            <a
-              href="https://github.com/render-examples/wrapped-for-linkedin"
-              target="_blank"
-              rel="noopener noreferrer"
-              className="footer-link"
-            >
-              GitHub
-            </a>
-            <a
-              href="https://render.com/deploy?repo=https://github.com/render-examples/wrapped-for-linkedin"
-              target="_blank"
-              rel="noopener noreferrer"
-              className="footer-link"
-            >
-              Deploy
-            </a>
+        <div className="container footer-inner">
+          <p className="footer-disclaimer">
+            Wrapped for LinkedIn is not affiliated with LinkedIn or Microsoft.
           </p>
-          <p className="footer-copyright">© Render {currentYear}</p>
+          <nav className="footer-links" aria-label="Render and the project">
+            {FOOTER_LINKS.map(({ label, href }) => (
+              <a
+                key={label}
+                className="link link-quiet"
+                href={href}
+                target="_blank"
+                rel="noopener noreferrer"
+              >
+                {label}
+              </a>
+            ))}
+          </nav>
+          <p className="footer-copyright">© Render {currentYear()}</p>
         </div>
       </footer>
+
+      {curtain && <PageCurtain onCovered={handleCovered} onDone={() => setCurtain(null)} />}
     </div>
   );
 }

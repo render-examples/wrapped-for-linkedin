@@ -1,42 +1,73 @@
 @import '@styles/fonts.css';
 
-/* Design tokens. Values come from the Render Wrapped dark theme. */
+/* Design tokens from the Render brand system. */
 :root {
-  --bg: #0d0d0d;
-  --bg-secondary: #141414;
-  --border: #303030;
-  --text: #fff;
-  --text-secondary: #c7c7c7;
-  --text-faint: #b3b3b3;
-  --accent: #c29eff;
-  --accent-fill: #8a05ff;
-  --art-surface: #1c0037;
-  --error: #f4b3b7;
-  /* Dark backdrop behind modals and menus. */
-  --scrim: rgba(0, 0, 0, 0.7);
+  --bg: #f2efec;
+  --text: #200008;
+  --accent: #6c35f5;
+  --accent-text: #ffffff;
+  --link: #581ccb;
+  --link-hover: #2e1964;
+  --focus: #6c35f5;
+  --grid-ink: #581ccb;
+  --inverse-bg: #200008;
+  --inverse-text: #f2efec;
+  --scrim: rgb(32 0 8 / 0.5);
+  --error: #bd3216;
+  color-scheme: light;
+}
 
-  /* Story card accents, from the Render palette. */
-  --accent-purple: var(--accent);
-  --accent-blue: #7aa7ff;
-  --accent-green: #5cffb8;
-  --accent-yellow: #ffe17a;
-  --accent-pink: #ff9ee8;
+:root {
+  /* Each neutral mixes the text color into the background. */
+  --text-secondary: color-mix(in oklab, var(--text) 74%, var(--bg));
+  --text-faint: color-mix(in oklab, var(--text) 60%, var(--bg));
+  --border: color-mix(in oklab, var(--text) 20%, var(--bg));
+  --border-strong: color-mix(in oklab, var(--text) 36%, var(--bg));
+  --bg-inset: color-mix(in oklab, var(--text) 4%, var(--bg));
+  --hover-tint: color-mix(in oklab, var(--text) 5%, transparent);
+  --series-comparison: color-mix(in oklab, var(--text) 24%, var(--bg));
 
-  --font-heading: 'Roobert', Arial, sans-serif;
-  --font-body: 'PP Neue Montreal', Arial, sans-serif;
-  --font-mono: 'PP Neue Montreal Mono', monospace;
+  --font-default: 'PP Neue Montreal', 'Inter Tight', ui-sans-serif, system-ui, sans-serif;
+  --font-mono: 'PP Neue Montreal Mono', 'DM Mono', ui-monospace, SFMono-Regular, Menlo, monospace;
 
-  color-scheme: dark;
-  font-family: var(--font-body);
+  --radius-button: 2px;
+  --radius-control: 4px;
+  --radius-card: 8px;
+
+  --ease-settle: cubic-bezier(0.16, 1, 0.3, 1);
+  --ease-wipe: cubic-bezier(0.9, 0.1, 0.1, 0.9);
+  --duration-quick: 200ms;
+  --duration-base: 300ms;
+  --duration-move: 600ms;
+  --duration-arrive: 1000ms;
+
+  --page-margin: 32px;
+  --page-max: 1440px;
+  --header-height: 64px;
+
+  font-family: var(--font-default);
   font-weight: 400;
-  line-height: 1.5;
+  line-height: 24px;
+  letter-spacing: 0.01em;
   color: var(--text);
   background: var(--bg);
-
   font-synthesis: none;
   text-rendering: optimizeLegibility;
   -webkit-font-smoothing: antialiased;
   -moz-osx-font-smoothing: grayscale;
+}
+
+@media (max-width: 1023px) {
+  :root {
+    --page-margin: 24px;
+  }
+}
+
+@media (max-width: 767px) {
+  :root {
+    --page-margin: 16px;
+    --header-height: 56px;
+  }
 }
 
 *,
@@ -47,37 +78,46 @@
   box-sizing: border-box;
 }
 
+html {
+  scroll-behavior: smooth;
+}
+
 body {
   min-width: 320px;
   min-height: 100vh;
-  background: var(--bg);
-  color: var(--text);
 }
 
 #root {
-  width: 100%;
-  height: 100%;
+  min-height: 100vh;
 }
 
 h1,
 h2,
 h3,
-h4,
-h5,
-h6 {
-  font-family: var(--font-heading);
-  font-weight: 600;
-  letter-spacing: -0.02em;
+h4 {
+  font-weight: 500;
+  text-wrap: balance;
+}
+
+p {
+  text-wrap: pretty;
 }
 
 a {
   color: inherit;
 }
 
+img,
+svg,
+canvas {
+  display: block;
+}
+
 button,
 input {
   font: inherit;
   color: inherit;
+  letter-spacing: inherit;
 }
 
 button {
@@ -90,77 +130,164 @@ button:disabled {
   cursor: default;
 }
 
-button:focus-visible,
-input:focus-visible,
-a:focus-visible,
-[role='button']:focus-visible {
-  outline: 2px solid var(--accent);
-  outline-offset: 4px;
+:focus-visible {
+  outline: 2px solid var(--focus);
+  outline-offset: 3px;
 }
 
-/* Small uppercase mono label. Section eyebrows use the same style. */
-.mono-label,
-.section-eyebrow {
+::selection {
+  background: color-mix(in oklab, var(--accent) 28%, var(--bg));
+}
+
+.container {
+  width: 100%;
+  max-width: calc(var(--page-max) + var(--page-margin) * 2);
+  margin-inline: auto;
+  padding-inline: var(--page-margin);
+}
+
+.visually-hidden {
+  position: absolute;
+  width: 1px;
+  height: 1px;
+  overflow: hidden;
+  clip-path: inset(50%);
+  white-space: nowrap;
+}
+
+/* Small labels in mono medium capitals. */
+.overline {
   font-family: var(--font-mono);
-  font-size: 11px;
-  font-weight: 400;
-  line-height: 1.6;
-  letter-spacing: 0.045em;
+  font-weight: 500;
+  font-size: 12px;
+  line-height: 16px;
+  letter-spacing: 0.02em;
   text-transform: uppercase;
   color: var(--text-faint);
 }
 
-/* Buttons, from Render Wrapped. */
+/* Section headings. */
+.section-head {
+  display: grid;
+  gap: 12px;
+  margin-bottom: 40px;
+}
+
+.section-title {
+  font-size: 48px;
+  line-height: 52px;
+  letter-spacing: -0.025em;
+  max-width: 18ch;
+}
+
+.section-lede {
+  max-width: 58ch;
+  font-size: 18px;
+  line-height: 26px;
+  color: var(--text-secondary);
+}
+
+@media (max-width: 1023px) {
+  .section-title {
+    font-size: 40px;
+    line-height: 44px;
+  }
+}
+
+@media (max-width: 767px) {
+  .section-title {
+    font-size: 32px;
+    line-height: 36px;
+    letter-spacing: -0.02em;
+  }
+}
+
+/* Text links: an underline that wipes in left to right. */
+.link {
+  position: relative;
+  color: var(--link);
+  font-weight: 500;
+  text-decoration: none;
+  background: linear-gradient(currentColor, currentColor) no-repeat 100% 100% / 0 1px;
+  transition: background-size var(--duration-quick) var(--ease-wipe);
+}
+
+@media (hover: hover) {
+  .link:hover {
+    color: var(--link-hover);
+    background-size: 100% 1px;
+    background-position: 0 100%;
+  }
+}
+
+.link-quiet {
+  color: inherit;
+}
+
+/*
+ * Buttons. Primary is neutral at rest and wipes to Iris on hover; secondary wipes to the
+ * inverted neutral. The label stays above the wipe.
+ */
 .button {
   position: relative;
   isolation: isolate;
+  overflow: hidden;
   display: inline-flex;
   align-items: center;
   justify-content: center;
-  gap: 12px;
-  min-height: 46px;
-  padding: 12px 20px;
-  font-size: 14px;
+  gap: 10px;
+  min-height: 44px;
+  padding: 0 18px;
+  border-radius: var(--radius-control);
+  font-size: 15px;
+  line-height: 20px;
+  font-weight: 500;
+  letter-spacing: 0.005em;
   white-space: nowrap;
   text-decoration: none;
 }
 
-.button.primary {
-  background: var(--text);
-  color: var(--bg);
-}
-
-.button.primary::before {
+.button::before {
   content: '';
   position: absolute;
   inset: 0;
   z-index: -1;
-  background: var(--accent-fill);
   transform: scaleX(0);
   transform-origin: right;
-  transition: transform 0.3s cubic-bezier(0.9, 0.1, 0.1, 0.9);
+  transition: transform var(--duration-base) var(--ease-wipe);
 }
 
-@media (hover: hover) {
-  .button.primary:hover:not(:disabled) {
-    color: var(--text);
-  }
+.button.primary {
+  background: var(--inverse-bg);
+  color: var(--inverse-text);
+}
 
-  .button.primary:hover:not(:disabled)::before {
-    transform: scaleX(1);
-    transform-origin: left;
-  }
+.button.primary::before {
+  background: var(--accent);
 }
 
 .button.secondary {
-  border: 1px solid var(--border);
+  box-shadow: inset 0 0 0 1px var(--border-strong);
   color: var(--text);
 }
 
+.button.secondary::before {
+  background: var(--inverse-bg);
+}
+
 @media (hover: hover) {
+  .button:hover:not(:disabled)::before {
+    transform: scaleX(1);
+    transform-origin: left;
+  }
+
+  .button.primary:hover:not(:disabled) {
+    color: var(--accent-text);
+  }
+
   .button.secondary:hover:not(:disabled) {
-    border-color: var(--accent);
-    color: var(--accent);
+    color: var(--inverse-text);
+    box-shadow: inset 0 0 0 1px var(--inverse-bg);
   }
 }
 
@@ -168,14 +295,63 @@ a:focus-visible,
   opacity: 0.5;
 }
 
-/* Spinner rotation. Spinners set their own duration. */
+.button .button-arrow {
+  transition: transform var(--duration-quick) var(--ease-settle);
+}
+
+.button .button-icon {
+  flex: none;
+  margin-left: -2px;
+  transition: transform var(--duration-quick) var(--ease-settle);
+}
+
+@media (hover: hover) {
+  .button:hover .button-arrow {
+    transform: translateX(2px);
+  }
+
+  .button:hover .button-icon {
+    transform: translateY(-1px);
+  }
+}
+
+/* Entrance animations. */
+@keyframes rise {
+  from {
+    transform: translateY(105%);
+  }
+  to {
+    transform: translateY(0);
+  }
+}
+
+@keyframes lift-in {
+  from {
+    opacity: 0;
+    transform: translateY(14px);
+  }
+  to {
+    opacity: 1;
+    transform: translateY(0);
+  }
+}
+
+/* A small spinner for buttons, in the text color. */
+.spinner {
+  width: 14px;
+  height: 14px;
+  border: 1.5px solid currentColor;
+  border-right-color: transparent;
+  border-radius: 50%;
+  animation: spin 0.8s linear infinite;
+}
+
 @keyframes spin {
   to {
     transform: rotate(360deg);
   }
 }
 
-/* Bottom sheet entry. The share menu and the native share prompt use it. */
 @keyframes slideUpSheet {
   from {
     transform: translateY(100%);
@@ -185,11 +361,21 @@ a:focus-visible,
   }
 }
 
+.lift-in {
+  animation: lift-in var(--duration-move) var(--ease-settle) both;
+  animation-delay: var(--delay, 0ms);
+}
+
 @media (prefers-reduced-motion: reduce) {
+  html {
+    scroll-behavior: auto;
+  }
+
   *,
   *::before,
   *::after {
     animation-duration: 0.01ms !important;
+    animation-delay: 0ms !important;
     transition-duration: 0.01ms !important;
   }
 }

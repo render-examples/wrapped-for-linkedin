@@ -2,7 +2,6 @@ import React, { useState, useCallback, useRef, useEffect, useId } from 'react';
 import { createPortal } from 'react-dom';
 import { exportCardAsImage } from '@exports/imageExport';
 import { buildCardsPDF } from '@exports/pdfExport';
-import { getPostImage } from '@exports/postScreenshot';
 import {
   DownloadInstructions,
   type ExportType,
@@ -19,11 +18,11 @@ import {
 import { buildShareText } from '@utils/linkedinShareLink';
 import { Icon } from '@components/Icon';
 import { getMenuPosition, type MenuPosition } from '@components/WrappedStories/menuPosition';
-import type { ShareableCard, ShareInfo } from '@/types/wrappedStories';
+import type { ShareInfo } from '@/types/wrappedStories';
 import '@styles/ShareButton.css';
 
 interface ShareButtonProps {
-  card: ShareableCard;
+  cardId: string;
   cardRef: React.RefObject<HTMLDivElement | null>;
   allCardRefs: React.RefObject<HTMLDivElement | null>[];
   shareInfo: ShareInfo;
@@ -36,7 +35,7 @@ type CardFile = { cardId: string; file: File };
  * A share button with a menu. Export the current card as a PNG, or all cards as one PDF.
  */
 export const ShareButton: React.FC<ShareButtonProps> = ({
-  card,
+  cardId,
   cardRef,
   allCardRefs,
   shareInfo,
@@ -62,21 +61,45 @@ export const ShareButton: React.FC<ShareButtonProps> = ({
   // The menu is in a portal at the end of the page, so Tab from the button does not reach it.
   useEffect(() => {
     if (isDropdownOpen) {
-      dropdownRef.current?.querySelector('button')?.focus();
+      dropdownRef.current?.querySelector<HTMLElement>('[role="menuitem"]')?.focus();
     }
   }, [isDropdownOpen]);
 
   const closeDropdown = useCallback(() => setIsDropdownOpen(false), []);
 
-  // Close the menu on Escape and return focus to the share button.
-  // Stop the event, so the story viewer does not also handle it.
+  // Close the menu on Escape and return focus to the share button. Move between the items
+  // with the arrow keys, Home, and End. Stop each handled key, so the story viewer ignores it.
   const handleMenuKeyDown = useCallback((event: React.KeyboardEvent) => {
-    if (event.key === 'Escape') {
-      event.stopPropagation();
-      event.preventDefault();
-      setIsDropdownOpen(false);
-      buttonRef.current?.focus();
+    const items = Array.from(
+      dropdownRef.current?.querySelectorAll<HTMLElement>('[role="menuitem"]') ?? [],
+    );
+    const current = items.indexOf(document.activeElement as HTMLElement);
+    let next: number;
+    switch (event.key) {
+      case 'Escape':
+        event.stopPropagation();
+        event.preventDefault();
+        setIsDropdownOpen(false);
+        buttonRef.current?.focus();
+        return;
+      case 'ArrowDown':
+        next = (current + 1) % items.length;
+        break;
+      case 'ArrowUp':
+        next = (current - 1 + items.length) % items.length;
+        break;
+      case 'Home':
+        next = 0;
+        break;
+      case 'End':
+        next = items.length - 1;
+        break;
+      default:
+        return;
     }
+    event.stopPropagation();
+    event.preventDefault();
+    items[next]?.focus();
   }, []);
 
   /**
@@ -109,17 +132,14 @@ export const ShareButton: React.FC<ShareButtonProps> = ({
     if (!element) {
       throw new Error('Card element not found');
     }
-    const postImage =
-      card.type === 'top-post' && card.data.url ? await getPostImage(card.data.url) : null;
-    const imageDataUrl = await exportCardAsImage(element, { postImage });
-    return dataUrlToFile(imageDataUrl, `wrapped-for-linkedin-${card.id}.png`);
-  }, [cardRef, card]);
+    const imageDataUrl = await exportCardAsImage(element);
+    return dataUrlToFile(imageDataUrl, `wrapped-for-linkedin-${cardId}.png`);
+  }, [cardRef, cardId]);
 
   /**
    * Start the PNG render in the background, once per card.
    */
   const startPrerender = useCallback(() => {
-    const cardId = card.id;
     if (prerenderRef.current?.cardId === cardId) {
       return;
     }
@@ -138,7 +158,7 @@ export const ShareButton: React.FC<ShareButtonProps> = ({
         }
       },
     );
-  }, [card.id, renderCardFile]);
+  }, [cardId, renderCardFile]);
 
   /**
    * Close the menu and clear the last error before an export or a share.
@@ -171,7 +191,7 @@ export const ShareButton: React.FC<ShareButtonProps> = ({
 
   const handlePNGExport = useCallback(async () => {
     // Call share before any await. Browsers allow a share only during or just after a tap.
-    if (prerendered?.cardId === card.id) {
+    if (prerendered?.cardId === cardId) {
       const file = prerendered.file;
       beginExport('current-card');
       const result = await shareFile(file, buildShareText(shareInfo));
@@ -183,9 +203,9 @@ export const ShareButton: React.FC<ShareButtonProps> = ({
       return;
     }
 
-    const pending = prerenderRef.current?.cardId === card.id ? prerenderRef.current.promise : null;
+    const pending = prerenderRef.current?.cardId === cardId ? prerenderRef.current.promise : null;
     await runExport('current-card', () => pending ?? renderCardFile(), 'Failed to export card');
-  }, [card.id, prerendered, shareInfo, beginExport, renderCardFile, runExport]);
+  }, [cardId, prerendered, shareInfo, beginExport, renderCardFile, runExport]);
 
   /**
    * Export all cards as one PDF.
@@ -200,8 +220,7 @@ export const ShareButton: React.FC<ShareButtonProps> = ({
         if (cardElements.length === 0) {
           throw new Error('Card elements not found. Make sure cards are displayed first.');
         }
-        const postImage = shareInfo.topPostUrl ? await getPostImage(shareInfo.topPostUrl) : null;
-        const pdf = await buildCardsPDF(cardElements, { postImage });
+        const pdf = await buildCardsPDF(cardElements);
         return new File([pdf], `wrapped_${shareInfo.year}.pdf`, { type: 'application/pdf' });
       },
       'Failed to export PDF',
@@ -232,22 +251,33 @@ export const ShareButton: React.FC<ShareButtonProps> = ({
       <div className="share-button-container">
         <button
           ref={buttonRef}
-          className="share-button"
+          className="button primary share-button"
           onClick={handleToggleDropdown}
           disabled={isExporting}
-          aria-label="Share and export Wrapped for LinkedIn"
+          aria-haspopup="menu"
           aria-expanded={isDropdownOpen}
           aria-controls={isDropdownOpen ? menuId : undefined}
         >
           {isExporting ? (
             <>
-              <span className="share-spinner" />
-              <span>Exporting...</span>
+              <span className="spinner" aria-hidden="true" />
+              <span>Exporting…</span>
             </>
           ) : (
             <>
-              <img src="/images/dashboard/linkedin-logo.png" alt="" className="linkedin-logo-btn" />
               <span>Share</span>
+              <svg
+                className="button-arrow"
+                width="14"
+                height="14"
+                viewBox="0 0 14 14"
+                fill="none"
+                stroke="currentColor"
+                strokeWidth="1.5"
+                aria-hidden="true"
+              >
+                <path d="M3 11 11 3M5 3h6v6" />
+              </svg>
             </>
           )}
         </button>
@@ -264,22 +294,24 @@ export const ShareButton: React.FC<ShareButtonProps> = ({
               className="share-dropdown-menu"
               style={dropdownPosition ?? undefined}
               ref={dropdownRef}
+              role="menu"
+              aria-label="Share"
               onKeyDown={handleMenuKeyDown}
             >
-              <button className="dropdown-option" onClick={handlePNGExport}>
-                <img src="/images/share/png-file.png" alt="" className="option-icon" />
-                <div className="option-content">
-                  <div className="option-title">PNG</div>
-                  <div className="option-description">Export current card as a PNG</div>
-                </div>
+              <button role="menuitem" className="dropdown-option" onClick={handlePNGExport}>
+                <span className="option-tag">PNG</span>
+                <span className="option-content">
+                  <span className="option-title">This card</span>
+                  <span className="option-description">1080 × 1350, for a LinkedIn post</span>
+                </span>
               </button>
 
-              <button className="dropdown-option" onClick={handlePDFExport}>
-                <img src="/images/share/pdf-file.png" alt="" className="option-icon" />
-                <div className="option-content">
-                  <div className="option-title">PDF</div>
-                  <div className="option-description">Export all cards as a single PDF</div>
-                </div>
+              <button role="menuitem" className="dropdown-option" onClick={handlePDFExport}>
+                <span className="option-tag">PDF</span>
+                <span className="option-content">
+                  <span className="option-title">All {allCardRefs.length} cards</span>
+                  <span className="option-description">One document, posts as a carousel</span>
+                </span>
               </button>
             </div>
           </>,
