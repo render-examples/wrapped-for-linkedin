@@ -260,7 +260,7 @@ export const ShareButton: React.FC<ShareButtonProps> = ({
         >
           {isExporting ? (
             <>
-              <span className="share-spinner" />
+              <span className="spinner" aria-hidden="true" />
               <span>Exporting…</span>
             </>
           ) : (

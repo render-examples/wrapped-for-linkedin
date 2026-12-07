@@ -137,7 +137,7 @@ export const FileUpload: React.FC<FileUploadProps> = ({
             <button className="button primary" onClick={open} disabled={isBusy}>
               {isReading ? (
                 <>
-                  <span className="button-spinner" aria-hidden="true" />
+                  <span className="spinner" aria-hidden="true" />
                   Reading your file…
                 </>
               ) : (

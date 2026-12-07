@@ -88,15 +88,6 @@
   margin-top: 4px;
 }
 
-.button-spinner {
-  width: 14px;
-  height: 14px;
-  border: 1.5px solid currentColor;
-  border-right-color: transparent;
-  border-radius: 50%;
-  animation: spin 0.8s linear infinite;
-}
-
 .landing-hint {
   margin-top: -14px;
   font-size: 14px;

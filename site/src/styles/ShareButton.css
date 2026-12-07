@@ -7,15 +7,6 @@
   width: 100%;
 }
 
-.share-spinner {
-  width: 14px;
-  height: 14px;
-  border: 1.5px solid currentColor;
-  border-right-color: transparent;
-  border-radius: 50%;
-  animation: spin 0.8s linear infinite;
-}
-
 .share-dropdown-backdrop {
   position: fixed;
   inset: 0;
