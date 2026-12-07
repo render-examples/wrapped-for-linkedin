@@ -15,18 +15,10 @@ interface PageCurtainProps {
  * covered, the page changes under them, and they peel away again, top first.
  */
 export const PageCurtain: React.FC<PageCurtainProps> = ({ onCovered, onDone }) => {
-  const [failed, setFailed] = useState(false);
   const choreography = useMemo(() => new Curtain(), []);
   const [sources] = useState(curtainSheets);
 
   useEffect(() => choreography.listen(onCovered, onDone), [choreography, onCovered, onDone]);
-
-  // Without WebGL, swap the page at once.
-  useEffect(() => {
-    if (!failed) return;
-    onCovered();
-    onDone();
-  }, [failed, onCovered, onDone]);
 
   return (
     <div className="page-curtain" aria-hidden="true">
@@ -36,7 +28,11 @@ export const PageCurtain: React.FC<PageCurtainProps> = ({ onCovered, onDone }) =
         sources={sources}
         choreography={choreography}
         shadow={0.16}
-        onUnsupported={() => setFailed(true)}
+        // Without WebGL, swap the page at once.
+        onUnsupported={() => {
+          onCovered();
+          onDone();
+        }}
       />
     </div>
   );
