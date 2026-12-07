@@ -45,6 +45,7 @@ src/
 ├── components/          # React UI components
 │   ├── WrappedStories/  # Story cards and sharing
 │   │   ├── WrappedStoriesContainer.tsx # The story stage, and the hidden deck of cards to export
+│   │   ├── StageCopy.tsx           # The copy for each card on the story stage
 │   │   ├── StoryCard.tsx           # One 4:5 share card, as exported
 │   │   ├── ShareButton.tsx         # Export and share menu
 │   │   ├── NativeSharePrompt.tsx   # Phone share prompt
@@ -237,6 +238,7 @@ Shows job titles, locations, industries, seniority levels, company sizes, and co
 - Below 1024px, the stage covers the screen like a stories app, with the sheet above the copy and a close button. Escape also closes it.
 - Press and hold the stage to pause. Tap the right side for the next card or the left third for the last one, or swipe. Taps on buttons, links, progress bars, and menus do not change the card.
 - The arrow keys change cards and Space pauses, except when the focus is in a modal, menu, or text field.
+- `StageCopy.tsx` renders the copy for each card type on the stage.
 - `StoryCard.tsx` renders the 4:5 share card in its colorway. The stage keeps every card in a hidden deck offscreen, and the share button exports from there.
 - `ShareButton.tsx` exports cards as PNG or PDF and opens the share flow.
 - `NativeSharePrompt.tsx` opens the system share sheet on phones.

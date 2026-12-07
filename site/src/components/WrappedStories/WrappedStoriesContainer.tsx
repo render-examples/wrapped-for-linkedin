@@ -1,15 +1,14 @@
 import React, { createRef, useState, useEffect, useRef, useCallback, useMemo } from 'react';
-import { LONG_VALUE, StoryCard } from '@components/WrappedStories/StoryCard';
+import { StoryCard } from '@components/WrappedStories/StoryCard';
+import { StageCopy } from '@components/WrappedStories/StageCopy';
 import { ShareButton } from '@components/WrappedStories/ShareButton';
 import { ClothCanvas } from '@components/ClothCanvas';
-import { BadgeSticker } from '@components/BadgeEmblem';
 import { PostEmbed } from '@components/PostEmbed';
 import { Carousel, rectOf } from '@/cloth/choreo';
 import { COLORWAYS } from '@/art/palette';
 import { printCanvas, printDataUrl } from '@/wraps/prints';
 import type { ShareableCard, ShareInfo } from '@/types/wrappedStories';
 import { isCardNavigationTouch } from '@utils/storyTouch';
-import { formatAudiencePercentage, formatBadgeCount } from '@utils/formatters';
 import { useShortcutKeys } from '@/hooks/useShortcutKeys';
 import { useStoryNavigation } from '@/hooks/useStoryNavigation';
 import '@styles/WrappedStories.css';
@@ -392,164 +391,4 @@ export const WrappedStoriesContainer: React.FC<WrappedStoriesContainerProps> = (
       </div>
     </section>
   );
-};
-
-const Line: React.FC<{ delay: number; className: string; children: React.ReactNode }> = ({
-  delay,
-  className,
-  children,
-}) => (
-  <p
-    className={`stage-rise ${className}`}
-    style={{ '--delay': `${delay}ms` } as React.CSSProperties}
-  >
-    <span>{children}</span>
-  </p>
-);
-
-const Follow: React.FC<{ delay: number; className?: string; children: React.ReactNode }> = ({
-  delay,
-  className,
-  children,
-}) => (
-  <div
-    className={`stage-follow ${className ?? ''}`}
-    style={{ '--delay': `${delay}ms` } as React.CSSProperties}
-  >
-    {children}
-  </div>
-);
-
-/** The copy for a card, at stage size. */
-const StageCopy: React.FC<{ card: ShareableCard }> = ({ card }) => {
-  const { data } = card;
-  const long = (data.value?.length ?? 0) > LONG_VALUE;
-  const value = data.value && (
-    <Line delay={140} className={`stage-value ${long ? 'stage-value-long' : ''}`}>
-      {data.value}
-    </Line>
-  );
-  const label = data.label && (
-    <Line delay={60} className="stage-label">
-      {data.label}
-    </Line>
-  );
-
-  switch (card.type) {
-    case 'audience-snapshot':
-      return (
-        <>
-          {label}
-          <Line delay={140} className="stage-value stage-value-long">
-            Who saw your posts
-          </Line>
-          <Follow delay={420} className="stage-audience">
-            {card.data.sections.map((section) => (
-              <div key={section.label} className="stage-audience-section">
-                <p className="stage-audience-label">{section.label}</p>
-                <ol>
-                  {section.items.map((item) => (
-                    <li key={item.name}>
-                      <span>{item.name}</span>
-                      <span>{formatAudiencePercentage(item.percentage)}</span>
-                    </li>
-                  ))}
-                </ol>
-              </div>
-            ))}
-          </Follow>
-        </>
-      );
-
-    case 'badges':
-      return (
-        <>
-          {label}
-          <Line delay={140} className="stage-value stage-value-long">
-            {formatBadgeCount(card.data.badges.length)}
-          </Line>
-          <Follow delay={420} className="stage-badges">
-            <ul>
-              {card.data.badges.map((badge) => (
-                <li key={badge.id}>
-                  <BadgeSticker id={badge.id} className="stage-badge-sticker" />
-                  <span className="stage-badge-name">{badge.name}</span>
-                  <span className="stage-badge-rule">{badge.description}</span>
-                </li>
-              ))}
-            </ul>
-          </Follow>
-        </>
-      );
-
-    case 'year-summary':
-      return (
-        <>
-          {label}
-          {value}
-          <Follow delay={420} className="stage-metrics">
-            <dl>
-              {(
-                [
-                  ['Impressions', data.impressions],
-                  ['People reached', data.membersReached],
-                  ['Engagements', data.engagements],
-                  ['New followers', data.newFollowers],
-                ] as const
-              ).map(([name, amount]) => (
-                <div key={name}>
-                  <dt>{name}</dt>
-                  <dd>{amount}</dd>
-                </div>
-              ))}
-            </dl>
-          </Follow>
-        </>
-      );
-
-    case 'top-post':
-      return (
-        <>
-          {label}
-          {value}
-          <Follow delay={400}>
-            <p className="stage-context">{data.context}</p>
-          </Follow>
-          <Follow delay={520} className="stage-metrics">
-            <dl>
-              {data.date && (
-                <div>
-                  <dt>Published</dt>
-                  <dd>{data.date}</dd>
-                </div>
-              )}
-              {data.impressions && (
-                <div>
-                  <dt>Impressions</dt>
-                  <dd>{data.impressions}</dd>
-                </div>
-              )}
-            </dl>
-            {data.url && (
-              <a className="stage-link" href={data.url} target="_blank" rel="noopener noreferrer">
-                Open the post ↗
-              </a>
-            )}
-          </Follow>
-        </>
-      );
-
-    default:
-      return (
-        <>
-          {label}
-          {value}
-          {data.context && (
-            <Follow delay={400}>
-              <p className="stage-context">{data.context}</p>
-            </Follow>
-          )}
-        </>
-      );
-  }
 };

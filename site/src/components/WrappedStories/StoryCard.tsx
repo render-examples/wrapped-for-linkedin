@@ -3,6 +3,7 @@ import { BadgeSticker } from '@components/BadgeEmblem';
 import { COLORWAYS } from '@/art/palette';
 import { printDataUrl } from '@/wraps/prints';
 import type { CardData, ShareableCard } from '@/types/wrappedStories';
+import { getSummaryMetrics } from '@utils/cardDataMapper';
 import { formatAudiencePercentage, formatBadgeCount } from '@utils/formatters';
 
 interface StoryCardProps {
@@ -106,10 +107,9 @@ const CardBody: React.FC<{ card: ShareableCard }> = ({ card }) => {
             <p className="card-label">{card.data.label}</p>
             <p className="card-value card-value-long">{card.data.value}</p>
             <dl className="summary-metrics">
-              <SummaryMetric label="Impressions" value={card.data.impressions} />
-              <SummaryMetric label="People reached" value={card.data.membersReached} />
-              <SummaryMetric label="Engagements" value={card.data.engagements} />
-              <SummaryMetric label="New followers" value={card.data.newFollowers} />
+              {getSummaryMetrics(card.data).map(({ label, value }) => (
+                <SummaryMetric key={label} label={label} value={value} />
+              ))}
             </dl>
           </div>
         </>

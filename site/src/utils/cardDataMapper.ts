@@ -2,7 +2,7 @@
  * Map parsed Excel data to shareable story cards.
  */
 
-import type { AudienceSection, ShareableCard } from '@/types/wrappedStories';
+import type { AudienceSection, CardData, ShareableCard } from '@/types/wrappedStories';
 import type { DemographicInsights, DemographicItem, ParsedExcelData } from '@utils/excel/types';
 import { calculateBestMonth } from '@utils/bestMonthCalculator';
 import { formatVenueComparison } from '@utils/venueComparison';
@@ -46,6 +46,16 @@ export function getAudienceSections(demographics?: DemographicInsights): Audienc
         ]
       : [],
   );
+}
+
+/** The metrics on the year summary card, in display order. */
+export function getSummaryMetrics(data: CardData): { label: string; value?: string }[] {
+  return [
+    { label: 'Impressions', value: data.impressions },
+    { label: 'People reached', value: data.membersReached },
+    { label: 'Engagements', value: data.engagements },
+    { label: 'New followers', value: data.newFollowers },
+  ];
 }
 
 /**
