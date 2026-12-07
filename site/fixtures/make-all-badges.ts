@@ -17,8 +17,9 @@ const rand = () => (seed = (seed * 1103515245 + 12345) % 2 ** 31) / 2 ** 31;
 const randInt = (lo: number, hi: number) => lo + Math.floor(rand() * (hi - lo + 1));
 
 const DAYS = 365;
-// The export ends in late November of the current year.
-const start = Date.UTC(new Date().getUTCFullYear() - 1, 10, 25);
+// The export ends in late November of this year. A fixed year keeps the file the same each year.
+const YEAR = 2026;
+const start = Date.UTC(YEAR - 1, 10, 25);
 const day = (i: number) => new Date(start + i * 86_400_000);
 const fmt = (d: Date) => `${d.getUTCMonth() + 1}/${d.getUTCDate()}/${d.getUTCFullYear()}`;
 const end = day(DAYS - 1);
