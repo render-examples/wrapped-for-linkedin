@@ -39,7 +39,7 @@ export const ClothCanvas: React.FC<ClothCanvasProps> = ({
   const sceneRef = useRef<ClothScene | null>(null);
   const reducedMotion = usePrefersReducedMotion();
   const handleUnsupported = useEffectEvent(() => onUnsupported?.());
-  const initial = useEffectEvent(() => ({ sources, choreography, shadow, stacked }));
+  const initial = useEffectEvent(() => ({ sources, choreography }));
   const isGrabbable = useEffectEvent(() => grabbable);
 
   useEffect(() => {
@@ -55,8 +55,6 @@ export const ClothCanvas: React.FC<ClothCanvasProps> = ({
     }
     sceneRef.current = scene;
     const first = initial();
-    if (first.shadow !== undefined) scene.shadowAlpha = first.shadow;
-    scene.stacked = first.stacked;
 
     const resize = () => {
       const rect = canvas.getBoundingClientRect();
@@ -115,6 +113,14 @@ export const ClothCanvas: React.FC<ClothCanvasProps> = ({
   useEffect(() => {
     sceneRef.current?.setSheets(sources);
   }, [sources]);
+
+  // This runs after the mount effect, so a new scene also gets the props.
+  useEffect(() => {
+    const scene = sceneRef.current;
+    if (!scene) return;
+    if (shadow !== undefined) scene.shadowAlpha = shadow;
+    scene.stacked = stacked;
+  }, [shadow, stacked, reducedMotion]);
 
   useEffect(() => {
     sceneRef.current?.setChoreography(choreography);
