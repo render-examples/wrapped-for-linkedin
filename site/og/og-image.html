@@ -129,7 +129,7 @@
     <div class="frame">
       <div class="copy">
         <div>
-          <p class="title">Wrapped for LinkedIn <span class="chip">2026</span></p>
+          <p class="title">Wrapped for LinkedIn <span class="chip" id="year"></span></p>
           <h1>Your LinkedIn<br />year, wrapped.</h1>
         </div>
         <div class="foot">
@@ -142,5 +142,8 @@
         <div class="sheet sheet-front"></div>
       </div>
     </div>
+    <script>
+      document.getElementById('year').textContent = new Date().getFullYear();
+    </script>
   </body>
 </html>

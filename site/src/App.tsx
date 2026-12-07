@@ -10,7 +10,7 @@ import { useCache } from '@/hooks/useCache';
 import { useShortcutKeys } from '@/hooks/useShortcutKeys';
 import { usePrefersReducedMotion } from '@/hooks/usePrefersReducedMotion';
 import { storageManager } from '@utils/storageManager';
-import { EDITION_YEAR } from '@utils/edition';
+import { currentYear } from '@utils/currentYear';
 import type { ParsedExcelData } from '@utils/excel/types';
 import '@/App.css';
 
@@ -137,7 +137,7 @@ function App() {
               GitHub
             </a>
           </nav>
-          <p className="footer-copyright">© Render {EDITION_YEAR}</p>
+          <p className="footer-copyright">© Render {currentYear()}</p>
         </div>
       </footer>
 

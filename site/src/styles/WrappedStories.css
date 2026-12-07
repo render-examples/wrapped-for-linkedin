@@ -212,8 +212,10 @@
 }
 
 /* Copy rises out of a clip after the ground wipes, then holds. */
+/* The right padding keeps the mask from cutting off the last glyph, which negative letter-spacing pushes out of the box. */
 .stage-rise {
   overflow: hidden;
+  padding-right: 0.12em;
   padding-bottom: 0.12em;
   margin-bottom: -0.12em;
 }

@@ -3,6 +3,7 @@
  */
 
 import type { ShareInfo } from '@/types/wrappedStories';
+import { currentYear } from '@utils/currentYear';
 
 const APP_URL = 'https://wrappedforlinkedin.onrender.com/';
 
@@ -24,8 +25,7 @@ export function buildShareText({
 
   if (topBadgeSentence) {
     // The call to action names the current year, because new users get this year's Wrapped.
-    const currentYear = new Date().getFullYear();
-    return `${topBadgeSentence}\n\nGet your Wrapped for LinkedIn ${currentYear}: ${APP_URL}\n\n${hashtags}`;
+    return `${topBadgeSentence}\n\nGet your Wrapped for LinkedIn ${currentYear()}: ${APP_URL}\n\n${hashtags}`;
   }
 
   return [

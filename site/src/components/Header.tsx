@@ -1,5 +1,5 @@
 import React, { useEffect, useRef } from 'react';
-import { EDITION_YEAR } from '@utils/edition';
+import { currentYear } from '@utils/currentYear';
 import '@styles/Header.css';
 
 interface HeaderProps {
@@ -58,11 +58,11 @@ export const Header: React.FC<HeaderProps> = ({ onLogoClick }) => {
       <div className="container header-inner">
         <button className="header-title" onClick={onLogoClick} title="Wrapped for LinkedIn home">
           <span>Wrapped for LinkedIn</span>
-          <span className="header-chip">{EDITION_YEAR}</span>
+          <span className="header-chip">{currentYear()}</span>
         </button>
 
         <a
-          href="https://dashboard.render.com/register?utm_source=2026_seasonal_wrapped"
+          href={`https://dashboard.render.com/register?utm_source=${currentYear()}_seasonal_wrapped`}
           target="_blank"
           rel="noopener noreferrer"
           className="header-render"

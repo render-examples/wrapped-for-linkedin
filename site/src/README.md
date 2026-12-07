@@ -91,7 +91,7 @@ src/
 │   ├── badges.ts        # Badge rules
 │   ├── bestMonthCalculator.ts # Find the best month
 │   ├── cardDataMapper.ts # Map parsed data to story cards
-│   ├── edition.ts       # The year this edition wraps up
+│   ├── currentYear.ts   # The current year, for the edition chip, footer, and links
 │   ├── formatters.ts    # Number and date formatting
 │   ├── linkedinEmbed.ts # Build LinkedIn embed URLs
 │   ├── linkedinShareLink.ts # Build LinkedIn share URLs
@@ -211,7 +211,7 @@ On desktop, the landing page fits the window: the footer floats at the bottom ov
 
 ### Header.tsx
 
-The header shows the title with the edition year in a chip, and a Built on Render link. Over paper, a progressive blur and a paper tint keep it readable. A section can set `data-header-fg` to take the header over: the header drops its paper and uses that color for its type. The story stage sets it to the current card's type color and runs up under the header; the closing section sets it to paper.
+The header shows the title with the current year in a chip, and a Built on Render link. Over paper, a progressive blur and a paper tint keep it readable. A section can set `data-header-fg` to take the header over: the header drops its paper and uses that color for its type. The story stage sets it to the current card's type color and runs up under the header; the closing section sets it to paper.
 
 ### FinalMessage.tsx
 
@@ -271,7 +271,7 @@ const [error, setError] = useState<string | null>(null);
 
 `hooks/useCache.ts` stores the parsed data in localStorage with an upload timestamp. `App.tsx` reads it before the first render, so a reload in the same tab goes straight back to the cards. A new tab clears it.
 
-`hooks/useSampleData.ts` loads the demo file from `public/demo-data/`. Its dates run from December 2025 to December 2026, to match the edition year in `utils/edition.ts`. Move them forward a year for each new edition.
+`hooks/useSampleData.ts` loads the demo file from `public/demo-data/`. Its dates run from December 2025 to December 2026. The cards read their years from these dates. The header, footer, and links use the current year from `utils/currentYear.ts`.
 
 ## Utilities
 

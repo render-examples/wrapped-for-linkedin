@@ -4,7 +4,7 @@ import { BurnText } from '@components/BurnText';
 import { rectOf, Scatter, type Slot } from '@/cloth/choreo';
 import { BRAND } from '@/art/palette';
 import { useMediaQuery } from '@/hooks/useMediaQuery';
-import { EDITION_YEAR } from '@utils/edition';
+import { currentYear } from '@utils/currentYear';
 import { wrapCanvas, type WrapId } from '@/wraps/patterns';
 import '@styles/FinalMessage.css';
 
@@ -113,7 +113,7 @@ export const FinalMessage: React.FC<FinalMessageProps> = ({ onUploadNewData }) =
       <div className="container final-inner">
         <h2 className="final-message-title" id="final-title">
           <BurnText
-            lines={[`See you in ${EDITION_YEAR + 1}`]}
+            lines={[`See you in ${currentYear() + 1}`]}
             burn={[BRAND.lime, BRAND.sky]}
             play={seen}
           />

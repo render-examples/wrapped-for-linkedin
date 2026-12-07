@@ -2,6 +2,8 @@
  * Format numbers, dates, and the Wrapped year for display.
  */
 
+import { currentYear } from '@utils/currentYear';
+
 /**
  * Format a large number with a K or M suffix and one decimal, for example 1500000 as "1.5M".
  * A trailing ".0" is removed. A value that rounds to 1000K shows as "1M".
@@ -47,5 +49,5 @@ export function formatDateString(dateStr: string): string {
  */
 export function getWrappedYear(discovery: { end_date?: string } | undefined): number {
   const year = parseInt(discovery?.end_date?.split('-')[0] ?? '', 10);
-  return isNaN(year) ? new Date().getFullYear() : year;
+  return isNaN(year) ? currentYear() : year;
 }
