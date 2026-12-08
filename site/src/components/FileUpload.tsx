@@ -236,7 +236,7 @@ export const FileUpload: React.FC<FileUploadProps> = ({
             <p className="landing-demo">
               <a
                 className="link"
-                href="https://www.youtube.com/watch?v=QkCoRfxMUUc"
+                href="https://youtu.be/HGn5hnNFuTw"
                 target="_blank"
                 rel="noopener noreferrer"
               >
