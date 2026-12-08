@@ -180,8 +180,11 @@ ShareButton exports the cards
 ├── PNG → imageExport.ts → html-to-image
 ├── PDF → pdfExport.ts → jsPDF
 ├── Phone → webShare.ts → system share sheet → LinkedIn app
+├── Phone download → linkedinShareLink.ts → copied post text → LinkedIn
 └── Desktop → download → linkedinShareLink.ts → pre-filled share URL
 ```
+
+The LinkedIn app ignores the text in the share URL, so phones copy the post text to the clipboard instead. When Safari restores the page from its back-forward cache, `ShareButton` closes the share modal.
 
 ## Components
 

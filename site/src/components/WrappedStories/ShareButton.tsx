@@ -92,6 +92,20 @@ export const ShareButton: React.FC<ShareButtonProps> = ({
     }
   }, [isDropdownOpen]);
 
+  // Safari can restore the page from its back-forward cache after a download or a visit to LinkedIn.
+  // The open modal then has broken images, so close it. The share button opens a new one.
+  useEffect(() => {
+    const handlePageShow = (event: PageTransitionEvent) => {
+      if (event.persisted) {
+        setIsDropdownOpen(false);
+        setShowInstructions(false);
+        setExportedFile(null);
+      }
+    };
+    window.addEventListener('pageshow', handlePageShow);
+    return () => window.removeEventListener('pageshow', handlePageShow);
+  }, []);
+
   const closeDropdown = useCallback(() => setIsDropdownOpen(false), []);
 
   // Close the menu on Escape and return focus to the share button. Move between the items
