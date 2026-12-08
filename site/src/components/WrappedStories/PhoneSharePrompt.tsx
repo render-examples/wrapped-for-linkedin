@@ -73,13 +73,6 @@ export const PhoneSharePrompt: React.FC<PhoneSharePromptProps> = ({
     void shareFile(file, buildShareText(shareInfo));
   }, [file, shareInfo]);
 
-  const openLinkedInButton = (
-    <button className="button primary btn-share-linkedin" onClick={handleOpenLinkedIn}>
-      <img src="/images/dashboard/linkedin-logo.png" alt="" className="btn-linkedin-icon" />
-      Open LinkedIn
-    </button>
-  );
-
   const inAppNote = inAppBrowser && (
     <p className="instructions-text">
       <b>Open this page in your browser to share your cards.</b> The LinkedIn app browser can fail
@@ -87,92 +80,92 @@ export const PhoneSharePrompt: React.FC<PhoneSharePromptProps> = ({
     </p>
   );
 
-  if (ios) {
-    return (
-      <ShareModal
-        title={isPdf ? 'Share your cards' : 'Share your card'}
-        closeLabel="Close share prompt"
-        onDismiss={onDismiss}
-        className="phone-share-modal"
-      >
-        <div className="instructions-content">
-          {inAppNote}
-          {isPdf ? (
-            <p className="instructions-text">
-              Tap <b>Save PDF</b>, then tap <b>Save to Files</b> in the share sheet, then{' '}
-              <b>Save</b>. Then tap <b>Open LinkedIn</b>. We copy your post text, in case LinkedIn
-              does not fill it in. Tap <b>+</b>, tap <b>Add a document</b>, tap <b>Choose file</b>,
-              and pick the PDF from Recents. LinkedIn asks for a document title before it attaches
-              the PDF. Give it a name, such as "My {shareInfo.year} Wrapped".
-            </p>
-          ) : (
-            <p className="instructions-text">
-              Tap <b>Save image</b>, then tap <b>Save Image</b> in the share sheet. Then tap{' '}
-              <b>Open LinkedIn</b>. We copy your post text, in case LinkedIn does not fill it in.
-              Tap <b>Add media</b>, pick the image from Photos, and post.
-            </p>
-          )}
-        </div>
+  const pasteText = 'If LinkedIn opens your feed, start a post and paste the text.';
 
-        <div className="phone-share-actions">
-          <button
-            className="button primary phone-share-save"
-            onClick={isPdf ? handleSavePdf : handleSaveImage}
-          >
-            {isPdf ? 'Save PDF' : 'Save image'}
-          </button>
-          {openLinkedInButton}
-          <p className="instructions-copied" role="status">
-            {copied && 'Post text copied. Paste it into your post if it is empty.'}
-          </p>
-        </div>
-      </ShareModal>
+  let saveText: React.ReactNode;
+  let attachText: React.ReactNode;
+  let onSave: () => void;
+  if (ios && isPdf) {
+    saveText = (
+      <>
+        Tap <b>Save PDF</b>, then tap <b>Save to Files</b> in the share sheet, then <b>Save</b>.
+      </>
     );
+    attachText = (
+      <>
+        {pasteText} Tap <b>+</b>, tap <b>Add a document</b>, tap <b>Choose file</b>, and pick the
+        PDF from Recents. Give the document a title, such as "My {shareInfo.year} Wrapped".
+      </>
+    );
+    onSave = handleSavePdf;
+  } else if (ios) {
+    saveText = (
+      <>
+        Tap <b>Save photo</b>, then tap <b>Save Image</b> in the share sheet.
+      </>
+    );
+    attachText = (
+      <>
+        {pasteText} Tap <b>Add media</b>, pick the image from Photos, and post.
+      </>
+    );
+    onSave = handleSaveImage;
+  } else if (isPdf) {
+    saveText = (
+      <>
+        Tap <b>Save PDF</b>, then tap <b>Save to Files</b> in the share sheet.
+      </>
+    );
+    attachText = <>{pasteText} Attach the PDF from Files, and post.</>;
+    onSave = handleSave;
+  } else {
+    saveText = (
+      <>
+        In the share sheet, tap <b>Save Image</b>. If the share sheet closed, tap <b>Save photo</b>.
+      </>
+    );
+    attachText = <>{pasteText} Attach the image from Photos, and post.</>;
+    onSave = handleSave;
+  }
+
+  let title: string;
+  if (ios) {
+    title = isPdf ? 'Share your cards' : 'Share your card';
+  } else {
+    title = isPdf ? 'Save your cards' : 'Save your card';
   }
 
   return (
     <ShareModal
-      title={isPdf ? 'Save your cards' : 'Save your card'}
+      title={title}
       closeLabel="Close share prompt"
       onDismiss={onDismiss}
       className="phone-share-modal"
     >
-      <div className="instructions-content">
-        {inAppNote}
-        {isPdf ? (
+      {inAppNote && <div className="instructions-content">{inAppNote}</div>}
+      <ol className="phone-share-steps">
+        <li>
+          <p className="instructions-text">{saveText}</p>
+          <button className="button primary phone-share-save" onClick={onSave}>
+            {isPdf ? 'Save PDF' : 'Save photo'}
+          </button>
+        </li>
+        <li>
           <p className="instructions-text">
-            Tap <b>Save PDF</b>, then tap <b>Save to Files</b> in the share sheet. Then tap{' '}
-            <b>Open LinkedIn</b>. We copy your post text. Paste it, attach the PDF from Files, and
-            post.
+            Tap <b>Open LinkedIn</b>. We copy your post text, in case LinkedIn does not fill it in.
           </p>
-        ) : (
-          <p className="instructions-text">
-            In the share sheet, tap <b>Save Image</b>. Then tap <b>Open LinkedIn</b>. We copy your
-            post text. Paste it, attach the image from Photos, and post.
+          <button className="button primary btn-share-linkedin" onClick={handleOpenLinkedIn}>
+            <img src="/images/dashboard/linkedin-logo.png" alt="" className="btn-linkedin-icon" />
+            Open LinkedIn
+          </button>
+          <p className="instructions-copied" role="status">
+            {copied && 'Post text copied. Paste it into your post if it is empty.'}
           </p>
-        )}
-      </div>
-
-      <div className="phone-share-actions">
-        {isPdf ? (
-          <>
-            <button className="button primary phone-share-save" onClick={handleSave}>
-              Save PDF
-            </button>
-            {openLinkedInButton}
-          </>
-        ) : (
-          <>
-            {openLinkedInButton}
-            <button className="button secondary phone-share-save" onClick={handleSave}>
-              Save again
-            </button>
-          </>
-        )}
-        <p className="instructions-copied" role="status">
-          {copied && 'Post text copied. Paste it into your post.'}
-        </p>
-      </div>
+        </li>
+        <li>
+          <p className="instructions-text">{attachText}</p>
+        </li>
+      </ol>
     </ShareModal>
   );
 };

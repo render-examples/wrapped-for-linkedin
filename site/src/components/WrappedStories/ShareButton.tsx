@@ -242,7 +242,7 @@ export const ShareButton: React.FC<ShareButtonProps> = ({
   const handlePNGExport = useCallback(async () => {
     // Call share before any await. Browsers allow a share only during or just after a tap.
     // Show the phone prompt behind the share sheet, so the user sees it when the sheet closes.
-    // On iPhone, show the prompt only. Its Save image button opens the share sheet.
+    // On iPhone, show the prompt only. Its Save photo button opens the share sheet.
     if (prerendered?.cardId === cardId) {
       const file = prerendered.file;
       beginExport('current-card');

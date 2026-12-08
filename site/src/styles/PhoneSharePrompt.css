@@ -1,8 +1,22 @@
-.phone-share-actions {
+.phone-share-steps {
+  display: flex;
+  flex-direction: column;
+  gap: 1.25rem;
+  margin: 0;
+  padding: 1.5rem;
+  list-style: none;
+  color: var(--text-secondary);
+}
+
+/* The in-app note sits above the steps, so the steps add the space between them. */
+.phone-share-modal .instructions-content {
+  padding-bottom: 0;
+}
+
+.phone-share-steps li {
   display: flex;
   flex-direction: column;
   gap: 0.75rem;
-  padding: 0 1.5rem 1.5rem;
 }
 
 .phone-share-save {
@@ -10,8 +24,8 @@
 }
 
 @media (max-width: 480px) {
-  .phone-share-actions {
-    padding: 0 1rem 1rem;
+  .phone-share-steps {
+    padding: 1rem;
   }
 
   /* Show the prompt as a bottom sheet. */
