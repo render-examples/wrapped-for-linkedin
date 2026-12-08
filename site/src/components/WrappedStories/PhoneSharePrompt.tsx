@@ -1,6 +1,6 @@
 import React, { useCallback, useState } from 'react';
 import { buildShareText, openLinkedInShare } from '@utils/linkedinShareLink';
-import { downloadFile, isLinkedInInAppBrowser, shareFile } from '@utils/webShare';
+import { downloadFile, getShareMode, isLinkedInInAppBrowser, shareFile } from '@utils/webShare';
 import { ShareModal } from '@components/WrappedStories/ShareModal';
 import type { ExportType } from '@components/WrappedStories/DownloadInstructions';
 import type { ShareInfo } from '@/types/wrappedStories';
@@ -14,8 +14,8 @@ interface PhoneSharePromptProps {
 }
 
 /**
- * On phones, tell the user how to attach the saved file, and open LinkedIn.
- * The page cannot open LinkedIn or copy text after the export, so the user taps Open LinkedIn.
+ * On phones, tell the user how to save and attach the file, and open LinkedIn.
+ * The page cannot share, open LinkedIn, or copy text after the export, so each step needs a tap.
  */
 export const PhoneSharePrompt: React.FC<PhoneSharePromptProps> = ({
   file,
@@ -33,20 +33,28 @@ export const PhoneSharePrompt: React.FC<PhoneSharePromptProps> = ({
     }
   }, [shareInfo]);
 
-  // A PDF downloads to Files. A PNG goes through the share sheet, because only Save Image puts it in Photos.
-  const handleSaveAgain = useCallback(async () => {
-    if (isPdf) {
+  // Open the share sheet, so the user can tap Save to Files or Save Image.
+  // Download the file when the browser cannot share it.
+  const handleSave = useCallback(async () => {
+    if (getShareMode(file) === 'download') {
       downloadFile(file);
       return;
     }
     if ((await shareFile(file, buildShareText(shareInfo))) === 'failed') {
       downloadFile(file);
     }
-  }, [file, isPdf, shareInfo]);
+  }, [file, shareInfo]);
+
+  const openLinkedInButton = (
+    <button className="button primary btn-share-linkedin" onClick={handleOpenLinkedIn}>
+      <img src="/images/dashboard/linkedin-logo.png" alt="" className="btn-linkedin-icon" />
+      Open LinkedIn
+    </button>
+  );
 
   return (
     <ShareModal
-      title={isPdf ? 'Your cards are saved' : 'Save your card'}
+      title={isPdf ? 'Save your cards' : 'Save your card'}
       closeLabel="Close share prompt"
       onDismiss={onDismiss}
       className="phone-share-modal"
@@ -60,8 +68,9 @@ export const PhoneSharePrompt: React.FC<PhoneSharePromptProps> = ({
         )}
         {isPdf ? (
           <p className="instructions-text">
-            Tap <b>Open LinkedIn</b>. We copy your post text. Paste it, attach the PDF from Files
-            &gt; Downloads, and post. In Chrome, look in Files &gt; Chrome.
+            Tap <b>Save PDF</b>, then tap <b>Save to Files</b> in the share sheet. Then tap{' '}
+            <b>Open LinkedIn</b>. We copy your post text. Paste it, attach the PDF from Files, and
+            post.
           </p>
         ) : (
           <p className="instructions-text">
@@ -72,13 +81,21 @@ export const PhoneSharePrompt: React.FC<PhoneSharePromptProps> = ({
       </div>
 
       <div className="phone-share-actions">
-        <button className="button primary btn-share-linkedin" onClick={handleOpenLinkedIn}>
-          <img src="/images/dashboard/linkedin-logo.png" alt="" className="btn-linkedin-icon" />
-          Open LinkedIn
-        </button>
-        <button className="button secondary phone-share-save" onClick={handleSaveAgain}>
-          Save again
-        </button>
+        {isPdf ? (
+          <>
+            <button className="button primary phone-share-save" onClick={handleSave}>
+              Save PDF
+            </button>
+            {openLinkedInButton}
+          </>
+        ) : (
+          <>
+            {openLinkedInButton}
+            <button className="button secondary phone-share-save" onClick={handleSave}>
+              Save again
+            </button>
+          </>
+        )}
         <p className="instructions-copied" role="status">
           {copied && 'Post text copied. Paste it into your post.'}
         </p>

@@ -95,7 +95,7 @@ export function downloadFile(file: File): void {
 
 /**
  * Save an exported file, and return the prompt to show.
- * Phones download a PDF at once, because the LinkedIn app does not take a PDF from the share sheet.
+ * Phones keep a PDF for the prompt. iPhone Safari opens a downloaded PDF in a viewer and does not save it.
  * Phones keep a PNG for the share sheet, because only Save Image puts it in Photos.
  * Desktops download every file.
  */
@@ -105,7 +105,6 @@ export function deliverFile(
   download: (file: File) => void = downloadFile,
 ): PromptMode {
   if (env.isTouchDevice && file.type === 'application/pdf') {
-    download(file);
     return 'phone';
   }
   if (getShareMode(file, env) === 'native') {

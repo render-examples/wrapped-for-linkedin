@@ -38,15 +38,15 @@ describe('getShareMode', () => {
 describe('deliverFile', () => {
   const pdf = new File(['x'], 'wrapped_2026.pdf', { type: 'application/pdf' });
 
-  it('downloads a PDF on a touch device and shows the phone prompt', () => {
+  it('keeps a PDF for the phone prompt on a touch device', () => {
     const download = vi.fn();
     expect(deliverFile(pdf, env(), download)).toBe('phone');
-    expect(download).toHaveBeenCalledWith(pdf);
+    expect(download).not.toHaveBeenCalled();
   });
-  it('downloads a PDF on a touch device that cannot share files', () => {
+  it('keeps a PDF for the phone prompt on a touch device that cannot share files', () => {
     const download = vi.fn();
     expect(deliverFile(pdf, env({ canShare: undefined }), download)).toBe('phone');
-    expect(download).toHaveBeenCalledWith(pdf);
+    expect(download).not.toHaveBeenCalled();
   });
   it('keeps a PNG for the share sheet on a touch device', () => {
     const download = vi.fn();
