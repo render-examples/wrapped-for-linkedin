@@ -191,6 +191,18 @@ export const FileUpload: React.FC<FileUploadProps> = ({
 
           <Flow delay={820} className="landing-foot">
             <h2 className="landing-steps-title">How to export your LinkedIn data</h2>
+            <p className="landing-demo">
+              New to this?{' '}
+              <a
+                className="link"
+                href="https://www.youtube.com/watch?v=QkCoRfxMUUc"
+                target="_blank"
+                rel="noopener noreferrer"
+              >
+                Watch the demo
+              </a>
+              .
+            </p>
             <ol className="landing-steps">
               <li>
                 <span className="landing-step-index">1</span>
@@ -220,18 +232,6 @@ export const FileUpload: React.FC<FileUploadProps> = ({
                 </span>
               </li>
             </ol>
-            <p className="landing-demo">
-              New to this?{' '}
-              <a
-                className="link"
-                href="https://www.youtube.com/watch?v=QkCoRfxMUUc"
-                target="_blank"
-                rel="noopener noreferrer"
-              >
-                Watch the demo
-              </a>
-              .
-            </p>
             <p className="landing-privacy">
               Everything runs in your browser, so your data is safe.{' '}
               <a
