@@ -48,7 +48,10 @@ src/
 │   │   ├── StageCopy.tsx           # The copy for each card on the story stage
 │   │   ├── StoryCard.tsx           # One 4:5 share card, as exported
 │   │   ├── ShareButton.tsx         # Export and share menu
-│   │   ├── PhoneSharePrompt.tsx    # Phone share prompt for a PNG or the PDF
+│   │   ├── IosSharePrompt.tsx      # iPhone and iPad share prompt
+│   │   ├── AndroidSharePrompt.tsx  # Share prompt for other phones
+│   │   ├── CopyStatus.tsx          # Copy result, and the post text when the copy fails
+│   │   ├── InAppBrowserNote.tsx    # Note for the LinkedIn app browser
 │   │   ├── DownloadInstructions.tsx # Desktop share steps
 │   │   ├── ShareModal.tsx          # Native dialog used by the two share modals
 │   │   └── ShareModalHeader.tsx    # Header shared by the two share modals
@@ -190,9 +193,12 @@ ShareButton exports the cards
 
 The LinkedIn app ignores the text in the share URL, so every **Open LinkedIn** button also copies the post text to the clipboard. It copies on every device, because iPadOS with a trackpad opens the app but does not report a touch screen. When Safari restores the page from its back-forward cache, `ShareButton` closes the share modal.
 
-On phones, the user saves the file through the share sheet. `PhoneSharePrompt` shows each step above its button: save the file, open LinkedIn, then attach the file. Its **Open LinkedIn** button copies the post text and opens LinkedIn. The page cannot do this by itself, because iPhone Safari allows `window.open` and clipboard writes only during a tap.
+On phones, `ShareButton` shows one of two prompts. `isIOS()` in `webShare.ts` picks the prompt. "Android" means every touch device that `isIOS()` does not match.
 
-On iPhone and iPad, `isIOS()` in `webShare.ts` selects a separate prompt. The page builds the file, and the user taps **Save photo** or **Save PDF** to open the share sheet. The PDF share has no post text, because iOS can then hide **Save to Files** or save a text file. Safari's PDF viewer on iPhone has no share icon, so the page does not open the PDF in it. The share menu on iPhone says that sharing works best on a computer or an Android phone.
+- `IosSharePrompt` shows each step above its button: save the file, open LinkedIn, then attach the file. The user taps **Save photo** or **Save PDF** to open the share sheet. The PDF share has no post text, because iOS can then hide **Save to Files** or save a text file. Safari's PDF viewer on iPhone has no share icon, so the page does not open the PDF in it. The share menu on iPhone says that sharing works best on a computer or an Android phone.
+- `AndroidSharePrompt` has no save step. For a PNG, the share sheet sends the image and the post text to LinkedIn. For the PDF, one tap on **Share to LinkedIn** downloads the PDF, copies the post text, and opens LinkedIn.
+
+The page cannot open LinkedIn or copy text when the export finishes, because phone browsers allow `window.open` and clipboard writes only during a tap.
 
 ## Components
 
@@ -251,7 +257,8 @@ Shows job titles, locations, industries, seniority levels, company sizes, and co
 - `StageCopy.tsx` renders the copy for each card type on the stage.
 - `StoryCard.tsx` renders the 4:5 share card in its colorway. The stage keeps every card in a hidden deck offscreen, and the share button exports from there.
 - `ShareButton.tsx` exports cards as PNG or PDF and opens the share flow.
-- `PhoneSharePrompt.tsx` tells phone users how to save and attach the file, and opens LinkedIn. It has a separate flow for iPhone.
+- `IosSharePrompt.tsx` tells iPhone and iPad users how to save and attach the file, and opens LinkedIn.
+- `AndroidSharePrompt.tsx` shares the file to LinkedIn on other phones.
 - `DownloadInstructions.tsx` shows the steps to attach a downloaded card on desktop, or when sharing fails.
 
 ## Excel Parsing

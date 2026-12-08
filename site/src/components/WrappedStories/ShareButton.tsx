@@ -7,7 +7,8 @@ import {
   DownloadInstructions,
   type ExportType,
 } from '@components/WrappedStories/DownloadInstructions';
-import { PhoneSharePrompt } from '@components/WrappedStories/PhoneSharePrompt';
+import { AndroidSharePrompt } from '@components/WrappedStories/AndroidSharePrompt';
+import { IosSharePrompt } from '@components/WrappedStories/IosSharePrompt';
 import {
   canShareFiles,
   dataUrlToFile,
@@ -48,7 +49,7 @@ function getMenuNote(): string | null {
   if (isIOS()) {
     return 'Sharing works best on a computer or an Android phone.';
   }
-  return 'We save your file, then you open LinkedIn. We copy your post text.';
+  return 'For one card, pick LinkedIn in the share sheet. We copy your post text, so you can paste it.';
 }
 
 /**
@@ -391,12 +392,18 @@ export const ShareButton: React.FC<ShareButtonProps> = ({
       {/* The portal puts the modal outside the card's stacking context. */}
       {showInstructions &&
         createPortal(
-          promptMode !== 'download' && exportedFile ? (
-            <PhoneSharePrompt
+          promptMode === 'ios' && exportedFile ? (
+            <IosSharePrompt
               file={exportedFile}
               shareInfo={shareInfo}
               exportType={exportType}
-              ios={promptMode === 'ios'}
+              onDismiss={closeInstructions}
+            />
+          ) : promptMode === 'phone' && exportedFile ? (
+            <AndroidSharePrompt
+              file={exportedFile}
+              shareInfo={shareInfo}
+              exportType={exportType}
               onDismiss={closeInstructions}
             />
           ) : (

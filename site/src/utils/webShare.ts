@@ -3,7 +3,7 @@
  */
 
 export type ShareMode = 'native' | 'download';
-// 'phone' shows the phone prompt. 'ios' shows the iPhone prompt. 'download' shows the download instructions.
+// 'phone' shows the Android prompt. 'ios' shows the iPhone prompt. 'download' shows the download instructions.
 export type PromptMode = 'phone' | 'ios' | 'download';
 type ShareResult = 'shared' | 'cancelled' | 'failed';
 
