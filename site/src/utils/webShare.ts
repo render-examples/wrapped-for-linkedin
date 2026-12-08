@@ -3,6 +3,8 @@
  */
 
 export type ShareMode = 'native' | 'download';
+// 'phone' shows the phone prompt. 'download' shows the download instructions.
+export type PromptMode = 'phone' | 'download';
 type ShareResult = 'shared' | 'cancelled' | 'failed';
 
 export interface ShareEnv {
@@ -89,6 +91,28 @@ export function downloadFile(file: File): void {
   document.body.removeChild(link);
   // Revoke later. Some browsers cancel the download if the URL is revoked at once.
   setTimeout(() => URL.revokeObjectURL(url), 40_000);
+}
+
+/**
+ * Save an exported file, and return the prompt to show.
+ * Phones download a PDF at once, because the LinkedIn app does not take a PDF from the share sheet.
+ * Phones keep a PNG for the share sheet, because only Save Image puts it in Photos.
+ * Desktops download every file.
+ */
+export function deliverFile(
+  file: File,
+  env: ShareEnv = getBrowserShareEnv(),
+  download: (file: File) => void = downloadFile,
+): PromptMode {
+  if (env.isTouchDevice && file.type === 'application/pdf') {
+    download(file);
+    return 'phone';
+  }
+  if (getShareMode(file, env) === 'native') {
+    return 'phone';
+  }
+  download(file);
+  return 'download';
 }
 
 /**

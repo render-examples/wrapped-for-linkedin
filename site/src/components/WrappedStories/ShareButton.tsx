@@ -7,17 +7,15 @@ import {
   DownloadInstructions,
   type ExportType,
 } from '@components/WrappedStories/DownloadInstructions';
-import { NativeSharePrompt } from '@components/WrappedStories/NativeSharePrompt';
-import { PdfSharePrompt } from '@components/WrappedStories/PdfSharePrompt';
+import { PhoneSharePrompt } from '@components/WrappedStories/PhoneSharePrompt';
 import {
   canShareFiles,
   dataUrlToFile,
-  downloadFile,
-  getShareMode,
+  deliverFile,
   isLinkedInInAppBrowser,
   isTouchDevice,
   shareFile,
-  type ShareMode,
+  type PromptMode,
 } from '@utils/webShare';
 import { buildShareText } from '@utils/linkedinShareLink';
 import { Icon } from '@components/Icon';
@@ -35,9 +33,6 @@ interface ShareButtonProps {
 
 type CardFile = { cardId: string; file: File };
 
-// 'pdf' is the phone prompt that downloads the PDF and opens LinkedIn.
-type PromptMode = ShareMode | 'pdf';
-
 /**
  * Return the share menu note for touch devices, or null on desktop.
  * Desktop puts the post text in the LinkedIn link, so it copies nothing.
@@ -49,10 +44,7 @@ function getMenuNote(): string | null {
   if (isLinkedInInAppBrowser()) {
     return 'Open this page in your browser to share your cards.';
   }
-  if (canShareFiles()) {
-    return 'We copy your post text when you share. For one card, pick LinkedIn in the share sheet. Then paste the text into your post.';
-  }
-  return 'We copy your post text when you share. Paste it into your LinkedIn post.';
+  return 'We save your file, then you open LinkedIn. We copy your post text.';
 }
 
 /**
@@ -71,7 +63,7 @@ export const ShareButton: React.FC<ShareButtonProps> = ({
   const [exportType, setExportType] = useState<ExportType>('current-card');
   const [error, setError] = useState<string | null>(null);
   const [exportedFile, setExportedFile] = useState<File | null>(null);
-  const [shareMode, setShareMode] = useState<PromptMode>('download');
+  const [promptMode, setPromptMode] = useState<PromptMode>('download');
   const dropdownRef = useRef<HTMLDivElement>(null);
   const buttonRef = useRef<HTMLButtonElement>(null);
   // On phones, CSS shows the menu as a bottom sheet, so the floating styles are not used.
@@ -167,27 +159,15 @@ export const ShareButton: React.FC<ShareButtonProps> = ({
   }, []);
 
   /**
-   * Download the file on desktop. On touch devices, keep it for the share prompt.
-   * The LinkedIn app does not take a PDF from the share sheet, so phones get the PDF prompt.
+   * Show the prompt for an exported file.
    */
-  const deliverFile = useCallback((file: File, type: ExportType) => {
-    const mode = type === 'all-cards' && isTouchDevice() ? 'pdf' : getShareMode(file);
+  const showPrompt = useCallback((file: File, mode: PromptMode) => {
     setExportedFile(file);
-    setShareMode(mode);
-    if (mode === 'download') {
-      downloadFile(file);
-    }
+    setPromptMode(mode);
     setShowInstructions(true);
   }, []);
 
   const closeInstructions = useCallback(() => setShowInstructions(false), []);
-
-  const handleFallbackDownload = useCallback(() => {
-    if (exportedFile) {
-      downloadFile(exportedFile);
-    }
-    setShareMode('download');
-  }, [exportedFile]);
 
   /**
    * Render the current card as a PNG file.
@@ -243,7 +223,8 @@ export const ShareButton: React.FC<ShareButtonProps> = ({
       beginExport(type);
       setIsExporting(true);
       try {
-        deliverFile(await task(), type);
+        const file = await task();
+        showPrompt(file, deliverFile(file));
       } catch (err) {
         setError(err instanceof Error ? err.message : fallbackMessage);
         console.error('Export failed:', err);
@@ -251,26 +232,23 @@ export const ShareButton: React.FC<ShareButtonProps> = ({
         setIsExporting(false);
       }
     },
-    [beginExport, deliverFile],
+    [beginExport, showPrompt],
   );
 
   const handlePNGExport = useCallback(async () => {
     // Call share before any await. Browsers allow a share only during or just after a tap.
+    // Show the phone prompt behind the share sheet, so the user sees it when the sheet closes.
     if (prerendered?.cardId === cardId) {
       const file = prerendered.file;
       beginExport('current-card');
-      const result = await shareFile(file, buildShareText(shareInfo));
-      if (result === 'failed') {
-        setExportedFile(file);
-        setShareMode('native');
-        setShowInstructions(true);
-      }
+      showPrompt(file, 'phone');
+      void shareFile(file, buildShareText(shareInfo));
       return;
     }
 
     const pending = prerenderRef.current?.cardId === cardId ? prerenderRef.current.promise : null;
     await runExport('current-card', () => pending ?? renderCardFile(), 'Failed to export card');
-  }, [cardId, prerendered, shareInfo, beginExport, renderCardFile, runExport]);
+  }, [cardId, prerendered, shareInfo, beginExport, showPrompt, renderCardFile, runExport]);
 
   /**
    * Export all cards as one PDF.
@@ -404,19 +382,11 @@ export const ShareButton: React.FC<ShareButtonProps> = ({
       {/* The portal puts the modal outside the card's stacking context. */}
       {showInstructions &&
         createPortal(
-          shareMode === 'pdf' && exportedFile ? (
-            <PdfSharePrompt
-              file={exportedFile}
-              shareInfo={shareInfo}
-              onDismiss={closeInstructions}
-            />
-          ) : shareMode === 'native' && exportedFile ? (
-            <NativeSharePrompt
+          promptMode === 'phone' && exportedFile ? (
+            <PhoneSharePrompt
               file={exportedFile}
               shareInfo={shareInfo}
               exportType={exportType}
-              onShared={closeInstructions}
-              onFallback={handleFallbackDownload}
               onDismiss={closeInstructions}
             />
           ) : (

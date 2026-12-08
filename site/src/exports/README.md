@@ -45,9 +45,12 @@ Each page is 216 mm wide and has the same aspect ratio as the card, so the card 
 
 ## Sharing on phones
 
-`navigator.share()` works only during a tap or a short time after it. A PNG export can take longer than that, so `ShareButton.tsx` renders the PNG for the current card when the share menu opens on a phone. When the user taps **PNG** and the file is ready, the share sheet opens at once. When the file is not ready, the user sees the **Your card is ready** prompt and taps again to share.
+On phones, the share tap saves the file first. Then `PhoneSharePrompt.tsx` tells the user how to attach the file.
 
-On phones, the PDF does not use the share sheet, because the LinkedIn app does not take a PDF from it. When the PDF is ready, `PdfSharePrompt.tsx` shows the **Your cards are ready** prompt. Its **Share to LinkedIn** button calls `sharePdfToLinkedIn` in `utils/pdfShare.ts`, which downloads the PDF, copies the post text, and opens LinkedIn from the same tap. iOS Safari can block a download that does not come from a tap, so the download waits for the tap.
+- **PNG.** The share sheet opens, and the user taps **Save Image**. This is the only way a website can put an image in Photos, and the LinkedIn photo picker opens Photos. `navigator.share()` works only during a tap or a short time after it, so `ShareButton.tsx` renders the PNG for the current card when the share menu opens. The prompt opens behind the share sheet. When the file is not ready, the prompt opens after the export, and **Save again** opens the share sheet.
+- **PDF.** `deliverFile` in `utils/webShare.ts` downloads the PDF when the export finishes. The file goes to Files > Downloads, or Files > Chrome in Chrome. The LinkedIn app does not take a PDF from the share sheet. If Safari blocks the download, **Save again** downloads it from a tap.
+
+The prompt's **Open LinkedIn** button copies the post text and opens LinkedIn. iPhone Safari allows `window.open` and clipboard writes only during a tap, so the page cannot do this when the export finishes.
 
 On touch devices, the share menu has a note that says the post text is copied. In the LinkedIn app browser, the note tells the user to open the page in their browser, because that browser can lack the share sheet and can fail to save files.
 
