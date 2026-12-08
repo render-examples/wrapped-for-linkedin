@@ -4,7 +4,6 @@
 
 import type { ShareInfo } from '@/types/wrappedStories';
 import { currentYear } from '@utils/currentYear';
-import { isTouchDevice } from '@utils/webShare';
 
 const APP_URL = 'https://wrappedforlinkedin.onrender.com/';
 
@@ -45,7 +44,6 @@ export function generateLinkedInShareUrl(input: ShareTextInput): string {
 }
 
 interface OpenShareEnv {
-  isTouchDevice: boolean;
   writeText?: (text: string) => Promise<void>;
   open: (url: string, target: string) => unknown;
 }
@@ -53,7 +51,6 @@ interface OpenShareEnv {
 function getBrowserOpenShareEnv(): OpenShareEnv {
   const clipboard = navigator.clipboard;
   return {
-    isTouchDevice: isTouchDevice(),
     writeText:
       typeof clipboard?.writeText === 'function' ? clipboard.writeText.bind(clipboard) : undefined,
     open: window.open.bind(window),
@@ -61,15 +58,16 @@ function getBrowserOpenShareEnv(): OpenShareEnv {
 }
 
 /**
- * Open the LinkedIn share dialog in a new tab. Return true when the post text was copied.
- * On touch devices, also copy the post text, because the LinkedIn app ignores the text in the link.
+ * Copy the post text and open the LinkedIn share dialog in a new tab. Return true when the text was copied.
+ * The LinkedIn app ignores the text in the link, so the user can paste it.
+ * Copy on every device, because iPadOS with a trackpad opens the app but reports a fine pointer.
  * Call this from a tap handler. Safari blocks the copy and the new tab after an await.
  */
 export async function openLinkedInShare(
   input: ShareTextInput,
   env: OpenShareEnv = getBrowserOpenShareEnv(),
 ): Promise<boolean> {
-  const copy = env.isTouchDevice ? env.writeText?.(buildShareText(input)) : undefined;
+  const copy = env.writeText?.(buildShareText(input));
   env.open(generateLinkedInShareUrl(input), '_blank');
   if (!copy) {
     return false;
