@@ -1,4 +1,4 @@
-import React, { useCallback, useEffect, useRef, useState } from 'react';
+import React, { useCallback, useState } from 'react';
 import { buildShareText, openLinkedInShare } from '@utils/linkedinShareLink';
 import { downloadFile, getShareMode, isLinkedInInAppBrowser, shareFile } from '@utils/webShare';
 import { ShareModal } from '@components/WrappedStories/ShareModal';
@@ -10,9 +10,16 @@ interface PhoneSharePromptProps {
   file: File;
   shareInfo: ShareInfo;
   exportType: ExportType;
-  // Show the iPhone flow: the user taps to save the file, and the PDF opens in a new tab.
+  // Show the iPhone flow: the user taps to open the share sheet for the file.
   ios: boolean;
   onDismiss: () => void;
+}
+
+// Open the file in a new tab, so this page keeps the user's data. Revoke the URL after the tab loads it.
+function openInNewTab(file: File): void {
+  const url = URL.createObjectURL(file);
+  window.open(url, '_blank');
+  setTimeout(() => URL.revokeObjectURL(url), 60_000);
 }
 
 /**
@@ -28,7 +35,6 @@ export const PhoneSharePrompt: React.FC<PhoneSharePromptProps> = ({
   onDismiss,
 }) => {
   const [copied, setCopied] = useState(false);
-  const pdfUrlRef = useRef<string | null>(null);
   const isPdf = exportType === 'all-cards';
   const inAppBrowser = isLinkedInInAppBrowser();
 
@@ -50,22 +56,15 @@ export const PhoneSharePrompt: React.FC<PhoneSharePromptProps> = ({
     }
   }, [file, shareInfo]);
 
-  // Revoke the PDF URL when the prompt closes. The new tab needs it until the user saves the PDF.
-  useEffect(
-    () => () => {
-      if (pdfUrlRef.current) {
-        URL.revokeObjectURL(pdfUrlRef.current);
-      }
-    },
-    [],
-  );
-
-  // Open the PDF in a new tab, so this page keeps the user's data. The user saves it from the PDF viewer.
-  // Open the share sheet when the browser blocks the new tab.
-  const handleOpenPdf = useCallback(() => {
-    pdfUrlRef.current ??= URL.createObjectURL(file);
-    if (!window.open(pdfUrlRef.current, '_blank')) {
-      void shareFile(file, buildShareText(shareInfo));
+  // Open the share sheet with only the PDF, so the user can tap Save to Files.
+  // The PDF viewer on iPhone has no share icon, so open the PDF in it only when the share is not possible.
+  const handleSavePdf = useCallback(async () => {
+    if (getShareMode(file) === 'download') {
+      openInNewTab(file);
+      return;
+    }
+    if ((await shareFile(file, buildShareText(shareInfo), { fileOnly: true })) === 'failed') {
+      openInNewTab(file);
     }
   }, [file, shareInfo]);
 
@@ -100,11 +99,11 @@ export const PhoneSharePrompt: React.FC<PhoneSharePromptProps> = ({
           {inAppNote}
           {isPdf ? (
             <p className="instructions-text">
-              Tap <b>Open PDF</b>. In the PDF viewer, tap the share icon, then <b>Save to Files</b>,
-              then come back to this tab. Then tap <b>Open LinkedIn</b>. We copy your post text, in
-              case LinkedIn does not fill it in. Tap <b>+</b>, tap <b>Add a document</b>, and pick
-              the PDF from Files. LinkedIn asks for a document title before it attaches the PDF.
-              Give it a name, such as "My {shareInfo.year} Wrapped".
+              Tap <b>Save PDF</b>, then tap <b>Save to Files</b> in the share sheet, then{' '}
+              <b>Save</b>. Then tap <b>Open LinkedIn</b>. We copy your post text, in case LinkedIn
+              does not fill it in. Tap <b>+</b>, tap <b>Add a document</b>, tap <b>Choose file</b>,
+              and pick the PDF from Recents. LinkedIn asks for a document title before it attaches
+              the PDF. Give it a name, such as "My {shareInfo.year} Wrapped".
             </p>
           ) : (
             <p className="instructions-text">
@@ -118,9 +117,9 @@ export const PhoneSharePrompt: React.FC<PhoneSharePromptProps> = ({
         <div className="phone-share-actions">
           <button
             className="button primary phone-share-save"
-            onClick={isPdf ? handleOpenPdf : handleSaveImage}
+            onClick={isPdf ? handleSavePdf : handleSaveImage}
           >
-            {isPdf ? 'Open PDF' : 'Save image'}
+            {isPdf ? 'Save PDF' : 'Save image'}
           </button>
           {openLinkedInButton}
           <p className="instructions-copied" role="status">
