@@ -4,6 +4,7 @@ import {
   dataUrlToFile,
   deliverFile,
   getShareMode,
+  isIOS,
   isLinkedInInAppBrowser,
   isTouchDevice,
   shareFile,
@@ -16,6 +17,7 @@ const env = (overrides: Partial<ShareEnv> = {}): ShareEnv => ({
   share: vi.fn().mockResolvedValue(undefined),
   writeText: vi.fn().mockResolvedValue(undefined),
   isTouchDevice: true,
+  isIOS: false,
   ...overrides,
 });
 const domError = (name: string) => Object.assign(new Error(name), { name });
@@ -57,6 +59,12 @@ describe('deliverFile', () => {
     const download = vi.fn();
     expect(deliverFile(png, env({ canShare: () => false }), download)).toBe('download');
     expect(download).toHaveBeenCalledWith(png);
+  });
+  it('keeps every file for the iPhone prompt on iPhone', () => {
+    const download = vi.fn();
+    expect(deliverFile(pdf, env({ isIOS: true }), download)).toBe('ios');
+    expect(deliverFile(png, env({ isIOS: true }), download)).toBe('ios');
+    expect(download).not.toHaveBeenCalled();
   });
   it('downloads every file on desktop', () => {
     const download = vi.fn();
@@ -152,5 +160,27 @@ describe('isLinkedInInAppBrowser', () => {
         'Mozilla/5.0 (iPhone; CPU iPhone OS 18_0 like Mac OS X) AppleWebKit/605.1.15 (KHTML, like Gecko) Version/18.0 Mobile/15E148 Safari/604.1',
     });
     expect(isLinkedInInAppBrowser()).toBe(false);
+  });
+});
+
+describe('isIOS', () => {
+  const iphone =
+    'Mozilla/5.0 (iPhone; CPU iPhone OS 18_0 like Mac OS X) AppleWebKit/605.1.15 (KHTML, like Gecko) Version/18.0 Mobile/15E148 Safari/604.1';
+  const mac =
+    'Mozilla/5.0 (Macintosh; Intel Mac OS X 10_15_7) AppleWebKit/605.1.15 (KHTML, like Gecko) Version/18.0 Safari/605.1.15';
+  const android =
+    'Mozilla/5.0 (Linux; Android 14; Pixel 8) AppleWebKit/537.36 (KHTML, like Gecko) Chrome/131.0.0.0 Mobile Safari/537.36';
+
+  it('returns true on iPhone', () => {
+    expect(isIOS(iphone, 5)).toBe(true);
+  });
+  it('returns true on iPad, which reports a Mac user agent with touch points', () => {
+    expect(isIOS(mac, 5)).toBe(true);
+  });
+  it('returns false on a Mac without touch', () => {
+    expect(isIOS(mac, 0)).toBe(false);
+  });
+  it('returns false on Android', () => {
+    expect(isIOS(android, 5)).toBe(false);
   });
 });
