@@ -55,7 +55,7 @@ On phones, the user saves the file through the share sheet. `PhoneSharePrompt.ts
 On iPhone and iPad, `deliverFile` returns the `ios` prompt mode for every file and does not download it. The PNG still renders when the share menu opens, so the file is ready when the user taps **Save image**.
 
 - **PNG.** The prompt opens first. **Save image** opens the share sheet, and the user taps **Save Image**. A downloaded PNG goes to Files, and the LinkedIn photo picker does not show Files.
-- **PDF.** **Open PDF** opens the PDF in a new tab, so the page keeps the user's data. In the PDF viewer, the user taps the share icon, then **Save to Files**. If the browser blocks the new tab, **Open PDF** opens the share sheet.
+- **PDF.** **Save PDF** opens the share sheet with only the PDF, and the user taps **Save to Files**. The share has no post text, because iOS can then hide **Save to Files** or save a text file. Safari's PDF viewer on iPhone has no share icon, so the page opens the PDF in a new tab only when the share is not possible.
 
 The prompt's **Open LinkedIn** button copies the post text and opens LinkedIn. iPhone Safari allows `window.open` and clipboard writes only during a tap, so the page cannot do this when the export finishes.
 

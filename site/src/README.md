@@ -182,7 +182,7 @@ ShareButton exports the cards
 ├── Phone PNG → webShare.ts → share sheet → Save Image → Photos
 ├── Phone PDF → Save PDF → share sheet → Save to Files → Files
 ├── iPhone PNG → Save image → share sheet → Save Image → Photos
-├── iPhone PDF → Open PDF → new tab → Save to Files → Files
+├── iPhone PDF → Save PDF → share sheet → Save to Files → Files
 ├── Phone prompt → Open LinkedIn → copied post text → LinkedIn
 ├── Phone download → linkedinShareLink.ts → copied post text → LinkedIn
 └── Desktop → download → linkedinShareLink.ts → pre-filled share URL
@@ -192,7 +192,7 @@ The LinkedIn app ignores the text in the share URL, so phones copy the post text
 
 On phones, the user saves the file through the share sheet. `PhoneSharePrompt` tells the user how to save the file, and its **Open LinkedIn** button copies the post text and opens LinkedIn. The page cannot do this by itself, because iPhone Safari allows `window.open` and clipboard writes only during a tap.
 
-On iPhone and iPad, `isIOS()` in `webShare.ts` selects a separate prompt. The page builds the file, and the user taps **Save image** or **Open PDF**. **Open PDF** opens the PDF in a new tab, because a PDF opened in the same tab replaces the page and the user's data is lost. The share menu on iPhone says that sharing works best on a computer or an Android phone.
+On iPhone and iPad, `isIOS()` in `webShare.ts` selects a separate prompt. The page builds the file, and the user taps **Save image** or **Save PDF** to open the share sheet. The PDF share has no post text, because iOS can then hide **Save to Files** or save a text file. Safari's PDF viewer on iPhone has no share icon, so the page does not open the PDF in it. The share menu on iPhone says that sharing works best on a computer or an Android phone.
 
 ## Components
 
