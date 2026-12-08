@@ -1,36 +1,55 @@
 import React, { useCallback, useState } from 'react';
-import { sharePdfToLinkedIn } from '@utils/pdfShare';
-import { isLinkedInInAppBrowser } from '@utils/webShare';
+import { buildShareText, openLinkedInShare } from '@utils/linkedinShareLink';
+import { downloadFile, isLinkedInInAppBrowser, shareFile } from '@utils/webShare';
 import { ShareModal } from '@components/WrappedStories/ShareModal';
+import type { ExportType } from '@components/WrappedStories/DownloadInstructions';
 import type { ShareInfo } from '@/types/wrappedStories';
-import '@styles/NativeSharePrompt.css';
+import '@styles/PhoneSharePrompt.css';
 
-interface PdfSharePromptProps {
+interface PhoneSharePromptProps {
   file: File;
   shareInfo: ShareInfo;
+  exportType: ExportType;
   onDismiss: () => void;
 }
 
 /**
- * On phones, download the PDF and open LinkedIn from one tap.
- * The download runs from a new tap, because iOS Safari can block a download after a slow export.
+ * On phones, tell the user how to attach the saved file, and open LinkedIn.
+ * The page cannot open LinkedIn or copy text after the export, so the user taps Open LinkedIn.
  */
-export const PdfSharePrompt: React.FC<PdfSharePromptProps> = ({ file, shareInfo, onDismiss }) => {
+export const PhoneSharePrompt: React.FC<PhoneSharePromptProps> = ({
+  file,
+  shareInfo,
+  exportType,
+  onDismiss,
+}) => {
   const [copied, setCopied] = useState(false);
+  const isPdf = exportType === 'all-cards';
   const inAppBrowser = isLinkedInInAppBrowser();
 
-  const handleShare = useCallback(async () => {
-    if (await sharePdfToLinkedIn(file, shareInfo)) {
+  const handleOpenLinkedIn = useCallback(async () => {
+    if (await openLinkedInShare(shareInfo)) {
       setCopied(true);
     }
-  }, [file, shareInfo]);
+  }, [shareInfo]);
+
+  // A PDF downloads to Files. A PNG goes through the share sheet, because only Save Image puts it in Photos.
+  const handleSaveAgain = useCallback(async () => {
+    if (isPdf) {
+      downloadFile(file);
+      return;
+    }
+    if ((await shareFile(file, buildShareText(shareInfo))) === 'failed') {
+      downloadFile(file);
+    }
+  }, [file, isPdf, shareInfo]);
 
   return (
     <ShareModal
-      title="Your cards are ready"
+      title={isPdf ? 'Your cards are saved' : 'Save your card'}
       closeLabel="Close share prompt"
       onDismiss={onDismiss}
-      className="native-share-modal"
+      className="phone-share-modal"
     >
       <div className="instructions-content">
         {inAppBrowser && (
@@ -39,16 +58,26 @@ export const PdfSharePrompt: React.FC<PdfSharePromptProps> = ({ file, shareInfo,
             fail to save files.
           </p>
         )}
-        <p className="instructions-text">
-          Tap <b>Share to LinkedIn</b>. We save your cards as a PDF, copy your post text, and open
-          LinkedIn. Paste the text, attach the PDF from Files &gt; Downloads, and post.
-        </p>
+        {isPdf ? (
+          <p className="instructions-text">
+            Tap <b>Open LinkedIn</b>. We copy your post text. Paste it, attach the PDF from Files
+            &gt; Downloads, and post. In Chrome, look in Files &gt; Chrome.
+          </p>
+        ) : (
+          <p className="instructions-text">
+            In the share sheet, tap <b>Save Image</b>. Then tap <b>Open LinkedIn</b>. We copy your
+            post text. Paste it, attach the image from Photos, and post.
+          </p>
+        )}
       </div>
 
-      <div className="native-share-actions">
-        <button className="button primary btn-share-linkedin" onClick={handleShare}>
+      <div className="phone-share-actions">
+        <button className="button primary btn-share-linkedin" onClick={handleOpenLinkedIn}>
           <img src="/images/dashboard/linkedin-logo.png" alt="" className="btn-linkedin-icon" />
-          Share to LinkedIn
+          Open LinkedIn
+        </button>
+        <button className="button secondary phone-share-save" onClick={handleSaveAgain}>
+          Save again
         </button>
         <p className="instructions-copied" role="status">
           {copied && 'Post text copied. Paste it into your post.'}
