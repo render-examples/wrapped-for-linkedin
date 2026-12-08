@@ -1,5 +1,6 @@
 import React from 'react';
 import type { DemographicInsights, DemographicItem } from '@types';
+import { formatAudiencePercentage } from '@utils/formatters';
 import '@styles/Demographics.css';
 
 interface DemographicsViewProps {
@@ -14,8 +15,6 @@ const DemographicCategory: React.FC<{ title: string; items: DemographicItem[] }>
 }) => {
   const topItems = items.slice(0, MAX_ITEMS_PER_CATEGORY);
   if (topItems.length === 0) return null;
-  // Bars are scaled to the category's top item, so the leader always fills the row.
-  const max = Math.max(...topItems.map((item) => item.percentage), 0.0001);
 
   return (
     <div className="demographic-category">
@@ -25,12 +24,12 @@ const DemographicCategory: React.FC<{ title: string; items: DemographicItem[] }>
           <li key={item.name} className="demographic-item">
             <span className="item-name">{item.name}</span>
             <span className="item-percentage">
-              {Math.max(1, Math.round(item.percentage * 100))}%
+              {formatAudiencePercentage(Math.round(item.percentage * 100))}
             </span>
             <span className="item-bar" aria-hidden="true">
               <span
                 className={`item-bar-fill ${index === 0 ? 'is-primary' : ''}`}
-                style={{ width: `${Math.min((item.percentage / max) * 100, 100)}%` }}
+                style={{ width: `${Math.min(item.percentage * 100, 100)}%` }}
               />
             </span>
           </li>

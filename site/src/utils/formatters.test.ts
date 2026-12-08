@@ -1,5 +1,5 @@
 import { afterEach, describe, expect, it, vi } from 'vitest';
-import { formatDateString, formatNumber } from './formatters';
+import { formatAudiencePercentage, formatDateString, formatNumber } from './formatters';
 
 describe('formatNumber', () => {
   it('keeps numbers below 1,000', () => {
@@ -44,5 +44,17 @@ describe('formatDateString', () => {
   it('returns a value that is not a date as is', () => {
     expect(formatDateString('not a date')).toBe('not a date');
     expect(formatDateString('')).toBe('');
+  });
+});
+
+describe('formatAudiencePercentage', () => {
+  it('shows a value under 1 as "< 1%"', () => {
+    expect(formatAudiencePercentage(0)).toBe('< 1%');
+  });
+  it('shows 1 as "1%"', () => {
+    expect(formatAudiencePercentage(1)).toBe('1%');
+  });
+  it('shows 37 as "37%"', () => {
+    expect(formatAudiencePercentage(37)).toBe('37%');
   });
 });

@@ -27,7 +27,7 @@ export function formatBadgeCount(count: number): string {
 
 /** Format a whole-number percentage of the audience. A value under 1 shows as "<1%". */
 export function formatAudiencePercentage(percentage: number): string {
-  return `${percentage < 1 ? '<1' : percentage}%`;
+  return percentage < 1 ? '< 1%' : `${percentage}%`;
 }
 
 // Parse an ISO date (YYYY-MM-DD) as a local date, so the day does not change with the time zone.
