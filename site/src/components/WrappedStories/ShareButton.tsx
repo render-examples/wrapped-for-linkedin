@@ -1,5 +1,6 @@
 import React, { useState, useCallback, useRef, useEffect, useId } from 'react';
 import { createPortal } from 'react-dom';
+import { autoUpdate, flip, offset, shift, size, useFloating } from '@floating-ui/react-dom';
 import { exportCardAsImage } from '@exports/imageExport';
 import { buildCardsPDF } from '@exports/pdfExport';
 import {
@@ -17,7 +18,7 @@ import {
 } from '@utils/webShare';
 import { buildShareText } from '@utils/linkedinShareLink';
 import { Icon } from '@components/Icon';
-import { getMenuPosition, type MenuPosition } from '@components/WrappedStories/menuPosition';
+import { useMediaQuery } from '@/hooks/useMediaQuery';
 import type { ShareInfo } from '@/types/wrappedStories';
 import '@styles/ShareButton.css';
 
@@ -48,9 +49,32 @@ export const ShareButton: React.FC<ShareButtonProps> = ({
   const [error, setError] = useState<string | null>(null);
   const [exportedFile, setExportedFile] = useState<File | null>(null);
   const [shareMode, setShareMode] = useState<ShareMode>('download');
-  const [dropdownPosition, setDropdownPosition] = useState<MenuPosition | null>(null);
   const dropdownRef = useRef<HTMLDivElement>(null);
   const buttonRef = useRef<HTMLButtonElement>(null);
+  // On phones, CSS shows the menu as a bottom sheet, so the floating styles are not used.
+  const isPhone = useMediaQuery('(max-width: 480px)');
+  // Keep the menu next to the button when the page scrolls or resizes.
+  // Flip it above the button when there is no space below.
+  const { refs, floatingStyles } = useFloating({
+    open: isDropdownOpen,
+    placement: 'bottom',
+    strategy: 'absolute',
+    // Use top and left, because the lift-in animation sets transform.
+    transform: false,
+    middleware: [
+      offset(10),
+      flip({ padding: 10 }),
+      shift({ padding: 10 }),
+      size({
+        padding: 10,
+        apply({ availableHeight, elements }) {
+          const phone = window.matchMedia('(max-width: 480px)').matches;
+          elements.floating.style.maxHeight = phone ? '' : `${Math.max(0, availableHeight)}px`;
+        },
+      }),
+    ],
+    whileElementsMounted: autoUpdate,
+  });
   const menuId = useId();
   // On phones, the PNG renders when the menu opens, so the PNG tap can open the share sheet at once.
   // Both values store the card ID. Each use checks it, so a file for another card is never shared.
@@ -59,9 +83,12 @@ export const ShareButton: React.FC<ShareButtonProps> = ({
 
   // Move focus into the menu when it opens, so keyboard users can reach the options.
   // The menu is in a portal at the end of the page, so Tab from the button does not reach it.
+  // Do not scroll, because the menu can be at the top of the page before it gets its position.
   useEffect(() => {
     if (isDropdownOpen) {
-      dropdownRef.current?.querySelector<HTMLElement>('[role="menuitem"]')?.focus();
+      dropdownRef.current
+        ?.querySelector<HTMLElement>('[role="menuitem"]')
+        ?.focus({ preventScroll: true });
     }
   }, [isDropdownOpen]);
 
@@ -232,11 +259,6 @@ export const ShareButton: React.FC<ShareButtonProps> = ({
       return;
     }
     if (!isDropdownOpen) {
-      if (buttonRef.current) {
-        setDropdownPosition(
-          getMenuPosition(buttonRef.current.getBoundingClientRect(), window.innerWidth),
-        );
-      }
       setError(null);
       onPauseAutoPlay();
       if (canShareFiles()) {
@@ -250,7 +272,10 @@ export const ShareButton: React.FC<ShareButtonProps> = ({
     <div className="share-button-wrapper">
       <div className="share-button-container">
         <button
-          ref={buttonRef}
+          ref={(node) => {
+            buttonRef.current = node;
+            refs.setReference(node);
+          }}
           className="button primary share-button"
           onClick={handleToggleDropdown}
           disabled={isExporting}
@@ -292,8 +317,11 @@ export const ShareButton: React.FC<ShareButtonProps> = ({
             <div
               id={menuId}
               className="share-dropdown-menu"
-              style={dropdownPosition ?? undefined}
-              ref={dropdownRef}
+              style={isPhone ? undefined : floatingStyles}
+              ref={(node) => {
+                dropdownRef.current = node;
+                refs.setFloating(node);
+              }}
               role="menu"
               aria-label="Share"
               onKeyDown={handleMenuKeyDown}

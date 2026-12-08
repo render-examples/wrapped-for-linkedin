@@ -51,8 +51,7 @@ src/
 │   │   ├── NativeSharePrompt.tsx   # Phone share prompt
 │   │   ├── DownloadInstructions.tsx # Desktop share steps
 │   │   ├── ShareModal.tsx          # Native dialog used by the two share modals
-│   │   ├── ShareModalHeader.tsx    # Header shared by the two share modals
-│   │   └── menuPosition.ts         # Share menu position on desktop
+│   │   └── ShareModalHeader.tsx    # Header shared by the two share modals
 │   ├── Header.tsx            # App header, which takes the color of the section under it
 │   ├── FileUpload.tsx        # Landing page: the page-wide drop target, the steps, and the wraps
 │   ├── HeroWraps.tsx         # The landing deck of wraps, moved by the wheel and by dragging
