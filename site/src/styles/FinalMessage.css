@@ -81,7 +81,13 @@
 
 .final-new {
   font-size: 15px;
-  color: color-mix(in oklab, var(--inverse-text) 72%, var(--inverse-bg));
+  color: var(--inverse-text);
+}
+
+@media (hover: hover) {
+  .final-new:hover {
+    color: var(--inverse-text);
+  }
 }
 
 .app-main:has(.final-message) + .app-footer {
