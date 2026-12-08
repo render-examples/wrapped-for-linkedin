@@ -57,7 +57,7 @@ On iPhone and iPad, `deliverFile` returns the `ios` prompt mode for every file a
 - **PNG.** The prompt opens first. **Save photo** opens the share sheet, and the user taps **Save Image**. A downloaded PNG goes to Files, and the LinkedIn photo picker does not show Files.
 - **PDF.** **Save PDF** opens the share sheet with only the PDF, and the user taps **Save to Files**. The share has no post text, because iOS can then hide **Save to Files** or save a text file. Safari's PDF viewer on iPhone has no share icon, so the page opens the PDF in a new tab only when the share is not possible.
 
-The prompt's **Open LinkedIn** button copies the post text and opens LinkedIn. The LinkedIn app ignores the text in the link and can open to the feed, so the last step tells the user to start a post and paste the text. iPhone Safari allows `window.open` and clipboard writes only during a tap, so the page cannot do this when the export finishes.
+The prompt's **Open LinkedIn** button copies the post text and opens LinkedIn. The LinkedIn app ignores the text in the link and can open to the feed, so the last step tells the user to start a post and paste the text. If the copy fails, the prompt shows the post text in a box the user can copy from. iPhone Safari allows `window.open` and clipboard writes only during a tap, so the page cannot do this when the export finishes.
 
 On touch devices, the share menu has a note that says the post text is copied. In the LinkedIn app browser, the note tells the user to open the page in their browser, because that browser can lack the share sheet and can fail to save files.
 

@@ -34,14 +34,12 @@ export const PhoneSharePrompt: React.FC<PhoneSharePromptProps> = ({
   ios,
   onDismiss,
 }) => {
-  const [copied, setCopied] = useState(false);
+  const [copyStatus, setCopyStatus] = useState<'idle' | 'copied' | 'failed'>('idle');
   const isPdf = exportType === 'all-cards';
   const inAppBrowser = isLinkedInInAppBrowser();
 
   const handleOpenLinkedIn = useCallback(async () => {
-    if (await openLinkedInShare(shareInfo)) {
-      setCopied(true);
-    }
+    setCopyStatus((await openLinkedInShare(shareInfo)) ? 'copied' : 'failed');
   }, [shareInfo]);
 
   // Open the share sheet, so the user can tap Save to Files or Save Image.
@@ -159,8 +157,20 @@ export const PhoneSharePrompt: React.FC<PhoneSharePromptProps> = ({
             Open LinkedIn
           </button>
           <p className="instructions-copied" role="status">
-            {copied && 'Post text copied. Paste it into your post if it is empty.'}
+            {copyStatus === 'copied' && 'Post text copied. Paste it into your post if it is empty.'}
+            {copyStatus === 'failed' &&
+              'We could not copy the post text. Copy it from the box below.'}
           </p>
+          {copyStatus === 'failed' && (
+            <textarea
+              className="phone-share-text"
+              readOnly
+              value={buildShareText(shareInfo)}
+              aria-label="Post text"
+              rows={5}
+              onFocus={(event) => event.currentTarget.select()}
+            />
+          )}
         </li>
         <li>
           <p className="instructions-text">{attachText}</p>
