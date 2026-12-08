@@ -18,6 +18,7 @@
     "format": "prettier --write ."
   },
   "dependencies": {
+    "@floating-ui/react-dom": "^2.1.9",
     "@phosphor-icons/react": "^2.1.10",
     "hash-sum": "^2.0.0",
     "html-to-image": "^1.11.11",

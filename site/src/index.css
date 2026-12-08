@@ -26,6 +26,8 @@
   --bg-inset: color-mix(in oklab, var(--text) 4%, var(--bg));
   --hover-tint: color-mix(in oklab, var(--text) 5%, transparent);
   --series-comparison: color-mix(in oklab, var(--text) 24%, var(--bg));
+  --series-strong: var(--link);
+  --series-soft: color-mix(in oklab, var(--accent) 35%, var(--bg));
 
   --font-default: 'PP Neue Montreal', 'Inter Tight', ui-sans-serif, system-ui, sans-serif;
   --font-mono: 'PP Neue Montreal Mono', 'DM Mono', ui-monospace, SFMono-Regular, Menlo, monospace;

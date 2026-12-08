@@ -69,6 +69,17 @@
   width: 100%;
 }
 
+.instructions-copied:empty {
+  display: none;
+}
+
+.instructions-copied {
+  margin-top: 8px;
+  font-size: 14px;
+  color: var(--text-secondary);
+  text-align: center;
+}
+
 .btn-linkedin-icon {
   width: 17.6px;
   height: 17.6px;

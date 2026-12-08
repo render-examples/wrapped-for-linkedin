@@ -1,5 +1,6 @@
 import React, { useState, useCallback, useRef, useEffect, useId } from 'react';
 import { createPortal } from 'react-dom';
+import { autoUpdate, flip, offset, shift, size, useFloating } from '@floating-ui/react-dom';
 import { exportCardAsImage } from '@exports/imageExport';
 import { buildCardsPDF } from '@exports/pdfExport';
 import {
@@ -7,17 +8,20 @@ import {
   type ExportType,
 } from '@components/WrappedStories/DownloadInstructions';
 import { NativeSharePrompt } from '@components/WrappedStories/NativeSharePrompt';
+import { PdfSharePrompt } from '@components/WrappedStories/PdfSharePrompt';
 import {
   canShareFiles,
   dataUrlToFile,
   downloadFile,
   getShareMode,
+  isLinkedInInAppBrowser,
+  isTouchDevice,
   shareFile,
   type ShareMode,
 } from '@utils/webShare';
 import { buildShareText } from '@utils/linkedinShareLink';
 import { Icon } from '@components/Icon';
-import { getMenuPosition, type MenuPosition } from '@components/WrappedStories/menuPosition';
+import { useMediaQuery } from '@/hooks/useMediaQuery';
 import type { ShareInfo } from '@/types/wrappedStories';
 import '@styles/ShareButton.css';
 
@@ -30,6 +34,26 @@ interface ShareButtonProps {
 }
 
 type CardFile = { cardId: string; file: File };
+
+// 'pdf' is the phone prompt that downloads the PDF and opens LinkedIn.
+type PromptMode = ShareMode | 'pdf';
+
+/**
+ * Return the share menu note for touch devices, or null on desktop.
+ * Desktop puts the post text in the LinkedIn link, so it copies nothing.
+ */
+function getMenuNote(): string | null {
+  if (!isTouchDevice()) {
+    return null;
+  }
+  if (isLinkedInInAppBrowser()) {
+    return 'Open this page in your browser to share your cards.';
+  }
+  if (canShareFiles()) {
+    return 'We copy your post text when you share. For one card, pick LinkedIn in the share sheet. Then paste the text into your post.';
+  }
+  return 'We copy your post text when you share. Paste it into your LinkedIn post.';
+}
 
 /**
  * A share button with a menu. Export the current card as a PNG, or all cards as one PDF.
@@ -47,10 +71,33 @@ export const ShareButton: React.FC<ShareButtonProps> = ({
   const [exportType, setExportType] = useState<ExportType>('current-card');
   const [error, setError] = useState<string | null>(null);
   const [exportedFile, setExportedFile] = useState<File | null>(null);
-  const [shareMode, setShareMode] = useState<ShareMode>('download');
-  const [dropdownPosition, setDropdownPosition] = useState<MenuPosition | null>(null);
+  const [shareMode, setShareMode] = useState<PromptMode>('download');
   const dropdownRef = useRef<HTMLDivElement>(null);
   const buttonRef = useRef<HTMLButtonElement>(null);
+  // On phones, CSS shows the menu as a bottom sheet, so the floating styles are not used.
+  const isPhone = useMediaQuery('(max-width: 480px)');
+  // Keep the menu next to the button when the page scrolls or resizes.
+  // Flip it above the button when there is no space below.
+  const { refs, floatingStyles } = useFloating({
+    open: isDropdownOpen,
+    placement: 'bottom',
+    strategy: 'absolute',
+    // Use top and left, because the lift-in animation sets transform.
+    transform: false,
+    middleware: [
+      offset(10),
+      flip({ padding: 10 }),
+      shift({ padding: 10 }),
+      size({
+        padding: 10,
+        apply({ availableHeight, elements }) {
+          const phone = window.matchMedia('(max-width: 480px)').matches;
+          elements.floating.style.maxHeight = phone ? '' : `${Math.max(0, availableHeight)}px`;
+        },
+      }),
+    ],
+    whileElementsMounted: autoUpdate,
+  });
   const menuId = useId();
   // On phones, the PNG renders when the menu opens, so the PNG tap can open the share sheet at once.
   // Both values store the card ID. Each use checks it, so a file for another card is never shared.
@@ -59,11 +106,28 @@ export const ShareButton: React.FC<ShareButtonProps> = ({
 
   // Move focus into the menu when it opens, so keyboard users can reach the options.
   // The menu is in a portal at the end of the page, so Tab from the button does not reach it.
+  // Do not scroll, because the menu can be at the top of the page before it gets its position.
   useEffect(() => {
     if (isDropdownOpen) {
-      dropdownRef.current?.querySelector<HTMLElement>('[role="menuitem"]')?.focus();
+      dropdownRef.current
+        ?.querySelector<HTMLElement>('[role="menuitem"]')
+        ?.focus({ preventScroll: true });
     }
   }, [isDropdownOpen]);
+
+  // Safari can restore the page from its back-forward cache after a download or a visit to LinkedIn.
+  // The open modal then has broken images, so close it. The share button opens a new one.
+  useEffect(() => {
+    const handlePageShow = (event: PageTransitionEvent) => {
+      if (event.persisted) {
+        setIsDropdownOpen(false);
+        setShowInstructions(false);
+        setExportedFile(null);
+      }
+    };
+    window.addEventListener('pageshow', handlePageShow);
+    return () => window.removeEventListener('pageshow', handlePageShow);
+  }, []);
 
   const closeDropdown = useCallback(() => setIsDropdownOpen(false), []);
 
@@ -104,9 +168,10 @@ export const ShareButton: React.FC<ShareButtonProps> = ({
 
   /**
    * Download the file on desktop. On touch devices, keep it for the share prompt.
+   * The LinkedIn app does not take a PDF from the share sheet, so phones get the PDF prompt.
    */
-  const deliverFile = useCallback((file: File) => {
-    const mode = getShareMode(file);
+  const deliverFile = useCallback((file: File, type: ExportType) => {
+    const mode = type === 'all-cards' && isTouchDevice() ? 'pdf' : getShareMode(file);
     setExportedFile(file);
     setShareMode(mode);
     if (mode === 'download') {
@@ -178,7 +243,7 @@ export const ShareButton: React.FC<ShareButtonProps> = ({
       beginExport(type);
       setIsExporting(true);
       try {
-        deliverFile(await task());
+        deliverFile(await task(), type);
       } catch (err) {
         setError(err instanceof Error ? err.message : fallbackMessage);
         console.error('Export failed:', err);
@@ -232,11 +297,6 @@ export const ShareButton: React.FC<ShareButtonProps> = ({
       return;
     }
     if (!isDropdownOpen) {
-      if (buttonRef.current) {
-        setDropdownPosition(
-          getMenuPosition(buttonRef.current.getBoundingClientRect(), window.innerWidth),
-        );
-      }
       setError(null);
       onPauseAutoPlay();
       if (canShareFiles()) {
@@ -246,11 +306,16 @@ export const ShareButton: React.FC<ShareButtonProps> = ({
     setIsDropdownOpen((prev) => !prev);
   }, [isExporting, isDropdownOpen, onPauseAutoPlay, startPrerender]);
 
+  const menuNote = isDropdownOpen ? getMenuNote() : null;
+
   return (
     <div className="share-button-wrapper">
       <div className="share-button-container">
         <button
-          ref={buttonRef}
+          ref={(node) => {
+            buttonRef.current = node;
+            refs.setReference(node);
+          }}
           className="button primary share-button"
           onClick={handleToggleDropdown}
           disabled={isExporting}
@@ -292,8 +357,11 @@ export const ShareButton: React.FC<ShareButtonProps> = ({
             <div
               id={menuId}
               className="share-dropdown-menu"
-              style={dropdownPosition ?? undefined}
-              ref={dropdownRef}
+              style={isPhone ? undefined : floatingStyles}
+              ref={(node) => {
+                dropdownRef.current = node;
+                refs.setFloating(node);
+              }}
               role="menu"
               aria-label="Share"
               onKeyDown={handleMenuKeyDown}
@@ -313,6 +381,12 @@ export const ShareButton: React.FC<ShareButtonProps> = ({
                   <span className="option-description">One document, posts as a carousel</span>
                 </span>
               </button>
+
+              {menuNote && (
+                <p role="note" className="share-menu-note">
+                  {menuNote}
+                </p>
+              )}
             </div>
           </>,
           document.body,
@@ -330,7 +404,13 @@ export const ShareButton: React.FC<ShareButtonProps> = ({
       {/* The portal puts the modal outside the card's stacking context. */}
       {showInstructions &&
         createPortal(
-          shareMode === 'native' && exportedFile ? (
+          shareMode === 'pdf' && exportedFile ? (
+            <PdfSharePrompt
+              file={exportedFile}
+              shareInfo={shareInfo}
+              onDismiss={closeInstructions}
+            />
+          ) : shareMode === 'native' && exportedFile ? (
             <NativeSharePrompt
               file={exportedFile}
               shareInfo={shareInfo}

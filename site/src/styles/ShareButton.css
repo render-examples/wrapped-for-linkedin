@@ -13,12 +13,13 @@
   z-index: 90;
 }
 
-/* Keep the min-width the same as MENU_WIDTH in menuPosition.ts. */
+/* Floating UI sets the position on desktop. */
 .share-dropdown-menu {
-  position: fixed;
+  position: absolute;
   z-index: 91;
   display: grid;
   min-width: 280px;
+  overflow-y: auto;
   padding: 4px;
   border-radius: var(--radius-control);
   background: var(--bg);
@@ -73,6 +74,14 @@
   color: var(--text-faint);
 }
 
+.share-menu-note {
+  margin: 4px 0 0;
+  padding: 8px 12px 0;
+  font-size: 13px;
+  line-height: 18px;
+  color: var(--text-faint);
+}
+
 .share-feedback {
   display: flex;
   align-items: flex-start;
@@ -92,13 +101,13 @@
   margin-top: 2px;
 }
 
-/* Keep this breakpoint the same as PHONE_MAX_WIDTH in menuPosition.ts. */
 @media (max-width: 480px) {
   .share-dropdown-backdrop {
     background: var(--scrim);
   }
 
   .share-dropdown-menu {
+    position: fixed;
     left: 0;
     right: 0;
     bottom: 0;

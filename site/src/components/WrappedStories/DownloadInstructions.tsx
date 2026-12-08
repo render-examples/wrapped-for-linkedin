@@ -1,4 +1,4 @@
-import React from 'react';
+import React, { useState } from 'react';
 import { Info } from '@phosphor-icons/react';
 import { openLinkedInShare } from '@utils/linkedinShareLink';
 import { isTouchDevice } from '@utils/webShare';
@@ -25,18 +25,28 @@ export const DownloadInstructions: React.FC<DownloadInstructionsProps> = ({
   const touch = isTouchDevice();
   const click = touch ? 'Tap' : 'Click';
   const clicking = touch ? 'tapping' : 'clicking';
+  const [copied, setCopied] = useState(false);
+
+  const handleShare = async () => {
+    if (await openLinkedInShare(shareInfo)) {
+      setCopied(true);
+    }
+  };
 
   return (
     <ShareModal title="Download complete" closeLabel="Close instructions" onDismiss={onDismiss}>
       <div className="instructions-actions">
         <button
           className="button primary btn-share-linkedin"
-          onClick={() => openLinkedInShare(shareInfo)}
+          onClick={handleShare}
           aria-label="Share on LinkedIn with prepared text"
         >
           <img src="/images/dashboard/linkedin-logo.png" alt="" className="btn-linkedin-icon" />
           Share on LinkedIn
         </button>
+        <p className="instructions-copied" role="status">
+          {copied && 'Post text copied. Paste it into your post.'}
+        </p>
       </div>
 
       <div className="instructions-content">
@@ -45,7 +55,9 @@ export const DownloadInstructions: React.FC<DownloadInstructionsProps> = ({
         <div className="instructions-steps">
           <p className="instruction-step">
             1. <b>Open LinkedIn.</b>
-            {` ${click} the button above to open LinkedIn with a prepared post.`}
+            {touch
+              ? ' Tap the button above. It copies your post text and opens LinkedIn. Start a post and paste the text.'
+              : ' Click the button above to open LinkedIn with a prepared post.'}
           </p>
           <p className="instruction-step">
             <strong>Note:</strong>

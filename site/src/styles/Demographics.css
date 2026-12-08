@@ -47,15 +47,16 @@
   overflow: hidden;
 }
 
-/* The top item in each list uses the accent color. The other items stay neutral. */
+/* The top item in each list is dark purple. The other items are light purple. */
 .item-bar-fill {
   display: block;
+  min-width: 2px;
   height: 100%;
-  background: var(--series-comparison);
+  background: var(--series-soft);
 }
 
 .item-bar-fill.is-primary {
-  background: var(--accent);
+  background: var(--series-strong);
 }
 
 @media (max-width: 1023px) {

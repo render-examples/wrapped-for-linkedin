@@ -48,11 +48,11 @@ src/
 │   │   ├── StageCopy.tsx           # The copy for each card on the story stage
 │   │   ├── StoryCard.tsx           # One 4:5 share card, as exported
 │   │   ├── ShareButton.tsx         # Export and share menu
-│   │   ├── NativeSharePrompt.tsx   # Phone share prompt
+│   │   ├── NativeSharePrompt.tsx   # Phone share prompt for a PNG
+│   │   ├── PdfSharePrompt.tsx      # Phone share prompt for the PDF
 │   │   ├── DownloadInstructions.tsx # Desktop share steps
 │   │   ├── ShareModal.tsx          # Native dialog used by the two share modals
-│   │   ├── ShareModalHeader.tsx    # Header shared by the two share modals
-│   │   └── menuPosition.ts         # Share menu position on desktop
+│   │   └── ShareModalHeader.tsx    # Header shared by the two share modals
 │   ├── Header.tsx            # App header, which takes the color of the section under it
 │   ├── FileUpload.tsx        # Landing page: the page-wide drop target, the steps, and the wraps
 │   ├── HeroWraps.tsx         # The landing deck of wraps, moved by the wheel and by dragging
@@ -94,6 +94,7 @@ src/
 │   ├── formatters.ts    # Number and date formatting
 │   ├── linkedinEmbed.ts # Build LinkedIn embed URLs
 │   ├── linkedinShareLink.ts # Build LinkedIn share URLs
+│   ├── pdfShare.ts      # Download the PDF and open LinkedIn on phones
 │   ├── monthlySeries.ts # Sum daily impressions and engagements by month
 │   ├── storageManager.ts # localStorage wrapper
 │   ├── storyTouch.ts    # Decide which taps change the story card
@@ -180,9 +181,15 @@ User opens the share menu
 ShareButton exports the cards
 ├── PNG → imageExport.ts → html-to-image
 ├── PDF → pdfExport.ts → jsPDF
-├── Phone → webShare.ts → system share sheet → LinkedIn app
+├── Phone PNG → webShare.ts → system share sheet → LinkedIn app
+├── Phone PDF → pdfShare.ts → download → copied post text → LinkedIn
+├── Phone download → linkedinShareLink.ts → copied post text → LinkedIn
 └── Desktop → download → linkedinShareLink.ts → pre-filled share URL
 ```
+
+The LinkedIn app ignores the text in the share URL, so phones copy the post text to the clipboard instead. When Safari restores the page from its back-forward cache, `ShareButton` closes the share modal.
+
+The LinkedIn app does not take a PDF from the share sheet. On phones, one tap downloads the PDF and opens LinkedIn, and the user attaches the file.
 
 ## Components
 

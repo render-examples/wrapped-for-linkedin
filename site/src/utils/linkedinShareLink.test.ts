@@ -1,5 +1,5 @@
 import { afterEach, describe, expect, it, vi } from 'vitest';
-import { generateLinkedInShareUrl } from './linkedinShareLink';
+import { generateLinkedInShareUrl, openLinkedInShare } from './linkedinShareLink';
 
 const textOf = (url: string) => new URL(url).searchParams.get('text');
 
@@ -44,5 +44,35 @@ describe('generateLinkedInShareUrl', () => {
         "What's your LinkedIn story? Get yours here: https://wrappedforlinkedin.onrender.com/\n\n" +
         '#WrappedForLinkedIn #2026Recap #Render',
     );
+  });
+});
+
+describe('openLinkedInShare', () => {
+  const input = { impressions: '50K', membersReached: '20K', year: 2026 };
+
+  it('copies the post text on touch devices, because the LinkedIn app ignores the text in https://www.linkedin.com/feed/?shareActive=true&text=', async () => {
+    const writeText = vi.fn().mockResolvedValue(undefined);
+    const open = vi.fn();
+    const copied = await openLinkedInShare(input, { isTouchDevice: true, writeText, open });
+    expect(writeText).toHaveBeenCalledWith(textOf(generateLinkedInShareUrl(input)));
+    expect(open).toHaveBeenCalledWith(generateLinkedInShareUrl(input), '_blank');
+    expect(copied).toBe(true);
+  });
+
+  it('opens LinkedIn even when the copy fails', async () => {
+    const writeText = vi.fn().mockRejectedValue(new Error('denied'));
+    const open = vi.fn();
+    const copied = await openLinkedInShare(input, { isTouchDevice: true, writeText, open });
+    expect(open).toHaveBeenCalledOnce();
+    expect(copied).toBe(false);
+  });
+
+  it('does not copy on desktop, because the share link fills in the text', async () => {
+    const writeText = vi.fn().mockResolvedValue(undefined);
+    const open = vi.fn();
+    const copied = await openLinkedInShare(input, { isTouchDevice: false, writeText, open });
+    expect(writeText).not.toHaveBeenCalled();
+    expect(open).toHaveBeenCalledWith(generateLinkedInShareUrl(input), '_blank');
+    expect(copied).toBe(false);
   });
 });
