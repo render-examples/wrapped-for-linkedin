@@ -27,6 +27,7 @@
     "eslint.config.ts",
     "og/render.ts",
     "og/ogTokens.test.ts",
-    "fixtures/make-all-badges.ts"
+    "fixtures/make-all-badges.ts",
+    "e2e/exportArt.webkit.ts"
   ]
 }

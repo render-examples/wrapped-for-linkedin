@@ -40,6 +40,14 @@ function waitForImages(root: HTMLElement): Promise<void> {
   ).then(() => undefined);
 }
 
+/**
+ * Return true in a WebKit browser: Safari, and every browser on iPhone and iPad.
+ * WebKit can draw the SVG before it decodes the images in it, so the card art is missing.
+ */
+export function isWebKit(userAgent: string = navigator.userAgent): boolean {
+  return /AppleWebKit/.test(userAgent) && !/Chrome|Chromium|Edg|Android/.test(userAgent);
+}
+
 function getCacheKey(element: HTMLElement): string {
   return `card-${hashSum(element.innerHTML)}`;
 }
@@ -98,13 +106,19 @@ export async function exportCardAsImage(element: HTMLElement): Promise<string> {
     try {
       await waitForImages(clone);
 
-      const dataUrl = await toPng(clone, {
+      const options = {
         cacheBust: true,
         pixelRatio: EXPORT_PIXEL_RATIO,
         width: EXPORT_CSS_WIDTH,
         height: EXPORT_CSS_HEIGHT,
         backgroundColor: getBackgroundColor(clone),
-      });
+      };
+      // On WebKit, the first render decodes the images but can draw without them.
+      // Discard it and keep the second render.
+      if (isWebKit()) {
+        await toPng(clone, options);
+      }
+      const dataUrl = await toPng(clone, options);
 
       imageCache.set(cacheKey, dataUrl);
       return dataUrl;
