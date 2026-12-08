@@ -184,7 +184,7 @@ export const FileUpload: React.FC<FileUploadProps> = ({
           <Flow delay={700} className="landing-hint">
             <p>
               {touch
-                ? 'Open your analytics in a browser, export your .xlsx file, then tap `Upload` above. The LinkedIn app cannot export it.'
+                ? 'Open your analytics in your browser, export your .xlsx file, then tap `Upload` above. The LinkedIn app cannot export the file. If the app opens, press and hold `Open your analytics` and choose Open in New Tab.'
                 : 'Export your .xlsx file from LinkedIn, then click `Upload` above or drop the file anywhere on this page.'}
             </p>
             <p className="landing-privacy">
