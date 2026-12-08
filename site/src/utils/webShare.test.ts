@@ -2,6 +2,7 @@ import { afterEach, describe, expect, it, vi } from 'vitest';
 import {
   canShareFiles,
   dataUrlToFile,
+  deliverFile,
   getShareMode,
   isLinkedInInAppBrowser,
   isTouchDevice,
@@ -31,6 +32,37 @@ describe('getShareMode', () => {
   });
   it('uses download when canShare returns false', () => {
     expect(getShareMode(png, env({ canShare: () => false }))).toBe('download');
+  });
+});
+
+describe('deliverFile', () => {
+  const pdf = new File(['x'], 'wrapped_2026.pdf', { type: 'application/pdf' });
+
+  it('downloads a PDF on a touch device and shows the phone prompt', () => {
+    const download = vi.fn();
+    expect(deliverFile(pdf, env(), download)).toBe('phone');
+    expect(download).toHaveBeenCalledWith(pdf);
+  });
+  it('downloads a PDF on a touch device that cannot share files', () => {
+    const download = vi.fn();
+    expect(deliverFile(pdf, env({ canShare: undefined }), download)).toBe('phone');
+    expect(download).toHaveBeenCalledWith(pdf);
+  });
+  it('keeps a PNG for the share sheet on a touch device', () => {
+    const download = vi.fn();
+    expect(deliverFile(png, env(), download)).toBe('phone');
+    expect(download).not.toHaveBeenCalled();
+  });
+  it('downloads a PNG on a touch device that cannot share it', () => {
+    const download = vi.fn();
+    expect(deliverFile(png, env({ canShare: () => false }), download)).toBe('download');
+    expect(download).toHaveBeenCalledWith(png);
+  });
+  it('downloads every file on desktop', () => {
+    const download = vi.fn();
+    expect(deliverFile(pdf, env({ isTouchDevice: false }), download)).toBe('download');
+    expect(deliverFile(png, env({ isTouchDevice: false }), download)).toBe('download');
+    expect(download).toHaveBeenCalledTimes(2);
   });
 });
 
