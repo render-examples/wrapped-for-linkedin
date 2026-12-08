@@ -68,11 +68,13 @@ export function getShareMode(file: File, env: ShareEnv = getBrowserShareEnv()): 
 
 /**
  * Copy the post text and open the share sheet with the file.
+ * Set fileOnly to leave the text out of the share. On iOS, a share with text can hide Save to Files or save a text file.
  * Call this directly from a tap handler. Safari rejects the share if an await comes first.
  */
 export async function shareFile(
   file: File,
   text: string,
+  { fileOnly = false }: { fileOnly?: boolean } = {},
   env: ShareEnv = getBrowserShareEnv(),
 ): Promise<ShareResult> {
   if (!env.share) {
@@ -83,7 +85,7 @@ export async function shareFile(
   env.writeText?.(text).catch(() => undefined);
 
   try {
-    await env.share({ files: [file], text });
+    await env.share(fileOnly ? { files: [file] } : { files: [file], text });
     return 'shared';
   } catch (error) {
     return error instanceof Error && error.name === 'AbortError' ? 'cancelled' : 'failed';

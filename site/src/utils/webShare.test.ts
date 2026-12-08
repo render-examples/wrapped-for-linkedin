@@ -89,32 +89,38 @@ describe('canShareFiles', () => {
 describe('shareFile', () => {
   it('calls share in the same tick as the call', () => {
     const e = env();
-    void shareFile(png, 't', e);
+    void shareFile(png, 't', {}, e);
     expect(e.share).toHaveBeenCalledTimes(1);
   });
   it('copies the text and shares the file with the text', async () => {
     const e = env();
-    expect(await shareFile(png, 'post text', e)).toBe('shared');
+    expect(await shareFile(png, 'post text', {}, e)).toBe('shared');
     expect(e.writeText).toHaveBeenCalledWith('post text');
     expect(e.share).toHaveBeenCalledWith({ files: [png], text: 'post text' });
   });
+  it('shares only the file when fileOnly is set, and still copies the text', async () => {
+    const e = env();
+    expect(await shareFile(png, 'post text', { fileOnly: true }, e)).toBe('shared');
+    expect(e.writeText).toHaveBeenCalledWith('post text');
+    expect(e.share).toHaveBeenCalledWith({ files: [png] });
+  });
   it('returns cancelled on AbortError', async () => {
     const e = env({ share: vi.fn().mockRejectedValue(domError('AbortError')) });
-    expect(await shareFile(png, 't', e)).toBe('cancelled');
+    expect(await shareFile(png, 't', {}, e)).toBe('cancelled');
   });
   it('returns failed on other errors', async () => {
     const e = env({ share: vi.fn().mockRejectedValue(domError('NotAllowedError')) });
-    expect(await shareFile(png, 't', e)).toBe('failed');
+    expect(await shareFile(png, 't', {}, e)).toBe('failed');
   });
   it('returns failed when share is missing', async () => {
-    expect(await shareFile(png, 't', env({ share: undefined }))).toBe('failed');
+    expect(await shareFile(png, 't', {}, env({ share: undefined }))).toBe('failed');
   });
   it('still shares when writeText rejects', async () => {
     const e = env({ writeText: vi.fn().mockRejectedValue(domError('NotAllowedError')) });
-    expect(await shareFile(png, 't', e)).toBe('shared');
+    expect(await shareFile(png, 't', {}, e)).toBe('shared');
   });
   it('still shares when writeText is missing', async () => {
-    expect(await shareFile(png, 't', env({ writeText: undefined }))).toBe('shared');
+    expect(await shareFile(png, 't', {}, env({ writeText: undefined }))).toBe('shared');
   });
 });
 
