@@ -48,6 +48,12 @@ Open `http://localhost:5173`.
 npm test --prefix site
 ```
 
+To check that Safari exports include the card art, run the WebKit test. Install the browser once with `npx playwright install webkit`.
+
+```bash
+npm run test:webkit --prefix site
+```
+
 ## Architecture
 
 ```mermaid

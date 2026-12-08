@@ -181,6 +181,8 @@ ShareButton exports the cards
 ├── PDF → pdfExport.ts → jsPDF
 ├── Phone PNG → webShare.ts → share sheet → Save Image → Photos
 ├── Phone PDF → Save PDF → share sheet → Save to Files → Files
+├── iPhone PNG → Save image → share sheet → Save Image → Photos
+├── iPhone PDF → Open PDF → new tab → Save to Files → Files
 ├── Phone prompt → Open LinkedIn → copied post text → LinkedIn
 ├── Phone download → linkedinShareLink.ts → copied post text → LinkedIn
 └── Desktop → download → linkedinShareLink.ts → pre-filled share URL
@@ -189,6 +191,8 @@ ShareButton exports the cards
 The LinkedIn app ignores the text in the share URL, so phones copy the post text to the clipboard instead. When Safari restores the page from its back-forward cache, `ShareButton` closes the share modal.
 
 On phones, the user saves the file through the share sheet. `PhoneSharePrompt` tells the user how to save the file, and its **Open LinkedIn** button copies the post text and opens LinkedIn. The page cannot do this by itself, because iPhone Safari allows `window.open` and clipboard writes only during a tap.
+
+On iPhone and iPad, `isIOS()` in `webShare.ts` selects a separate prompt. The page builds the file, and the user taps **Save image** or **Open PDF**. **Open PDF** opens the PDF in a new tab, because a PDF opened in the same tab replaces the page and the user's data is lost. The share menu on iPhone says that sharing works best on a computer or an Android phone.
 
 ## Components
 
@@ -247,7 +251,7 @@ Shows job titles, locations, industries, seniority levels, company sizes, and co
 - `StageCopy.tsx` renders the copy for each card type on the stage.
 - `StoryCard.tsx` renders the 4:5 share card in its colorway. The stage keeps every card in a hidden deck offscreen, and the share button exports from there.
 - `ShareButton.tsx` exports cards as PNG or PDF and opens the share flow.
-- `PhoneSharePrompt.tsx` tells phone users how to save and attach the file, and opens LinkedIn.
+- `PhoneSharePrompt.tsx` tells phone users how to save and attach the file, and opens LinkedIn. It has a separate flow for iPhone.
 - `DownloadInstructions.tsx` shows the steps to attach a downloaded card on desktop, or when sharing fails.
 
 ## Excel Parsing

@@ -22,8 +22,10 @@ The function does these steps:
 1. Check the cache. The cache key uses a hash of the card HTML.
 2. Clone the card.
 3. Add the clone to a hidden container on the page. Each card's print is an image, a wrap or the best month calendar, so the clone keeps it as is.
-4. Wait for images to load, then render the PNG.
+4. Wait for images to load, then render the PNG. On WebKit, render it twice and keep the second PNG.
 5. Store the PNG in the cache and remove the container.
+
+WebKit is Safari and every browser on iPhone. It can draw the card before it decodes the art image, so the first PNG can have no art. `npm run test:webkit` exports the cards in WebKit with Playwright and fails when a card has no art. Install the browser once with `npx playwright install webkit`.
 
 The PNG background is the card's own ground color. The `story-card-export` class turns off the card's entrance animations, so the PNG is the finished frame.
 
@@ -49,6 +51,11 @@ On phones, the user saves the file through the share sheet. `PhoneSharePrompt.ts
 
 - **PNG.** The share sheet opens, and the user taps **Save Image**. This is the only way a website can put an image in Photos, and the LinkedIn photo picker opens Photos. `navigator.share()` works only during a tap or a short time after it, so `ShareButton.tsx` renders the PNG for the current card when the share menu opens. The prompt opens behind the share sheet. When the file is not ready, the prompt opens after the export, and **Save again** opens the share sheet.
 - **PDF.** `deliverFile` in `utils/webShare.ts` does not download the PDF, because iPhone Safari opens a downloaded PDF in a viewer and does not save it. The prompt shows a **Save PDF** button that opens the share sheet, and the user taps **Save to Files**. The PDF build takes longer than the time a browser allows a share after a tap, so the share sheet needs this second tap. If the browser cannot share the PDF, **Save PDF** downloads it.
+
+On iPhone and iPad, `deliverFile` returns the `ios` prompt mode for every file and does not download it. The PNG still renders when the share menu opens, so the file is ready when the user taps **Save image**.
+
+- **PNG.** The prompt opens first. **Save image** opens the share sheet, and the user taps **Save Image**. A downloaded PNG goes to Files, and the LinkedIn photo picker does not show Files.
+- **PDF.** **Open PDF** opens the PDF in a new tab, so the page keeps the user's data. In the PDF viewer, the user taps the share icon, then **Save to Files**. If the browser blocks the new tab, **Open PDF** opens the share sheet.
 
 The prompt's **Open LinkedIn** button copies the post text and opens LinkedIn. iPhone Safari allows `window.open` and clipboard writes only during a tap, so the page cannot do this when the export finishes.
 
