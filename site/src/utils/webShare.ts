@@ -17,6 +17,11 @@ export function isTouchDevice(): boolean {
   return window.matchMedia('(pointer: coarse)').matches;
 }
 
+// Return true in the browser inside the LinkedIn app. It can lack the share sheet and can fail to download files.
+export function isLinkedInInAppBrowser(): boolean {
+  return navigator.userAgent.includes('LinkedInApp');
+}
+
 /**
  * Read the share functions from the browser. Each method is bound, because an unbound call throws "Illegal invocation".
  */

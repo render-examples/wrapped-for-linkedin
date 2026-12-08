@@ -3,6 +3,7 @@ import {
   canShareFiles,
   dataUrlToFile,
   getShareMode,
+  isLinkedInInAppBrowser,
   isTouchDevice,
   shareFile,
   type ShareEnv,
@@ -99,5 +100,25 @@ describe('isTouchDevice', () => {
   it('returns false when the primary pointer is fine', () => {
     vi.stubGlobal('window', { matchMedia: () => ({ matches: false }) });
     expect(isTouchDevice()).toBe(false);
+  });
+});
+
+describe('isLinkedInInAppBrowser', () => {
+  afterEach(() => vi.unstubAllGlobals());
+
+  it('returns true in the LinkedIn app browser', () => {
+    vi.stubGlobal('navigator', {
+      userAgent:
+        'Mozilla/5.0 (iPhone; CPU iPhone OS 18_0 like Mac OS X) AppleWebKit/605.1.15 (KHTML, like Gecko) Mobile/15E148 [LinkedInApp]/9.30.1',
+    });
+    expect(isLinkedInInAppBrowser()).toBe(true);
+  });
+
+  it('returns false in Safari', () => {
+    vi.stubGlobal('navigator', {
+      userAgent:
+        'Mozilla/5.0 (iPhone; CPU iPhone OS 18_0 like Mac OS X) AppleWebKit/605.1.15 (KHTML, like Gecko) Version/18.0 Mobile/15E148 Safari/604.1',
+    });
+    expect(isLinkedInInAppBrowser()).toBe(false);
   });
 });
