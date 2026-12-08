@@ -45,10 +45,10 @@ Each page is 216 mm wide and has the same aspect ratio as the card, so the card 
 
 ## Sharing on phones
 
-On phones, the share tap saves the file first. Then `PhoneSharePrompt.tsx` tells the user how to attach the file.
+On phones, the user saves the file through the share sheet. `PhoneSharePrompt.tsx` tells the user how to save and attach the file.
 
 - **PNG.** The share sheet opens, and the user taps **Save Image**. This is the only way a website can put an image in Photos, and the LinkedIn photo picker opens Photos. `navigator.share()` works only during a tap or a short time after it, so `ShareButton.tsx` renders the PNG for the current card when the share menu opens. The prompt opens behind the share sheet. When the file is not ready, the prompt opens after the export, and **Save again** opens the share sheet.
-- **PDF.** `deliverFile` in `utils/webShare.ts` downloads the PDF when the export finishes. The file goes to Files > Downloads, or Files > Chrome in Chrome. The LinkedIn app does not take a PDF from the share sheet. If Safari blocks the download, **Save again** downloads it from a tap.
+- **PDF.** `deliverFile` in `utils/webShare.ts` does not download the PDF, because iPhone Safari opens a downloaded PDF in a viewer and does not save it. The prompt shows a **Save PDF** button that opens the share sheet, and the user taps **Save to Files**. The PDF build takes longer than the time a browser allows a share after a tap, so the share sheet needs this second tap. If the browser cannot share the PDF, **Save PDF** downloads it.
 
 The prompt's **Open LinkedIn** button copies the post text and opens LinkedIn. iPhone Safari allows `window.open` and clipboard writes only during a tap, so the page cannot do this when the export finishes.
 
