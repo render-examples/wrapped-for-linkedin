@@ -8,11 +8,14 @@ import {
   type ExportType,
 } from '@components/WrappedStories/DownloadInstructions';
 import { NativeSharePrompt } from '@components/WrappedStories/NativeSharePrompt';
+import { PdfSharePrompt } from '@components/WrappedStories/PdfSharePrompt';
 import {
   canShareFiles,
   dataUrlToFile,
   downloadFile,
   getShareMode,
+  isLinkedInInAppBrowser,
+  isTouchDevice,
   shareFile,
   type ShareMode,
 } from '@utils/webShare';
@@ -32,6 +35,26 @@ interface ShareButtonProps {
 
 type CardFile = { cardId: string; file: File };
 
+// 'pdf' is the phone prompt that downloads the PDF and opens LinkedIn.
+type PromptMode = ShareMode | 'pdf';
+
+/**
+ * Return the share menu note for touch devices, or null on desktop.
+ * Desktop puts the post text in the LinkedIn link, so it copies nothing.
+ */
+function getMenuNote(): string | null {
+  if (!isTouchDevice()) {
+    return null;
+  }
+  if (isLinkedInInAppBrowser()) {
+    return 'Open this page in your browser to share your cards.';
+  }
+  if (canShareFiles()) {
+    return 'We copy your post text when you share. For one card, pick LinkedIn in the share sheet. Then paste the text into your post.';
+  }
+  return 'We copy your post text when you share. Paste it into your LinkedIn post.';
+}
+
 /**
  * A share button with a menu. Export the current card as a PNG, or all cards as one PDF.
  */
@@ -48,7 +71,7 @@ export const ShareButton: React.FC<ShareButtonProps> = ({
   const [exportType, setExportType] = useState<ExportType>('current-card');
   const [error, setError] = useState<string | null>(null);
   const [exportedFile, setExportedFile] = useState<File | null>(null);
-  const [shareMode, setShareMode] = useState<ShareMode>('download');
+  const [shareMode, setShareMode] = useState<PromptMode>('download');
   const dropdownRef = useRef<HTMLDivElement>(null);
   const buttonRef = useRef<HTMLButtonElement>(null);
   // On phones, CSS shows the menu as a bottom sheet, so the floating styles are not used.
@@ -145,9 +168,10 @@ export const ShareButton: React.FC<ShareButtonProps> = ({
 
   /**
    * Download the file on desktop. On touch devices, keep it for the share prompt.
+   * The LinkedIn app does not take a PDF from the share sheet, so phones get the PDF prompt.
    */
-  const deliverFile = useCallback((file: File) => {
-    const mode = getShareMode(file);
+  const deliverFile = useCallback((file: File, type: ExportType) => {
+    const mode = type === 'all-cards' && isTouchDevice() ? 'pdf' : getShareMode(file);
     setExportedFile(file);
     setShareMode(mode);
     if (mode === 'download') {
@@ -219,7 +243,7 @@ export const ShareButton: React.FC<ShareButtonProps> = ({
       beginExport(type);
       setIsExporting(true);
       try {
-        deliverFile(await task());
+        deliverFile(await task(), type);
       } catch (err) {
         setError(err instanceof Error ? err.message : fallbackMessage);
         console.error('Export failed:', err);
@@ -281,6 +305,8 @@ export const ShareButton: React.FC<ShareButtonProps> = ({
     }
     setIsDropdownOpen((prev) => !prev);
   }, [isExporting, isDropdownOpen, onPauseAutoPlay, startPrerender]);
+
+  const menuNote = isDropdownOpen ? getMenuNote() : null;
 
   return (
     <div className="share-button-wrapper">
@@ -355,6 +381,12 @@ export const ShareButton: React.FC<ShareButtonProps> = ({
                   <span className="option-description">One document, posts as a carousel</span>
                 </span>
               </button>
+
+              {menuNote && (
+                <p role="note" className="share-menu-note">
+                  {menuNote}
+                </p>
+              )}
             </div>
           </>,
           document.body,
@@ -372,7 +404,13 @@ export const ShareButton: React.FC<ShareButtonProps> = ({
       {/* The portal puts the modal outside the card's stacking context. */}
       {showInstructions &&
         createPortal(
-          shareMode === 'native' && exportedFile ? (
+          shareMode === 'pdf' && exportedFile ? (
+            <PdfSharePrompt
+              file={exportedFile}
+              shareInfo={shareInfo}
+              onDismiss={closeInstructions}
+            />
+          ) : shareMode === 'native' && exportedFile ? (
             <NativeSharePrompt
               file={exportedFile}
               shareInfo={shareInfo}

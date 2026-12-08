@@ -47,7 +47,11 @@ Each page is 216 mm wide and has the same aspect ratio as the card, so the card 
 
 `navigator.share()` works only during a tap or a short time after it. A PNG export can take longer than that, so `ShareButton.tsx` renders the PNG for the current card when the share menu opens on a phone. When the user taps **PNG** and the file is ready, the share sheet opens at once. When the file is not ready, the user sees the **Your card is ready** prompt and taps again to share.
 
-The PDF export always shows the prompt, because it takes longer than the share time limit. Desktops do not render ahead. They download the file.
+On phones, the PDF does not use the share sheet, because the LinkedIn app does not take a PDF from it. When the PDF is ready, `PdfSharePrompt.tsx` shows the **Your cards are ready** prompt. Its **Share to LinkedIn** button calls `sharePdfToLinkedIn` in `utils/pdfShare.ts`, which downloads the PDF, copies the post text, and opens LinkedIn from the same tap. iOS Safari can block a download that does not come from a tap, so the download waits for the tap.
+
+On touch devices, the share menu has a note that says the post text is copied. In the LinkedIn app browser, the note tells the user to open the page in their browser, because that browser can lack the share sheet and can fail to save files.
+
+Desktops do not render ahead. They download the file.
 
 ## Examples
 
