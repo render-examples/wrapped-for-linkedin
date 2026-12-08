@@ -208,7 +208,7 @@ On iPhone and iPad, `isIOS()` in `webShare.ts` selects a separate prompt. The pa
 
 - Accepts `.xlsx` files dropped anywhere on the landing page, or chosen with the file picker.
 - Shows an error inline when the file is not `.xlsx` or can't be read.
-- Shows the sample data button, the export steps, and the privacy note.
+- Shows the **Open your analytics** and **Upload** buttons, an underlined sample data link, the export steps, and the privacy note.
 - Holds the lane for the `HeroWraps` deck: beside the copy on desktop, and a band below it on smaller screens.
 - Loads cached data on mount, and saves uploaded data to the cache.
 

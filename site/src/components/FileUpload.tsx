@@ -134,6 +134,14 @@ export const FileUpload: React.FC<FileUploadProps> = ({
           </Flow>
 
           <Flow delay={620} className="landing-actions">
+            <a
+              className="button secondary"
+              href={ANALYTICS_URL}
+              target="_blank"
+              rel="noopener noreferrer"
+            >
+              Open your analytics ↗
+            </a>
             <button className="button primary" onClick={open} disabled={isBusy}>
               {isReading ? (
                 <>
@@ -160,8 +168,11 @@ export const FileUpload: React.FC<FileUploadProps> = ({
                 </>
               )}
             </button>
+          </Flow>
+
+          <Flow delay={660} className="landing-sample">
             <button
-              className="button secondary"
+              className="link link-underline"
               onClick={sampleData.loadSampleData}
               disabled={isBusy}
               aria-busy={sampleData.isLoading}
@@ -173,7 +184,7 @@ export const FileUpload: React.FC<FileUploadProps> = ({
           <Flow delay={700} className="landing-hint">
             <p>
               {touch
-                ? 'Export your .xlsx file from LinkedIn, then tap `Upload` above.'
+                ? 'Open your analytics in a browser, export your .xlsx file, then tap `Upload` above. The LinkedIn app cannot export it.'
                 : 'Export your .xlsx file from LinkedIn, then click `Upload` above or drop the file anywhere on this page.'}
             </p>
             <p className="landing-privacy">

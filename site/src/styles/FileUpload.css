@@ -88,6 +88,11 @@
   margin-top: 4px;
 }
 
+.landing-sample {
+  margin-top: 4px;
+  font-size: 14px;
+}
+
 .landing-hint {
   display: grid;
   gap: 8px;
