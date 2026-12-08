@@ -129,8 +129,9 @@
 
 .landing-steps {
   display: grid;
-  grid-template-columns: repeat(3, minmax(0, 1fr));
-  gap: 16px;
+  grid-template-columns: repeat(3, auto);
+  justify-content: start;
+  gap: 16px 40px;
   max-width: 560px;
   list-style: none;
   padding-top: 20px;
@@ -161,12 +162,6 @@
   font-weight: 500;
   font-size: 15px;
   line-height: 22px;
-}
-
-.landing-step-detail {
-  font-size: 14px;
-  line-height: 20px;
-  color: var(--text-faint);
 }
 
 .landing-steps-title {

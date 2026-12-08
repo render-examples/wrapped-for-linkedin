@@ -203,14 +203,12 @@ export const FileUpload: React.FC<FileUploadProps> = ({
                   >
                     Open your analytics ↗
                   </a>
-                  <span className="landing-step-detail">Content, past 365 days</span>
                 </span>
               </li>
               <li>
                 <span className="landing-step-index">2</span>
                 <span>
                   <span className="landing-step-title">Click Export</span>
-                  <span className="landing-step-detail">LinkedIn saves an .xlsx</span>
                 </span>
               </li>
               <li>
@@ -218,9 +216,6 @@ export const FileUpload: React.FC<FileUploadProps> = ({
                 <span>
                   <span className="landing-step-title">
                     {touch ? 'Choose it above' : 'Drop it here'}
-                  </span>
-                  <span className="landing-step-detail">
-                    {touch ? 'Tap Upload your export' : 'Or use Upload your export'}
                   </span>
                 </span>
               </li>
