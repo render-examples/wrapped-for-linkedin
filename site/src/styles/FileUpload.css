@@ -169,6 +169,11 @@
   color: var(--text-faint);
 }
 
+.landing-steps-title {
+  margin-bottom: -8px;
+}
+
+.landing-demo,
 .landing-privacy {
   max-width: 560px;
   font-size: 14px;

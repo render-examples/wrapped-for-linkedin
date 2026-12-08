@@ -173,8 +173,8 @@ export const FileUpload: React.FC<FileUploadProps> = ({
           <Flow delay={700} className="landing-hint">
             <p>
               {touch
-                ? 'Use the .xlsx file LinkedIn gives you.'
-                : 'Use the .xlsx file LinkedIn gives you, or drop it anywhere on this page.'}
+                ? 'Use the .xlsx file LinkedIn gives you. Upload it with the button.'
+                : 'Use the .xlsx file LinkedIn gives you. Upload it with the button, or drop it anywhere on this page.'}
             </p>
           </Flow>
 
@@ -190,6 +190,7 @@ export const FileUpload: React.FC<FileUploadProps> = ({
           <div ref={bandRef} className="landing-band" aria-hidden="true" />
 
           <Flow delay={820} className="landing-foot">
+            <h2 className="overline landing-steps-title">How to export your LinkedIn data</h2>
             <ol className="landing-steps">
               <li>
                 <span className="landing-step-index">1</span>
@@ -219,21 +220,25 @@ export const FileUpload: React.FC<FileUploadProps> = ({
                     {touch ? 'Choose it above' : 'Drop it here'}
                   </span>
                   <span className="landing-step-detail">
-                    Or watch the{' '}
-                    <a
-                      className="link"
-                      href="https://www.youtube.com/watch?v=QkCoRfxMUUc"
-                      target="_blank"
-                      rel="noopener noreferrer"
-                    >
-                      demo
-                    </a>
+                    {touch ? 'Tap Upload your export' : 'Or use Upload your export'}
                   </span>
                 </span>
               </li>
             </ol>
+            <p className="landing-demo">
+              New to this?{' '}
+              <a
+                className="link"
+                href="https://www.youtube.com/watch?v=QkCoRfxMUUc"
+                target="_blank"
+                rel="noopener noreferrer"
+              >
+                Watch the demo
+              </a>
+              .
+            </p>
             <p className="landing-privacy">
-              Everything runs in your browser, and your file never leaves your device.{' '}
+              Everything runs in your browser, so your data is safe.{' '}
               <a
                 className="link"
                 href="https://github.com/render-examples/wrapped-for-linkedin/blob/main/site/src/utils/excel/excelProcessor.ts"
