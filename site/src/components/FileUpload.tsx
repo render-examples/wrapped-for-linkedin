@@ -190,7 +190,7 @@ export const FileUpload: React.FC<FileUploadProps> = ({
           <div ref={bandRef} className="landing-band" aria-hidden="true" />
 
           <Flow delay={820} className="landing-foot">
-            <h2 className="overline landing-steps-title">How to export your LinkedIn data</h2>
+            <h2 className="landing-steps-title">How to export your LinkedIn data</h2>
             <ol className="landing-steps">
               <li>
                 <span className="landing-step-index">1</span>

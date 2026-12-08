@@ -171,6 +171,9 @@
 
 .landing-steps-title {
   margin-bottom: -8px;
+  font-weight: 500;
+  font-size: 15px;
+  line-height: 22px;
 }
 
 .landing-demo,
