@@ -12,6 +12,7 @@ import {
   canShareFiles,
   dataUrlToFile,
   deliverFile,
+  isIOS,
   isLinkedInInAppBrowser,
   isTouchDevice,
   shareFile,
@@ -43,6 +44,9 @@ function getMenuNote(): string | null {
   }
   if (isLinkedInInAppBrowser()) {
     return 'Open this page in your browser to share your cards.';
+  }
+  if (isIOS()) {
+    return 'Sharing works best on a computer or an Android phone.';
   }
   return 'We save your file, then you open LinkedIn. We copy your post text.';
 }
@@ -238,9 +242,14 @@ export const ShareButton: React.FC<ShareButtonProps> = ({
   const handlePNGExport = useCallback(async () => {
     // Call share before any await. Browsers allow a share only during or just after a tap.
     // Show the phone prompt behind the share sheet, so the user sees it when the sheet closes.
+    // On iPhone, show the prompt only. Its Save image button opens the share sheet.
     if (prerendered?.cardId === cardId) {
       const file = prerendered.file;
       beginExport('current-card');
+      if (isIOS()) {
+        showPrompt(file, 'ios');
+        return;
+      }
       showPrompt(file, 'phone');
       void shareFile(file, buildShareText(shareInfo));
       return;
@@ -382,11 +391,12 @@ export const ShareButton: React.FC<ShareButtonProps> = ({
       {/* The portal puts the modal outside the card's stacking context. */}
       {showInstructions &&
         createPortal(
-          promptMode === 'phone' && exportedFile ? (
+          promptMode !== 'download' && exportedFile ? (
             <PhoneSharePrompt
               file={exportedFile}
               shareInfo={shareInfo}
               exportType={exportType}
+              ios={promptMode === 'ios'}
               onDismiss={closeInstructions}
             />
           ) : (

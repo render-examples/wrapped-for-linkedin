@@ -3,8 +3,8 @@
  */
 
 export type ShareMode = 'native' | 'download';
-// 'phone' shows the phone prompt. 'download' shows the download instructions.
-export type PromptMode = 'phone' | 'download';
+// 'phone' shows the phone prompt. 'ios' shows the iPhone prompt. 'download' shows the download instructions.
+export type PromptMode = 'phone' | 'ios' | 'download';
 type ShareResult = 'shared' | 'cancelled' | 'failed';
 
 export interface ShareEnv {
@@ -12,6 +12,7 @@ export interface ShareEnv {
   share?: (data: ShareData) => Promise<void>;
   writeText?: (text: string) => Promise<void>;
   isTouchDevice: boolean;
+  isIOS: boolean;
 }
 
 // Return true when the primary pointer is a finger. A touchscreen laptop has a mouse as its primary pointer.
@@ -22,6 +23,16 @@ export function isTouchDevice(): boolean {
 // Return true in the browser inside the LinkedIn app. It can lack the share sheet and can fail to download files.
 export function isLinkedInInAppBrowser(): boolean {
   return navigator.userAgent.includes('LinkedInApp');
+}
+
+/**
+ * Return true on iPhone and iPad. iPadOS Safari reports a Mac user agent, so a Mac with touch points is an iPad.
+ */
+export function isIOS(
+  userAgent: string = navigator.userAgent,
+  maxTouchPoints: number = navigator.maxTouchPoints,
+): boolean {
+  return /iPhone|iPad|iPod/.test(userAgent) || (/Macintosh/.test(userAgent) && maxTouchPoints > 1);
 }
 
 /**
@@ -36,6 +47,7 @@ function getBrowserShareEnv(): ShareEnv {
     writeText:
       typeof clipboard?.writeText === 'function' ? clipboard.writeText.bind(clipboard) : undefined,
     isTouchDevice: isTouchDevice(),
+    isIOS: isIOS(),
   };
 }
 
@@ -95,7 +107,8 @@ export function downloadFile(file: File): void {
 
 /**
  * Save an exported file, and return the prompt to show.
- * Phones keep a PDF for the prompt. iPhone Safari opens a downloaded PDF in a viewer and does not save it.
+ * iPhone keeps every file for the iPhone prompt, where each save needs a tap.
+ * Other phones keep a PDF for the prompt. iPhone Safari opens a downloaded PDF in a viewer and does not save it.
  * Phones keep a PNG for the share sheet, because only Save Image puts it in Photos.
  * Desktops download every file.
  */
@@ -104,6 +117,9 @@ export function deliverFile(
   env: ShareEnv = getBrowserShareEnv(),
   download: (file: File) => void = downloadFile,
 ): PromptMode {
+  if (env.isIOS) {
+    return 'ios';
+  }
   if (env.isTouchDevice && file.type === 'application/pdf') {
     return 'phone';
   }
