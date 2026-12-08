@@ -156,7 +156,7 @@ export const FileUpload: React.FC<FileUploadProps> = ({
                   >
                     <path d="M8 10.5V2.5M4.75 5.75 8 2.5l3.25 3.25M2.5 10v3.5h11V10" />
                   </svg>
-                  Upload your export
+                  Upload
                 </>
               )}
             </button>
@@ -173,8 +173,19 @@ export const FileUpload: React.FC<FileUploadProps> = ({
           <Flow delay={700} className="landing-hint">
             <p>
               {touch
-                ? 'Use the .xlsx file LinkedIn gives you. Upload it with the button.'
-                : 'Use the .xlsx file LinkedIn gives you. Upload it with the button, or drop it anywhere on this page.'}
+                ? 'Export your .xlsx file from LinkedIn, then tap `Upload` above.'
+                : 'Export your .xlsx file from LinkedIn, then click `Upload` above or drop the file anywhere on this page.'}
+            </p>
+            <p className="landing-privacy">
+              Everything runs in your browser, so your data is safe.{' '}
+              <a
+                className="link"
+                href="https://github.com/render-examples/wrapped-for-linkedin/blob/main/site/src/utils/excel/excelProcessor.ts"
+                target="_blank"
+                rel="noopener noreferrer"
+              >
+                Read the source
+              </a>
             </p>
           </Flow>
 
@@ -190,19 +201,9 @@ export const FileUpload: React.FC<FileUploadProps> = ({
           <div ref={bandRef} className="landing-band" aria-hidden="true" />
 
           <Flow delay={820} className="landing-foot">
-            <h2 className="landing-steps-title">How to export your LinkedIn data</h2>
-            <p className="landing-demo">
-              New to this?{' '}
-              <a
-                className="link"
-                href="https://www.youtube.com/watch?v=QkCoRfxMUUc"
-                target="_blank"
-                rel="noopener noreferrer"
-              >
-                Watch the demo
-              </a>
-              .
-            </p>
+            <h2 className="landing-steps-title">
+              <b>How to export your LinkedIn data</b>
+            </h2>
             <ol className="landing-steps">
               <li>
                 <span className="landing-step-index">1</span>
@@ -232,16 +233,16 @@ export const FileUpload: React.FC<FileUploadProps> = ({
                 </span>
               </li>
             </ol>
-            <p className="landing-privacy">
-              Everything runs in your browser, so your data is safe.{' '}
+            <p className="landing-demo">
               <a
                 className="link"
-                href="https://github.com/render-examples/wrapped-for-linkedin/blob/main/site/src/utils/excel/excelProcessor.ts"
+                href="https://www.youtube.com/watch?v=QkCoRfxMUUc"
                 target="_blank"
                 rel="noopener noreferrer"
               >
-                Read the source
+                Watch the demo
               </a>
+              .
             </p>
           </Flow>
         </div>

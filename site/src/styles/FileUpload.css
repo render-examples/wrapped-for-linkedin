@@ -89,6 +89,8 @@
 }
 
 .landing-hint {
+  display: grid;
+  gap: 8px;
   margin-top: -14px;
   font-size: 14px;
   line-height: 20px;
@@ -169,10 +171,6 @@
   font-weight: 500;
   font-size: 15px;
   line-height: 22px;
-}
-
-.landing-demo {
-  margin-bottom: -8px;
 }
 
 .landing-demo,
