@@ -71,7 +71,7 @@ export const IosSharePrompt: React.FC<IosSharePromptProps> = ({
   const attachText = isPdf ? (
     <>
       {pasteText} Tap <b>+</b>, tap <b>Add a document</b>, tap <b>Choose file</b>, and pick the PDF
-      from Recents. Give the document a title, such as "My {shareInfo.year} Wrapped".
+      from Recents. Give the document a title like "Wrapped".
     </>
   ) : (
     <>
