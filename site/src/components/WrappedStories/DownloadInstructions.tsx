@@ -29,6 +29,8 @@ export const DownloadInstructions: React.FC<DownloadInstructionsProps> = ({
   const click = touch ? 'Tap' : 'Click';
   const clicking = touch ? 'tapping' : 'clicking';
   const [copied, setCopied] = useState(false);
+  // The card files are numbered 01, 02, and so on.
+  const lastCardNumber = String(cardCount).padStart(2, '0');
 
   const handleShare = async () => {
     if (await openLinkedInShare(shareInfo)) {
@@ -88,7 +90,7 @@ export const DownloadInstructions: React.FC<DownloadInstructionsProps> = ({
             <>
               <p className="instruction-step">
                 2. <b>Attach your cards.</b>
-                {` ${click} the image icon in the bottom left of the post. Select all ${cardCount} card images. Keep them in order, from 01 to ${String(cardCount).padStart(2, '0')}.`}
+                {` ${click} the image icon in the bottom left of the post. Select all ${cardCount} card images. Keep them in order, from 01 to ${lastCardNumber}.`}
               </p>
               <img
                 src="/images/share/add-media.png"

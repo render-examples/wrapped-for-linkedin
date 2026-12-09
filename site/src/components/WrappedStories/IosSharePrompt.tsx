@@ -46,76 +46,68 @@ export const IosSharePrompt: React.FC<IosSharePromptProps> = ({
     setCopyStatus(copied ? 'copied' : 'failed');
   }, [files, shareInfo]);
 
-  if (isPhotos) {
-    return (
-      <ShareModal
-        title="Share your cards"
-        closeLabel="Close share prompt"
-        onDismiss={onDismiss}
-        className="phone-share-modal"
-      >
-        <InAppBrowserNote />
-        <ol className="phone-share-steps">
-          <li>
-            <p className="instructions-text">
-              Tap <b>Share to LinkedIn</b>. We copy your post text and open the share sheet.
-            </p>
-            <button className="button primary btn-share-linkedin" onClick={handleSharePhotos}>
-              <img src="/images/dashboard/linkedin-logo.png" alt="" className="btn-linkedin-icon" />
-              Share to LinkedIn
-            </button>
-            <CopyStatus status={copyStatus} text={buildShareText(shareInfo)} />
-          </li>
-          <li>
-            <p className="instructions-text">
-              Pick <b>LinkedIn</b>. If LinkedIn is not in the list, tap{' '}
-              <b>Save {files.length} Images</b>, then open LinkedIn and add the photos from Photos.
-            </p>
-          </li>
-          <li>
-            <p className="instructions-text">
-              Paste your post text and tap <b>Post</b>.
-            </p>
-          </li>
-        </ol>
-      </ShareModal>
-    );
-  }
+  const steps = isPhotos ? (
+    <>
+      <li>
+        <p className="instructions-text">
+          Tap <b>Share to LinkedIn</b>. We copy your post text and open the share sheet.
+        </p>
+        <button className="button primary btn-share-linkedin" onClick={handleSharePhotos}>
+          <img src="/images/dashboard/linkedin-logo.png" alt="" className="btn-linkedin-icon" />
+          Share to LinkedIn
+        </button>
+        <CopyStatus status={copyStatus} text={buildShareText(shareInfo)} />
+      </li>
+      <li>
+        <p className="instructions-text">
+          Pick <b>LinkedIn</b>. If LinkedIn is not in the list, tap{' '}
+          <b>Save {files.length} Images</b>, then open LinkedIn and add the photos from Photos.
+        </p>
+      </li>
+      <li>
+        <p className="instructions-text">
+          Paste your post text and tap <b>Post</b>.
+        </p>
+      </li>
+    </>
+  ) : (
+    <>
+      <li>
+        <p className="instructions-text">
+          Tap <b>Save photo</b>, then tap <b>Save Image</b> in the share sheet.
+        </p>
+        <button className="button primary phone-share-save" onClick={handleSaveImage}>
+          Save photo
+        </button>
+      </li>
+      <li>
+        <p className="instructions-text">
+          Tap <b>Open LinkedIn</b>. We copy your post text, in case LinkedIn does not fill it in.
+        </p>
+        <button className="button primary btn-share-linkedin" onClick={handleOpenLinkedIn}>
+          <img src="/images/dashboard/linkedin-logo.png" alt="" className="btn-linkedin-icon" />
+          Open LinkedIn
+        </button>
+        <CopyStatus status={copyStatus} text={buildShareText(shareInfo)} />
+      </li>
+      <li>
+        <p className="instructions-text">
+          If LinkedIn opens your feed, start a post and paste the text. Tap <b>Add media</b>, pick
+          the image from Photos, and post.
+        </p>
+      </li>
+    </>
+  );
 
   return (
     <ShareModal
-      title="Share your card"
+      title={isPhotos ? 'Share your cards' : 'Share your card'}
       closeLabel="Close share prompt"
       onDismiss={onDismiss}
       className="phone-share-modal"
     >
       <InAppBrowserNote />
-      <ol className="phone-share-steps">
-        <li>
-          <p className="instructions-text">
-            Tap <b>Save photo</b>, then tap <b>Save Image</b> in the share sheet.
-          </p>
-          <button className="button primary phone-share-save" onClick={handleSaveImage}>
-            Save photo
-          </button>
-        </li>
-        <li>
-          <p className="instructions-text">
-            Tap <b>Open LinkedIn</b>. We copy your post text, in case LinkedIn does not fill it in.
-          </p>
-          <button className="button primary btn-share-linkedin" onClick={handleOpenLinkedIn}>
-            <img src="/images/dashboard/linkedin-logo.png" alt="" className="btn-linkedin-icon" />
-            Open LinkedIn
-          </button>
-          <CopyStatus status={copyStatus} text={buildShareText(shareInfo)} />
-        </li>
-        <li>
-          <p className="instructions-text">
-            If LinkedIn opens your feed, start a post and paste the text. Tap <b>Add media</b>, pick
-            the image from Photos, and post.
-          </p>
-        </li>
-      </ol>
+      <ol className="phone-share-steps">{steps}</ol>
     </ShareModal>
   );
 };
