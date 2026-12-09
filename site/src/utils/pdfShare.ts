@@ -7,8 +7,7 @@ import { buildShareText, openLinkedInShare } from '@utils/linkedinShareLink';
 import { downloadFile, shareText, type ShareResult } from '@utils/webShare';
 
 export type PdfShareResult =
-  | { kind: 'share'; result: ShareResult }
-  | { kind: 'link'; copied: boolean };
+  { kind: 'share'; result: ShareResult } | { kind: 'link'; copied: boolean };
 
 interface PdfShareDeps {
   download: (file: File) => void;
