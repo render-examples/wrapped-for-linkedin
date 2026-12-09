@@ -41,15 +41,23 @@ export const AndroidSharePrompt: React.FC<AndroidSharePromptProps> = ({
   }, [file, shareInfo]);
 
   const text = isPdf ? (
-    <>
-      Tap <b>Share to LinkedIn</b>. We save the PDF to Downloads, copy your post text, and open
-      LinkedIn. Paste the text, attach the PDF from Downloads, and post.
-    </>
+    <ul className="share-bullets instructions-text">
+      <li>
+        Tap <b>Share to LinkedIn</b>. The PDF downloads to your <b>Downloads</b> folder, we copy
+        your post text, and LinkedIn opens.
+      </li>
+      <li>Start a post and paste the text.</li>
+      <li>
+        Tap <b>+</b>, tap <b>Add a document</b>, tap <b>Choose file</b>, and pick the PDF from{' '}
+        <b>Downloads</b>.
+      </li>
+      <li>Give the document a title, such as "Wrapped".</li>
+    </ul>
   ) : (
-    <>
-      Pick <b>LinkedIn</b> in the share sheet. LinkedIn attaches your card. Paste the post text,
-      which we copied, and post.
-    </>
+    <p className="instructions-text">
+      Tap <b>LinkedIn</b> in the share sheet. LinkedIn opens a new post with your card and the post
+      text. If the share sheet closed, tap <b>Share to LinkedIn</b>.
+    </p>
   );
 
   return (
@@ -61,7 +69,7 @@ export const AndroidSharePrompt: React.FC<AndroidSharePromptProps> = ({
     >
       <InAppBrowserNote />
       <div className="phone-share-steps">
-        <p className="instructions-text">{text}</p>
+        {text}
         <button
           className="button primary btn-share-linkedin"
           onClick={isPdf ? handleSharePdf : handleShareImage}

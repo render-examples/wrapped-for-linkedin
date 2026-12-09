@@ -51,11 +51,11 @@ On phones, `deliverFile` in `utils/webShare.ts` returns a prompt mode. `ios` sho
 
 ### Android, PNG
 
-The share sheet opens when the user taps **PNG**, with the image and the post text, and the page copies the text. The prompt opens behind the sheet. The user picks LinkedIn, LinkedIn attaches the image, and the user pastes the text. When the file is not ready, the prompt opens after the export with no sheet behind it. Its **Share to LinkedIn** button opens the sheet. If the share fails, the button downloads the image.
+The share sheet opens when the user taps **PNG**, with the image and the post text, and the page copies the text. The prompt opens behind the sheet. The user taps LinkedIn, and LinkedIn opens a new post with the image and the text. When the file is not ready, the prompt opens after the export with no sheet behind it. Its **Share to LinkedIn** button opens the sheet. If the share fails, the button downloads the image.
 
 ### Android, PDF
 
-`deliverFile` does not download the PDF. The prompt's **Share to LinkedIn** button calls `sharePdfToLinkedIn` in `utils/pdfShare.ts`. One tap downloads the PDF, copies the post text, and opens LinkedIn. The LinkedIn app does not take a PDF from the share sheet, so the user attaches the PDF from Downloads.
+`deliverFile` does not download the PDF. The prompt's **Share to LinkedIn** button calls `sharePdfToLinkedIn` in `utils/pdfShare.ts`. One tap downloads the PDF to the Downloads folder, copies the post text, and opens LinkedIn. The LinkedIn app does not take a PDF from the share sheet, so the user starts a post, pastes the text, and attaches the PDF from Downloads with **Add a document**.
 
 ### iPhone, PNG
 

@@ -49,7 +49,7 @@ function getMenuNote(): string | null {
   if (isIOS()) {
     return 'Sharing works best on a computer or an Android phone.';
   }
-  return 'For one card, pick LinkedIn in the share sheet. We copy your post text, so you can paste it.';
+  return 'For one card, tap LinkedIn in the share sheet. Your card and post text go to a new post.';
 }
 
 /**
