@@ -1,6 +1,7 @@
 import React from 'react';
-import { Icon } from '@components/Icon';
 import { getLinkedInEmbedUrl } from '@utils/linkedinEmbed';
+import { printDataUrl } from '@/wraps/prints';
+import '@styles/PostEmbed.css';
 
 // The story card and the dashboard list style the embed with different classes.
 interface EmbedClasses {
@@ -8,7 +9,6 @@ interface EmbedClasses {
   iframe: string;
   footer: string;
   noEmbed: string;
-  icon: string;
   link: string;
 }
 
@@ -18,7 +18,6 @@ const CLASS_NAMES: Record<'card' | 'list', EmbedClasses> = {
     iframe: 'peak-post-iframe',
     footer: 'peak-post-footer',
     noEmbed: 'peak-post-fallback',
-    icon: 'peak-post-fallback-icon',
     link: 'peak-post-link',
   },
   list: {
@@ -26,7 +25,6 @@ const CLASS_NAMES: Record<'card' | 'list', EmbedClasses> = {
     iframe: 'linkedin-iframe',
     footer: 'post-embed-footer',
     noEmbed: 'post-fallback',
-    icon: 'fallback-icon',
     link: 'fallback-link',
   },
 };
@@ -40,7 +38,7 @@ interface PostEmbedProps {
 /**
  * Show the LinkedIn embed and a link to the post.
  * The link lets people reach a post that is not public, because LinkedIn then shows an error in the embed.
- * For a URL with no post ID, show a pin and the link.
+ * For a URL with no post ID, show a message on the top post wrap, with the link.
  */
 export const PostEmbed: React.FC<PostEmbedProps> = ({ url, title, variant }) => {
   const classes = CLASS_NAMES[variant];
@@ -53,11 +51,17 @@ export const PostEmbed: React.FC<PostEmbedProps> = ({ url, title, variant }) => 
 
   if (!embedUrl) {
     return (
-      <div className={classes.noEmbed}>
-        <div className={classes.icon}>
-          <Icon name="pin" />
+      <div className={`post-unavailable ${classes.noEmbed}`} role="note">
+        <img className="post-unavailable-wrap" src={printDataUrl({ wrap: 'posts' })} alt="" />
+        <div className="post-unavailable-label">
+          <p className="post-unavailable-title">LinkedIn can't show this post here</p>
+          <p className="post-unavailable-body">
+            LinkedIn only shows public posts outside the main site. You can still open it there.
+          </p>
+          <a href={url} target="_blank" rel="noopener noreferrer" className="post-unavailable-link">
+            Open on LinkedIn
+          </a>
         </div>
-        {link}
       </div>
     );
   }

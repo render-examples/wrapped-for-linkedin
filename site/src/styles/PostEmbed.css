@@ -1,0 +1,60 @@
+/* The message for a post that LinkedIn cannot embed: a paper label on the top post wrap. */
+.post-unavailable {
+  position: relative;
+  display: grid;
+  place-items: center;
+  padding: 24px;
+  overflow: hidden;
+}
+
+.post-unavailable-wrap {
+  position: absolute;
+  inset: 0;
+  width: 100%;
+  height: 100%;
+  object-fit: cover;
+}
+
+.post-unavailable-label {
+  position: relative;
+  display: grid;
+  gap: 8px;
+  max-width: 300px;
+  padding: 20px 22px;
+  border-radius: var(--radius-card);
+  background: var(--bg);
+  color: var(--text);
+  box-shadow:
+    inset 0 0 0 1px var(--border),
+    0 18px 40px -20px rgb(16 0 8 / 0.6);
+  text-align: left;
+}
+
+.post-unavailable-title {
+  font-weight: 500;
+  font-size: 20px;
+  line-height: 24px;
+  letter-spacing: -0.01em;
+}
+
+.post-unavailable-body {
+  font-size: 14px;
+  line-height: 20px;
+  color: var(--text-secondary);
+}
+
+.post-unavailable-link {
+  margin-top: 4px;
+  font-weight: 500;
+  font-size: 14px;
+  line-height: 20px;
+  color: var(--link);
+}
+
+.post-unavailable-link:hover {
+  color: var(--link-hover);
+}
+
+.post-unavailable-link::after {
+  content: ' ↗';
+}
