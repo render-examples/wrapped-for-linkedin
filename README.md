@@ -15,7 +15,7 @@ Created by [Shifra Williams](https://www.linkedin.com/in/shifra-williams/) and [
 
 ## Features
 
-- **Shareable cards**: Download story cards as PNG or PDF and post them on LinkedIn. On phones, share them to the LinkedIn app from the share sheet.
+- **Shareable cards**: Download story cards as PNG or PDF and post them on LinkedIn. On phones, share one card or all cards as photos to the LinkedIn app from the share sheet.
 - **Top posts**: See your posts ranked by engagements, with their impressions.
 - **Badges**: Earn badges for 1M+ impressions, a 100K+ impression post, 1,000+ new followers, 20+ posts with 10+ engagements, or engagement in all 12 months.
 - **Audience demographics**: See who saw your posts by job title, location, industry, seniority, company size, and company.

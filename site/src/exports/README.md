@@ -4,12 +4,13 @@ The export system turns story cards into PNG images and a multi-page PDF. The br
 
 ## Files
 
-| File                    | Purpose                                                                  |
-| ----------------------- | ------------------------------------------------------------------------ |
-| `imageExport.ts`        | Exports one card as a PNG with html-to-image.                            |
-| `imageCache.ts`         | Keeps recent PNGs in memory, so an unchanged card is not rendered again. |
-| `batchImageExporter.ts` | Exports several cards in parallel batches.                               |
-| `pdfExport.ts`          | Puts the PNGs into a PDF, one card per page.                             |
+| File                    | Purpose                                                                       |
+| ----------------------- | ----------------------------------------------------------------------------- |
+| `imageExport.ts`        | Exports one card as a PNG with html-to-image.                                 |
+| `imageCache.ts`         | Keeps recent PNGs in memory, so an unchanged card is not rendered again.      |
+| `batchImageExporter.ts` | Exports several cards in parallel batches.                                    |
+| `pdfExport.ts`          | Puts the PNGs into a PDF, one card per page.                                  |
+| `cardFiles.ts`          | Renders all cards as PNG files, named in card order, for one share on phones. |
 
 ## Single card: `imageExport.ts`
 
@@ -47,39 +48,41 @@ Each page is 216 mm wide and has the same aspect ratio as the card, so the card 
 
 ## Sharing on phones
 
-On phones, `deliverFile` in `utils/webShare.ts` returns a prompt mode. `ios` shows `IosSharePrompt.tsx`, and `phone` shows `AndroidSharePrompt.tsx`. "Android" means every touch device that `isIOS()` does not match. `navigator.share()` works only during a tap or a short time after it, so `ShareButton.tsx` renders the PNG for the current card when the share menu opens.
+On phones, `deliverFiles` in `utils/webShare.ts` returns a prompt mode. `ios` shows `IosSharePrompt.tsx`, and `phone` shows `AndroidSharePrompt.tsx`. "Android" means every touch device that `isIOS()` does not match. `navigator.share()` works only during a tap or a short time after it, so `ShareButton.tsx` renders the files when the share menu opens. It renders the PNG for the current card first. Then `renderCardFiles` in `cardFiles.ts` renders every card as a PNG. It renders them once while the stories are open.
+
+On touch devices, the second menu option shares all cards as PNG photos in one share. Phones do not build a PDF. The files are named `wrapped_<year>_01.png`, `wrapped_<year>_02.png`, and so on, in card order. If one card fails to render, the share does not start and the error message shows.
 
 ### Android, PNG
 
-When the user taps **PNG** and the file is ready, the share sheet opens at once with the image and the post text, and the page copies the text. No prompt opens. The user taps LinkedIn, and the LinkedIn app opens a new post with the image. The app ignores the text from the share sheet, so the user pastes the copied text.
+When the user taps **This card** and the file is ready, the share sheet opens at once with the image and the post text, and the page copies the text. No prompt opens. The user taps LinkedIn, and the LinkedIn app opens a new post with the image. The app ignores the text from the share sheet, so the user pastes the copied text.
 
 When the file is not ready, or the share fails, the **Your card is ready** prompt opens. **Share to LinkedIn** opens the share sheet and closes the prompt. **Download instead**, or a failed share, downloads the image and shows the download instructions.
 
-### Android, PDF
+### Android, all cards
 
-`deliverFile` does not download the PDF. The **Your cards are ready** prompt opens, and its **Share to LinkedIn** button calls `sharePdfToLinkedIn` in `utils/pdfShare.ts`. One tap downloads the PDF and opens the share sheet with only the post text. The page also copies the text. The user taps LinkedIn, and the LinkedIn app opens a new post with the text in it. Then the user attaches the PDF with **Document**, picks it from **Recent files**, and gives it a name like "Wrapped".
+When the user taps **All cards** and the files are ready, the share sheet opens at once with every card, and the page copies the post text. The share has no text, because the LinkedIn Android app drops the text from a share with files. The user taps LinkedIn, and the app opens a new post with every card attached. Then the user pastes the text.
 
-The LinkedIn Android app fills in a new post from a share with text only, but it drops the text from a share that also has a file. For this reason the share does not include the PDF. A second tap shares the text again but does not download the PDF again.
+When the files are not ready, a spinner shows until they are, and then the **Your cards are ready** prompt opens. The prompt also opens when the share fails. Its **Share to LinkedIn** button opens the share sheet again and shows whether the text was copied. **Download instead**, or a failed share, downloads every PNG and shows the download instructions.
 
-If the share fails, the prompt shows an **Open LinkedIn** button. It copies the text and opens LinkedIn from a new tap. If the browser has no share sheet, **Share to LinkedIn** copies the text and opens LinkedIn.
+When the browser cannot share all the files, every PNG downloads, and the download instructions tell the user to attach the cards in order.
 
 ### iPhone, PNG
 
-`deliverFile` returns `ios` for every file and does not download it. The prompt opens first. **Save photo** opens the share sheet, and the user taps **Save Image**. A downloaded PNG goes to Files, and the LinkedIn photo picker does not show Files.
+`deliverFiles` returns `ios` and does not download the files. The prompt opens first. **Save photo** opens the share sheet, and the user taps **Save Image**. A downloaded PNG goes to Files, and the LinkedIn photo picker does not show Files.
 
-### iPhone, PDF
+The prompt shows three steps in order: the save step and its button, the **Open LinkedIn** step and its button, and the attach step. **Open LinkedIn** copies the post text and opens LinkedIn. The LinkedIn app ignores the text in the link and can open to the feed, so the last step tells the user to start a post and paste the text.
 
-**Save PDF** opens the share sheet with only the PDF, and the user taps **Save to Files**. The share has no post text, because iOS can then hide **Save to Files** or save a text file. Safari's PDF viewer on iPhone has no share icon, so the page opens the PDF in a new tab only when the share is not possible.
+### iPhone, all cards
 
-The iPhone prompt shows three steps in order: the save step and its button, the **Open LinkedIn** step and its button, and the attach step. **Open LinkedIn** copies the post text and opens LinkedIn. The LinkedIn app ignores the text in the link and can open to the feed, so the last step tells the user to start a post and paste the text.
+The **Share your cards** prompt opens first. **Share to LinkedIn** copies the post text and opens the share sheet with every card. The share has no text, because iOS drops it and a share with text can hide **Save Image**. The user picks LinkedIn and pastes the text. If LinkedIn is not in the share sheet, the user taps **Save Images** and adds the photos in LinkedIn.
 
 ### Copy Failure
 
-If the copy fails, the iPhone prompt and the Android PDF prompt show the post text in a box the user can copy from. The Android PNG prompt does not, because `shareFile` does not report the copy result. Phone browsers allow `window.open` and clipboard writes only during a tap, so the page cannot copy or open LinkedIn when the export finishes.
+If the copy fails, the iPhone prompts and the Android all-cards prompt show the post text in a box the user can copy from. The Android PNG prompt closes after the share, so it does not show the box. Phone browsers allow `window.open` and clipboard writes only during a tap, so the page cannot copy or open LinkedIn when the export finishes.
 
 On Android, the share menu has a note that says the post text is copied. On iPhone, the note says that sharing works best on a computer or an Android phone. In the LinkedIn app browser, the note tells the user to open the page in their browser, because that browser can lack the share sheet and can fail to save files.
 
-Desktops do not render ahead. They download the file.
+Desktops do not render ahead. They download a PNG of one card or a PDF of all cards.
 
 ## Examples
 
