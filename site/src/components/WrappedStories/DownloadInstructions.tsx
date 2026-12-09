@@ -1,12 +1,12 @@
 import React, { useState } from 'react';
 import { Info } from '@phosphor-icons/react';
-import { buildShareText, openLinkedInShare } from '@utils/linkedinShareLink';
-import { isIOS, isTouchDevice } from '@utils/webShare';
+import { openLinkedInShare } from '@utils/linkedinShareLink';
+import { isTouchDevice } from '@utils/webShare';
 import { ShareModal } from '@components/WrappedStories/ShareModal';
 import type { ShareInfo } from '@/types/wrappedStories';
 
 // 'all-cards' is the PDF on desktop. 'all-photos' is all cards as PNGs on touch devices.
-export type ExportType = 'current-card' | 'save-image' | 'all-cards' | 'all-photos';
+export type ExportType = 'current-card' | 'all-cards' | 'all-photos';
 
 interface DownloadInstructionsProps {
   shareInfo: ShareInfo;
@@ -27,8 +27,6 @@ export const DownloadInstructions: React.FC<DownloadInstructionsProps> = ({
   onDismiss,
 }) => {
   const touch = isTouchDevice();
-  const isSingleCard = exportType === 'current-card' || exportType === 'save-image';
-  const includeUrl = !(isSingleCard && isIOS());
   const click = touch ? 'Tap' : 'Click';
   const clicking = touch ? 'tapping' : 'clicking';
   const [copied, setCopied] = useState(false);
@@ -36,7 +34,7 @@ export const DownloadInstructions: React.FC<DownloadInstructionsProps> = ({
   const lastCardNumber = String(fileCount).padStart(2, '0');
 
   const handleShare = async () => {
-    if (await openLinkedInShare(buildShareText(shareInfo, { includeUrl }))) {
+    if (await openLinkedInShare(shareInfo)) {
       setCopied(true);
     }
   };
@@ -67,21 +65,17 @@ export const DownloadInstructions: React.FC<DownloadInstructionsProps> = ({
               ? ' Tap the button above. It copies your post text and opens LinkedIn. Start a post and paste the text.'
               : ' Click the button above to open LinkedIn with a prepared post.'}
           </p>
-          {includeUrl && (
-            <>
-              <p className="instruction-step">
-                <strong>Note:</strong>
-                {` Close the link preview by ${clicking} `}
-                <strong>X</strong> before attaching media.
-              </p>
-              <img
-                src="/images/share/close-embed.png"
-                alt="Close the link embed"
-                className="instruction-image"
-              />
-            </>
-          )}
-          {isSingleCard ? (
+          <p className="instruction-step">
+            <strong>Note:</strong>
+            {` Close the link preview by ${clicking} `}
+            <strong>X</strong> before attaching media.
+          </p>
+          <img
+            src="/images/share/close-embed.png"
+            alt="Close the link embed"
+            className="instruction-image"
+          />
+          {exportType === 'current-card' ? (
             <>
               <p className="instruction-step">
                 2. <b>Attach your card.</b>
