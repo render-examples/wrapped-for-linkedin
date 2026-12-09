@@ -181,25 +181,6 @@ export const FileUpload: React.FC<FileUploadProps> = ({
             </button>
           </Flow>
 
-          <Flow delay={700} className="landing-hint">
-            <p>
-              {touch
-                ? 'Open your analytics in your browser, export your .xlsx file, then tap `Upload` above. The LinkedIn app cannot export the file. If the app opens, press and hold `Open your analytics` and choose Open in New Tab.'
-                : 'Export your .xlsx file from LinkedIn, then click `Upload` above or drop the file anywhere on this page.'}
-            </p>
-            <p className="landing-privacy">
-              Everything runs in your browser, so your data is safe.{' '}
-              <a
-                className="link"
-                href="https://github.com/render-examples/wrapped-for-linkedin/blob/main/site/src/utils/excel/excelProcessor.ts"
-                target="_blank"
-                rel="noopener noreferrer"
-              >
-                Read the source
-              </a>
-            </p>
-          </Flow>
-
           {error && (
             <div className="landing-error" role="alert">
               <p>{error}</p>
@@ -255,6 +236,24 @@ export const FileUpload: React.FC<FileUploadProps> = ({
               </a>
               .
             </p>
+            <div className="landing-hint">
+              <p>
+                {touch
+                  ? 'Open your analytics in your browser, export your .xlsx file, then tap `Upload` above. The LinkedIn app cannot export the file. If the app opens, press and hold `Open your analytics` and choose Open in New Tab.'
+                  : 'Export your .xlsx file from LinkedIn, then click `Upload` above or drop the file anywhere on this page.'}
+              </p>
+              <p className="landing-privacy">
+                Everything runs in your browser, so your data is safe.{' '}
+                <a
+                  className="link"
+                  href="https://github.com/render-examples/wrapped-for-linkedin/blob/main/site/src/utils/excel/excelProcessor.ts"
+                  target="_blank"
+                  rel="noopener noreferrer"
+                >
+                  Read the source
+                </a>
+              </p>
+            </div>
           </Flow>
         </div>
       </div>

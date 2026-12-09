@@ -96,7 +96,6 @@
 .landing-hint {
   display: grid;
   gap: 8px;
-  margin-top: -14px;
   font-size: 14px;
   line-height: 20px;
   color: var(--text-faint);
