@@ -75,7 +75,7 @@ The iPhone prompt shows three steps in order: the save step and its button, the 
 
 ### Copy Failure
 
-If the copy fails, the iPhone prompt and the Android PDF prompt show the post text in a box the user can copy from. The Android PNG prompt does not, because `shareFile` does not report the copy result. Phone browsers allow `window.open` and clipboard writes only during a tap, so the page cannot copy or open LinkedIn when the export finishes.
+If the copy fails, the iPhone prompt shows the post text in a box the user can copy from. The Android PDF prompt shows the box only after **Open LinkedIn** or when the browser has no share sheet. The Android PNG prompt and the PDF text share do not, because `shareFile` and `shareText` do not report the copy result. Phone browsers allow `window.open` and clipboard writes only during a tap, so the page cannot copy or open LinkedIn when the export finishes.
 
 On Android, the share menu has a note that says the post text is copied. On iPhone, the note says that sharing works best on a computer or an Android phone. In the LinkedIn app browser, the note tells the user to open the page in their browser, because that browser can lack the share sheet and can fail to save files.
 

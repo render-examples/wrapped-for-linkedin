@@ -52,9 +52,11 @@ export const AndroidSharePrompt: React.FC<AndroidSharePromptProps> = ({
   const handleSharePdf = useCallback(async () => {
     const pending = sharePdfToLinkedIn(file, shareInfo, { skipDownload: downloaded });
     setDownloaded(true);
+    setIsSharing(true);
     setPdfStatus('idle');
     setCopyStatus('idle');
     const outcome = await pending;
+    setIsSharing(false);
     if (outcome.kind === 'link') {
       setCopyStatus(outcome.copied ? 'copied' : 'failed');
     } else if (outcome.result === 'shared') {

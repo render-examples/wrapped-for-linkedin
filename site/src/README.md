@@ -196,7 +196,7 @@ The LinkedIn app ignores the text in the share URL, so every **Open LinkedIn** b
 On phones, `ShareButton` shows one of two prompts. `isIOS()` in `webShare.ts` picks the prompt. "Android" means every touch device that `isIOS()` does not match.
 
 - `IosSharePrompt` shows each step above its button: save the file, open LinkedIn, then attach the file. The user taps **Save photo** or **Save PDF** to open the share sheet. The PDF share has no post text, because iOS can then hide **Save to Files** or save a text file. Safari's PDF viewer on iPhone has no share icon, so the page does not open the PDF in it. The share menu on iPhone says that sharing works best on a computer or an Android phone.
-- `AndroidSharePrompt` has no save step. A PNG tap opens the share sheet at once when the file is ready, and the prompt opens only when it is not ready or the share fails. For the PDF, one tap on **Share to LinkedIn** downloads the PDF, copies the post text, and opens LinkedIn. In both flows, the user pastes the copied text into the post.
+- `AndroidSharePrompt` has no save step. A PNG tap opens the share sheet at once when the file is ready, and the prompt opens only when it is not ready or the share fails. For the PNG, the user pastes the copied text into the post. For the PDF, one tap on **Share to LinkedIn** downloads the PDF and opens the share sheet with only the post text, and LinkedIn opens a new post with the text in it.
 
 The page cannot open LinkedIn or copy text when the export finishes, because phone browsers allow `window.open` and clipboard writes only during a tap.
 
