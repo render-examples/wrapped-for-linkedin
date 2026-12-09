@@ -182,11 +182,11 @@ User opens the share menu
 ShareButton exports the cards
 ├── PNG → imageExport.ts → html-to-image
 ├── PDF → pdfExport.ts → jsPDF
-├── Phone PNG → webShare.ts → share sheet → Save Image → Photos
-├── Phone PDF → Save PDF → share sheet → Save to Files → Files
+├── Android PNG → share sheet → LinkedIn → paste text
+├── Android PDF → Share to LinkedIn → download, copy text, open LinkedIn
 ├── iPhone PNG → Save photo → share sheet → Save Image → Photos
 ├── iPhone PDF → Save PDF → share sheet → Save to Files → Files
-├── Phone prompt → Open LinkedIn → copied post text → LinkedIn
+├── iPhone prompt → Open LinkedIn → copied post text → LinkedIn
 ├── Phone download → linkedinShareLink.ts → copied post text → LinkedIn
 └── Desktop → download → linkedinShareLink.ts → copied post text and pre-filled share URL
 ```
@@ -196,7 +196,7 @@ The LinkedIn app ignores the text in the share URL, so every **Open LinkedIn** b
 On phones, `ShareButton` shows one of two prompts. `isIOS()` in `webShare.ts` picks the prompt. "Android" means every touch device that `isIOS()` does not match.
 
 - `IosSharePrompt` shows each step above its button: save the file, open LinkedIn, then attach the file. The user taps **Save photo** or **Save PDF** to open the share sheet. The PDF share has no post text, because iOS can then hide **Save to Files** or save a text file. Safari's PDF viewer on iPhone has no share icon, so the page does not open the PDF in it. The share menu on iPhone says that sharing works best on a computer or an Android phone.
-- `AndroidSharePrompt` has no save step. For a PNG, the share sheet sends the image and the post text to LinkedIn. For the PDF, one tap on **Share to LinkedIn** downloads the PDF, copies the post text, and opens LinkedIn.
+- `AndroidSharePrompt` has no save step. A PNG tap opens the share sheet at once when the file is ready, and the prompt opens only when it is not ready or the share fails. For the PDF, one tap on **Share to LinkedIn** downloads the PDF, copies the post text, and opens LinkedIn. In both flows, the user pastes the copied text into the post.
 
 The page cannot open LinkedIn or copy text when the export finishes, because phone browsers allow `window.open` and clipboard writes only during a tap.
 

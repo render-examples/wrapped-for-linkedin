@@ -51,11 +51,13 @@ On phones, `deliverFile` in `utils/webShare.ts` returns a prompt mode. `ios` sho
 
 ### Android, PNG
 
-The share sheet opens when the user taps **PNG**, with the image and the post text, and the page copies the text. The prompt opens behind the sheet. The user taps LinkedIn, and LinkedIn opens a new post with the image and the text. When the file is not ready, the prompt opens after the export with no sheet behind it. Its **Share to LinkedIn** button opens the sheet. If the share fails, the button downloads the image.
+When the user taps **PNG** and the file is ready, the share sheet opens at once with the image and the post text, and the page copies the text. No prompt opens. The user taps LinkedIn, and the LinkedIn app opens a new post with the image. The app ignores the text from the share sheet, so the user pastes the copied text.
+
+When the file is not ready, or the share fails, the **Your card is ready** prompt opens. **Share to LinkedIn** opens the share sheet and closes the prompt. **Download instead**, or a failed share, downloads the image and shows the download instructions.
 
 ### Android, PDF
 
-`deliverFile` does not download the PDF. The prompt's **Share to LinkedIn** button calls `sharePdfToLinkedIn` in `utils/pdfShare.ts`. One tap downloads the PDF to the Downloads folder, copies the post text, and opens LinkedIn. The LinkedIn app does not take a PDF from the share sheet, so the user starts a post, pastes the text, and attaches the PDF from Downloads with **Add a document**.
+`deliverFile` does not download the PDF. The **Your cards are ready** prompt opens, and its **Share to LinkedIn** button calls `sharePdfToLinkedIn` in `utils/pdfShare.ts`. One tap downloads the PDF, copies the post text, and opens LinkedIn. The LinkedIn app does not take a PDF from the share sheet, so the user starts a post, pastes the text, and attaches the PDF with **Document**.
 
 ### iPhone, PNG
 
@@ -69,9 +71,9 @@ The iPhone prompt shows three steps in order: the save step and its button, the 
 
 ### Copy Failure
 
-If the copy fails, the iPhone prompt and the Android PDF prompt show the post text in a box the user can copy from. The Android PNG prompt does not, because `shareFile` does not report the copy result. The share sheet also sends the text. Phone browsers allow `window.open` and clipboard writes only during a tap, so the page cannot copy or open LinkedIn when the export finishes.
+If the copy fails, the iPhone prompt and the Android PDF prompt show the post text in a box the user can copy from. The Android PNG prompt does not, because `shareFile` does not report the copy result. Phone browsers allow `window.open` and clipboard writes only during a tap, so the page cannot copy or open LinkedIn when the export finishes.
 
-On touch devices, the share menu has a note that says the post text is copied. In the LinkedIn app browser, the note tells the user to open the page in their browser, because that browser can lack the share sheet and can fail to save files.
+On Android, the share menu has a note that says the post text is copied. On iPhone, the note says that sharing works best on a computer or an Android phone. In the LinkedIn app browser, the note tells the user to open the page in their browser, because that browser can lack the share sheet and can fail to save files.
 
 Desktops do not render ahead. They download the file.
 

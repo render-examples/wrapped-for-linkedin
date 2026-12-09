@@ -13,6 +13,7 @@ import {
   canShareFiles,
   dataUrlToFile,
   deliverFile,
+  downloadFile,
   isIOS,
   isLinkedInInAppBrowser,
   isTouchDevice,
@@ -37,7 +38,7 @@ type CardFile = { cardId: string; file: File };
 
 /**
  * Return the share menu note for touch devices, or null on desktop.
- * Desktop puts the post text in the LinkedIn link, so it copies nothing.
+ * Desktop puts the post text in the LinkedIn link, so it needs no note.
  */
 function getMenuNote(): string | null {
   if (!isTouchDevice()) {
@@ -49,7 +50,10 @@ function getMenuNote(): string | null {
   if (isIOS()) {
     return 'Sharing works best on a computer or an Android phone.';
   }
-  return 'For one card, tap LinkedIn in the share sheet. Your card and post text go to a new post.';
+  if (canShareFiles()) {
+    return 'We copy your post text when you share. For one card, pick LinkedIn in the share sheet. Then paste the text into your post.';
+  }
+  return 'We copy your post text when you share. Paste it into your LinkedIn post.';
 }
 
 /**
@@ -174,6 +178,13 @@ export const ShareButton: React.FC<ShareButtonProps> = ({
 
   const closeInstructions = useCallback(() => setShowInstructions(false), []);
 
+  const handleFallbackDownload = useCallback(() => {
+    if (exportedFile) {
+      downloadFile(exportedFile);
+    }
+    setPromptMode('download');
+  }, [exportedFile]);
+
   /**
    * Render the current card as a PNG file.
    */
@@ -242,8 +253,8 @@ export const ShareButton: React.FC<ShareButtonProps> = ({
 
   const handlePNGExport = useCallback(async () => {
     // Call share before any await. Browsers allow a share only during or just after a tap.
-    // Show the phone prompt behind the share sheet, so the user sees it when the sheet closes.
-    // On iPhone, show the prompt only. Its Save photo button opens the share sheet.
+    // On Android, show the prompt only when the share fails. On iPhone, show the prompt only.
+    // Its Save photo button opens the share sheet.
     if (prerendered?.cardId === cardId) {
       const file = prerendered.file;
       beginExport('current-card');
@@ -251,8 +262,9 @@ export const ShareButton: React.FC<ShareButtonProps> = ({
         showPrompt(file, 'ios');
         return;
       }
-      showPrompt(file, 'phone');
-      void shareFile(file, buildShareText(shareInfo));
+      if ((await shareFile(file, buildShareText(shareInfo))) === 'failed') {
+        showPrompt(file, 'phone');
+      }
       return;
     }
 
@@ -404,6 +416,7 @@ export const ShareButton: React.FC<ShareButtonProps> = ({
               file={exportedFile}
               shareInfo={shareInfo}
               exportType={exportType}
+              onFallback={handleFallbackDownload}
               onDismiss={closeInstructions}
             />
           ) : (
