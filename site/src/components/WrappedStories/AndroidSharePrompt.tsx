@@ -1,6 +1,6 @@
 import React, { useCallback, useState } from 'react';
 import { buildShareText, openLinkedInShare } from '@utils/linkedinShareLink';
-import { shareFile } from '@utils/webShare';
+import { shareFiles } from '@utils/webShare';
 import { sharePdfToLinkedIn } from '@utils/pdfShare';
 import { ShareModal } from '@components/WrappedStories/ShareModal';
 import { CopyStatus, type CopyStatusValue } from '@components/WrappedStories/CopyStatus';
@@ -38,7 +38,7 @@ export const AndroidSharePrompt: React.FC<AndroidSharePromptProps> = ({
   // Close the prompt after a share. Download the image when the share fails.
   const handleShareImage = useCallback(async () => {
     setIsSharing(true);
-    const result = await shareFile(file, buildShareText(shareInfo));
+    const result = await shareFiles([file], buildShareText(shareInfo));
     setIsSharing(false);
     if (result === 'shared') {
       onDismiss();

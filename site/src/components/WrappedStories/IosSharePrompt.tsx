@@ -1,6 +1,6 @@
 import React, { useCallback, useState } from 'react';
 import { buildShareText, openLinkedInShare } from '@utils/linkedinShareLink';
-import { getShareMode, shareFile } from '@utils/webShare';
+import { getShareMode, shareFiles } from '@utils/webShare';
 import { ShareModal } from '@components/WrappedStories/ShareModal';
 import { CopyStatus, type CopyStatusValue } from '@components/WrappedStories/CopyStatus';
 import { InAppBrowserNote } from '@components/WrappedStories/InAppBrowserNote';
@@ -43,18 +43,18 @@ export const IosSharePrompt: React.FC<IosSharePromptProps> = ({
   // Open the share sheet with only the PDF, so the user can tap Save to Files.
   // The PDF viewer on iPhone has no share icon, so open the PDF in it only when the share is not possible.
   const handleSavePdf = useCallback(async () => {
-    if (getShareMode(file) === 'download') {
+    if (getShareMode([file]) === 'download') {
       openInNewTab(file);
       return;
     }
-    if ((await shareFile(file, buildShareText(shareInfo), { fileOnly: true })) === 'failed') {
+    if ((await shareFiles([file], buildShareText(shareInfo), { fileOnly: true })) === 'failed') {
       openInNewTab(file);
     }
   }, [file, shareInfo]);
 
   // Open the share sheet, so the user can tap Save Image.
   const handleSaveImage = useCallback(() => {
-    void shareFile(file, buildShareText(shareInfo));
+    void shareFiles([file], buildShareText(shareInfo));
   }, [file, shareInfo]);
 
   const pasteText = 'If LinkedIn opens your feed, start a post and paste the text.';

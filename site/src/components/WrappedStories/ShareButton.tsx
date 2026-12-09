@@ -12,12 +12,12 @@ import { IosSharePrompt } from '@components/WrappedStories/IosSharePrompt';
 import {
   canShareFiles,
   dataUrlToFile,
-  deliverFile,
+  deliverFiles,
   downloadFile,
   isIOS,
   isLinkedInInAppBrowser,
   isTouchDevice,
-  shareFile,
+  shareFiles,
   type PromptMode,
 } from '@utils/webShare';
 import { buildShareText } from '@utils/linkedinShareLink';
@@ -240,7 +240,7 @@ export const ShareButton: React.FC<ShareButtonProps> = ({
       setIsExporting(true);
       try {
         const file = await task();
-        showPrompt(file, deliverFile(file));
+        showPrompt(file, deliverFiles([file]));
       } catch (err) {
         setError(err instanceof Error ? err.message : fallbackMessage);
         console.error('Export failed:', err);
@@ -262,7 +262,7 @@ export const ShareButton: React.FC<ShareButtonProps> = ({
         showPrompt(file, 'ios');
         return;
       }
-      if ((await shareFile(file, buildShareText(shareInfo))) === 'failed') {
+      if ((await shareFiles([file], buildShareText(shareInfo))) === 'failed') {
         showPrompt(file, 'phone');
       }
       return;

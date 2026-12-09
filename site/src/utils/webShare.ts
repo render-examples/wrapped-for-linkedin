@@ -68,28 +68,24 @@ export function canShareText(env: ShareEnv = getBrowserShareEnv()): boolean {
 }
 
 /**
- * Use the share sheet only on touch devices that can share the file.
+ * Use the share sheet only on touch devices that can share all the files in one share.
  */
-export function getShareMode(file: File, env: ShareEnv = getBrowserShareEnv()): ShareMode {
-  return canShareFiles(env) && env.canShare?.({ files: [file] }) ? 'native' : 'download';
+export function getShareMode(files: File[], env: ShareEnv = getBrowserShareEnv()): ShareMode {
+  return canShareFiles(env) && env.canShare?.({ files }) ? 'native' : 'download';
 }
 
 /**
- * Copy the post text and open the share sheet with the file.
+ * Copy the post text and open the share sheet with the files.
  * Set fileOnly to leave the text out of the share. On iOS, a share with text can hide Save to Files or save a text file.
  * Call this directly from a tap handler. Safari rejects the share if an await comes first.
  */
-export async function shareFile(
-  file: File,
+export async function shareFiles(
+  files: File[],
   text: string,
   { fileOnly = false }: { fileOnly?: boolean } = {},
   env: ShareEnv = getBrowserShareEnv(),
 ): Promise<ShareResult> {
-  const { result } = await copyAndShare(
-    text,
-    fileOnly ? { files: [file] } : { files: [file], text },
-    env,
-  );
+  const { result } = await copyAndShare(text, fileOnly ? { files } : { files, text }, env);
   return result;
 }
 
@@ -153,27 +149,25 @@ export function downloadFile(file: File): void {
 }
 
 /**
- * Save an exported file, and return the prompt to show.
- * iPhone keeps every file for the iPhone prompt, where each save needs a tap.
- * Other phones keep a PDF for the prompt. iPhone Safari opens a downloaded PDF in a viewer and does not save it.
- * Phones keep a PNG for the share sheet, because only Save Image puts it in Photos.
- * Desktops download every file.
+ * Save exported files, and return the prompt to show.
+ * iPhone keeps the files for the iPhone prompt, where the share needs a tap.
+ * Other touch devices keep the files for the share sheet when they can share all of them.
+ * All other devices download each file.
  */
-export function deliverFile(
-  file: File,
+export function deliverFiles(
+  files: File[],
   env: ShareEnv = getBrowserShareEnv(),
   download: (file: File) => void = downloadFile,
 ): PromptMode {
   if (env.isIOS) {
     return 'ios';
   }
-  if (env.isTouchDevice && file.type === 'application/pdf') {
+  if (getShareMode(files, env) === 'native') {
     return 'phone';
   }
-  if (getShareMode(file, env) === 'native') {
-    return 'phone';
+  for (const file of files) {
+    download(file);
   }
-  download(file);
   return 'download';
 }
 

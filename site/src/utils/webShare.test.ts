@@ -3,12 +3,12 @@ import {
   canShareFiles,
   canShareText,
   dataUrlToFile,
-  deliverFile,
+  deliverFiles,
   getShareMode,
   isIOS,
   isLinkedInInAppBrowser,
   isTouchDevice,
-  shareFile,
+  shareFiles,
   shareText,
   type ShareEnv,
 } from './webShare';
@@ -22,57 +22,65 @@ const env = (overrides: Partial<ShareEnv> = {}): ShareEnv => ({
   isIOS: false,
   ...overrides,
 });
+const cards = [1, 2, 3].map(
+  (n) => new File(['x'], `wrapped_2026_0${n}.png`, { type: 'image/png' }),
+);
 const domError = (name: string) => Object.assign(new Error(name), { name });
 
 describe('getShareMode', () => {
   it('uses native on a touch device that can share the file', () => {
-    expect(getShareMode(png, env())).toBe('native');
+    expect(getShareMode([png], env())).toBe('native');
   });
   it('uses download on desktop even when canShare is true', () => {
-    expect(getShareMode(png, env({ isTouchDevice: false }))).toBe('download');
+    expect(getShareMode([png], env({ isTouchDevice: false }))).toBe('download');
   });
   it('uses download when canShare is missing', () => {
-    expect(getShareMode(png, env({ canShare: undefined }))).toBe('download');
+    expect(getShareMode([png], env({ canShare: undefined }))).toBe('download');
   });
   it('uses download when canShare returns false', () => {
-    expect(getShareMode(png, env({ canShare: () => false }))).toBe('download');
+    expect(getShareMode([png], env({ canShare: () => false }))).toBe('download');
+  });
+  it('passes every file to canShare', () => {
+    const canShare = vi.fn().mockReturnValue(true);
+    getShareMode(cards, env({ canShare }));
+    expect(canShare).toHaveBeenCalledWith({ files: cards });
   });
 });
 
-describe('deliverFile', () => {
+describe('deliverFiles', () => {
   const pdf = new File(['x'], 'wrapped_2026.pdf', { type: 'application/pdf' });
 
-  it('keeps a PDF for the phone prompt on a touch device', () => {
-    const download = vi.fn();
-    expect(deliverFile(pdf, env(), download)).toBe('phone');
-    expect(download).not.toHaveBeenCalled();
-  });
-  it('keeps a PDF for the phone prompt on a touch device that cannot share files', () => {
-    const download = vi.fn();
-    expect(deliverFile(pdf, env({ canShare: undefined }), download)).toBe('phone');
-    expect(download).not.toHaveBeenCalled();
-  });
   it('keeps a PNG for the share sheet on a touch device', () => {
     const download = vi.fn();
-    expect(deliverFile(png, env(), download)).toBe('phone');
+    expect(deliverFiles([png], env(), download)).toBe('phone');
     expect(download).not.toHaveBeenCalled();
   });
   it('downloads a PNG on a touch device that cannot share it', () => {
     const download = vi.fn();
-    expect(deliverFile(png, env({ canShare: () => false }), download)).toBe('download');
+    expect(deliverFiles([png], env({ canShare: () => false }), download)).toBe('download');
     expect(download).toHaveBeenCalledWith(png);
   });
   it('keeps every file for the iPhone prompt on iPhone', () => {
     const download = vi.fn();
-    expect(deliverFile(pdf, env({ isIOS: true }), download)).toBe('ios');
-    expect(deliverFile(png, env({ isIOS: true }), download)).toBe('ios');
+    expect(deliverFiles([pdf], env({ isIOS: true }), download)).toBe('ios');
+    expect(deliverFiles([png], env({ isIOS: true }), download)).toBe('ios');
     expect(download).not.toHaveBeenCalled();
   });
   it('downloads every file on desktop', () => {
     const download = vi.fn();
-    expect(deliverFile(pdf, env({ isTouchDevice: false }), download)).toBe('download');
-    expect(deliverFile(png, env({ isTouchDevice: false }), download)).toBe('download');
+    expect(deliverFiles([pdf], env({ isTouchDevice: false }), download)).toBe('download');
+    expect(deliverFiles([png], env({ isTouchDevice: false }), download)).toBe('download');
     expect(download).toHaveBeenCalledTimes(2);
+  });
+  it('keeps the cards for the phone prompt on a touch device that can share them', () => {
+    const download = vi.fn();
+    expect(deliverFiles(cards, env(), download)).toBe('phone');
+    expect(download).not.toHaveBeenCalled();
+  });
+  it('downloads each card on a touch device that cannot share them', () => {
+    const download = vi.fn();
+    expect(deliverFiles(cards, env({ canShare: () => false }), download)).toBe('download');
+    expect(download).toHaveBeenCalledTimes(3);
   });
 });
 
@@ -88,41 +96,47 @@ describe('canShareFiles', () => {
   });
 });
 
-describe('shareFile', () => {
+describe('shareFiles', () => {
   it('calls share in the same tick as the call', () => {
     const e = env();
-    void shareFile(png, 't', {}, e);
+    void shareFiles([png], 't', {}, e);
     expect(e.share).toHaveBeenCalledTimes(1);
   });
   it('copies the text and shares the file with the text', async () => {
     const e = env();
-    expect(await shareFile(png, 'post text', {}, e)).toBe('shared');
+    expect(await shareFiles([png], 'post text', {}, e)).toBe('shared');
     expect(e.writeText).toHaveBeenCalledWith('post text');
     expect(e.share).toHaveBeenCalledWith({ files: [png], text: 'post text' });
   });
   it('shares only the file when fileOnly is set, and still copies the text', async () => {
     const e = env();
-    expect(await shareFile(png, 'post text', { fileOnly: true }, e)).toBe('shared');
+    expect(await shareFiles([png], 'post text', { fileOnly: true }, e)).toBe('shared');
     expect(e.writeText).toHaveBeenCalledWith('post text');
     expect(e.share).toHaveBeenCalledWith({ files: [png] });
   });
   it('returns cancelled on AbortError', async () => {
     const e = env({ share: vi.fn().mockRejectedValue(domError('AbortError')) });
-    expect(await shareFile(png, 't', {}, e)).toBe('cancelled');
+    expect(await shareFiles([png], 't', {}, e)).toBe('cancelled');
   });
   it('returns failed on other errors', async () => {
     const e = env({ share: vi.fn().mockRejectedValue(domError('NotAllowedError')) });
-    expect(await shareFile(png, 't', {}, e)).toBe('failed');
+    expect(await shareFiles([png], 't', {}, e)).toBe('failed');
   });
   it('returns failed when share is missing', async () => {
-    expect(await shareFile(png, 't', {}, env({ share: undefined }))).toBe('failed');
+    expect(await shareFiles([png], 't', {}, env({ share: undefined }))).toBe('failed');
   });
   it('still shares when writeText rejects', async () => {
     const e = env({ writeText: vi.fn().mockRejectedValue(domError('NotAllowedError')) });
-    expect(await shareFile(png, 't', {}, e)).toBe('shared');
+    expect(await shareFiles([png], 't', {}, e)).toBe('shared');
   });
   it('still shares when writeText is missing', async () => {
-    expect(await shareFile(png, 't', {}, env({ writeText: undefined }))).toBe('shared');
+    expect(await shareFiles([png], 't', {}, env({ writeText: undefined }))).toBe('shared');
+  });
+  it('shares every file in one call', async () => {
+    const e = env();
+    await shareFiles(cards, 'post', { fileOnly: true }, e);
+    expect(e.share).toHaveBeenCalledWith({ files: cards });
+    expect(e.writeText).toHaveBeenCalledWith('post');
   });
 });
 
