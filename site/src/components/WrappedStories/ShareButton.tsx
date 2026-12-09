@@ -313,7 +313,7 @@ export const ShareButton: React.FC<ShareButtonProps> = ({
         showPrompt([file], 'ios');
         return;
       }
-      if ((await shareFiles([file], buildShareText(shareInfo))) === 'failed') {
+      if ((await shareFiles([file], buildShareText(shareInfo))).result === 'failed') {
         showPrompt([file], 'phone');
       }
       return;
@@ -356,7 +356,9 @@ export const ShareButton: React.FC<ShareButtonProps> = ({
         showPrompt(cardFiles, deliverFiles(cardFiles));
         return;
       }
-      const result = await shareFiles(cardFiles, buildShareText(shareInfo), { fileOnly: true });
+      const { result } = await shareFiles(cardFiles, buildShareText(shareInfo), {
+        fileOnly: true,
+      });
       if (result === 'failed') {
         showPrompt(cardFiles, 'phone');
       }
@@ -515,6 +517,7 @@ export const ShareButton: React.FC<ShareButtonProps> = ({
             <DownloadInstructions
               shareInfo={shareInfo}
               exportType={exportType}
+              cardCount={cardCount}
               onDismiss={closeInstructions}
             />
           ),

@@ -60,57 +60,29 @@ export function canShareFiles(env: ShareEnv = getBrowserShareEnv()): boolean {
 }
 
 /**
- * Return true when the browser has a share sheet.
- * Do not use navigator.canShare({ text }). Some browsers return false for text-only data even when share works.
- */
-export function canShareText(env: ShareEnv = getBrowserShareEnv()): boolean {
-  return typeof env.share === 'function';
-}
-
-/**
  * Use the share sheet only on touch devices that can share all the files in one share.
  */
 export function getShareMode(files: File[], env: ShareEnv = getBrowserShareEnv()): ShareMode {
   return canShareFiles(env) && env.canShare?.({ files }) ? 'native' : 'download';
 }
 
+export interface ShareOutcome {
+  result: ShareResult;
+  copied: boolean;
+}
+
 /**
- * Copy the post text and open the share sheet with the files.
- * Set fileOnly to leave the text out of the share. On iOS, a share with text can hide Save to Files or save a text file.
- * Call this directly from a tap handler. Safari rejects the share if an await comes first.
+ * Copy the post text and open the share sheet with the files. Return the share result and whether the text was copied.
+ * Set fileOnly to leave the text out of the share. The LinkedIn Android app and iOS drop the text from a share with files,
+ * and on iOS a share with text can hide Save Image.
+ * Call this directly from a tap handler. The browser rejects the share if an await comes first.
  */
 export async function shareFiles(
   files: File[],
   text: string,
   { fileOnly = false }: { fileOnly?: boolean } = {},
   env: ShareEnv = getBrowserShareEnv(),
-): Promise<ShareResult> {
-  const { result } = await copyAndShare(text, fileOnly ? { files } : { files, text }, env);
-  return result;
-}
-
-/**
- * Copy the text and open the share sheet with only the text. Return the share result and whether the text was copied.
- * The LinkedIn Android app fills in a new post from a text-only share. It drops the text from a share with a file.
- * Call this directly from a tap handler. The browser rejects the share if an await comes first.
- */
-export function shareText(
-  text: string,
-  env: ShareEnv = getBrowserShareEnv(),
-): Promise<TextShareOutcome> {
-  return copyAndShare(text, { text }, env);
-}
-
-export interface TextShareOutcome {
-  result: ShareResult;
-  copied: boolean;
-}
-
-async function copyAndShare(
-  text: string,
-  data: ShareData,
-  env: ShareEnv,
-): Promise<TextShareOutcome> {
+): Promise<ShareOutcome> {
   if (!env.share) {
     return { result: 'failed', copied: false };
   }
@@ -125,7 +97,7 @@ async function copyAndShare(
 
   let result: ShareResult;
   try {
-    await env.share(data);
+    await env.share(fileOnly ? { files } : { files, text });
     result = 'shared';
   } catch (error) {
     result = error instanceof Error && error.name === 'AbortError' ? 'cancelled' : 'failed';
