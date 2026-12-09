@@ -12,6 +12,7 @@ interface IosSharePromptProps {
   files: File[];
   shareInfo: ShareInfo;
   exportType: ExportType;
+  onFallback: () => void;
   onDismiss: () => void;
 }
 
@@ -24,6 +25,7 @@ export const IosSharePrompt: React.FC<IosSharePromptProps> = ({
   files,
   shareInfo,
   exportType,
+  onFallback,
   onDismiss,
 }) => {
   const [copyStatus, setCopyStatus] = useState<CopyStatusValue>('idle');
@@ -40,11 +42,18 @@ export const IosSharePrompt: React.FC<IosSharePromptProps> = ({
 
   // Copy the post text and open the share sheet with only the cards.
   // iOS drops the text from a share with files, and a share with text can hide Save Image.
+  // Download the cards when the share fails.
   const handleSharePhotos = useCallback(async () => {
     setCopyStatus('idle');
-    const { copied } = await shareFiles(files, buildShareText(shareInfo), { fileOnly: true });
+    const { result, copied } = await shareFiles(files, buildShareText(shareInfo), {
+      fileOnly: true,
+    });
+    if (result === 'failed') {
+      onFallback();
+      return;
+    }
     setCopyStatus(copied ? 'copied' : 'failed');
-  }, [files, shareInfo]);
+  }, [files, shareInfo, onFallback]);
 
   const steps = isPhotos ? (
     <>

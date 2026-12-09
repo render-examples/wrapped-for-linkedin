@@ -503,6 +503,7 @@ export const ShareButton: React.FC<ShareButtonProps> = ({
               files={exportedFiles}
               shareInfo={shareInfo}
               exportType={exportType}
+              onFallback={handleFallbackDownload}
               onDismiss={closeInstructions}
             />
           ) : promptMode === 'phone' && exportedFiles.length > 0 ? (

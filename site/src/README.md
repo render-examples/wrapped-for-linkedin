@@ -260,7 +260,7 @@ Shows job titles, locations, industries, seniority levels, company sizes, and co
 - `StageCopy.tsx` renders the copy for each card type on the stage.
 - `StoryCard.tsx` renders the 4:5 share card in its colorway. The stage keeps every card in a hidden deck offscreen, and the share button exports from there.
 - `ShareButton.tsx` exports cards as PNG or PDF on desktop, or as PNG photos on phones, and opens the share flow.
-- `IosSharePrompt.tsx` tells iPhone and iPad users how to share the cards to LinkedIn.
+- `IosSharePrompt.tsx` tells iPhone and iPad users how to share the cards to LinkedIn. If the share of all cards fails, it downloads them.
 - `AndroidSharePrompt.tsx` shares the cards to LinkedIn on other phones.
 - `DownloadInstructions.tsx` shows the steps to attach a downloaded card on desktop, or when sharing fails.
 
