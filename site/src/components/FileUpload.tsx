@@ -220,7 +220,7 @@ export const FileUpload: React.FC<FileUploadProps> = ({
                 <span className="landing-step-index">3</span>
                 <span>
                   <span className="landing-step-title">
-                    {touch ? 'Choose it above' : 'Drop it here'}
+                    {touch ? 'Choose it above' : 'Upload analytics here'}
                   </span>
                 </span>
               </li>
