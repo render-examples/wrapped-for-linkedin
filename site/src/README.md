@@ -183,7 +183,7 @@ ShareButton exports the cards
 ├── PNG → imageExport.ts → html-to-image
 ├── PDF → pdfExport.ts → jsPDF
 ├── Android PNG → share sheet → LinkedIn → paste text
-├── Android PDF → Share to LinkedIn → download, copy text, open LinkedIn
+├── Android PDF → Share to LinkedIn → download, share sheet with text → LinkedIn
 ├── iPhone PNG → Save photo → share sheet → Save Image → Photos
 ├── iPhone PDF → Save PDF → share sheet → Save to Files → Files
 ├── iPhone prompt → Open LinkedIn → copied post text → LinkedIn
