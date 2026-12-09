@@ -1,7 +1,6 @@
 import React, { useCallback, useState } from 'react';
-import { buildShareText, openLinkedInShare } from '@utils/linkedinShareLink';
-import { shareFile } from '@utils/webShare';
-import { sharePdfToLinkedIn } from '@utils/pdfShare';
+import { buildShareText } from '@utils/linkedinShareLink';
+import { shareFiles } from '@utils/webShare';
 import { ShareModal } from '@components/WrappedStories/ShareModal';
 import { CopyStatus, type CopyStatusValue } from '@components/WrappedStories/CopyStatus';
 import { InAppBrowserNote } from '@components/WrappedStories/InAppBrowserNote';
@@ -10,7 +9,7 @@ import type { ShareInfo } from '@/types/wrappedStories';
 import '@styles/SharePrompt.css';
 
 interface AndroidSharePromptProps {
-  file: File;
+  files: File[];
   shareInfo: ShareInfo;
   exportType: ExportType;
   onFallback: () => void;
@@ -18,12 +17,12 @@ interface AndroidSharePromptProps {
 }
 
 /**
- * On Android and other phones that are not iPhone, share the file to LinkedIn from a new tap.
- * The PNG prompt shows only when the share sheet could not open on the PNG tap.
- * The LinkedIn Android app drops the text from a share with a file, so the PDF button downloads the PDF and shares only the text.
+ * On Android and other phones that are not iPhone, share the files to LinkedIn from a new tap.
+ * The prompt shows only when the share sheet could not open on the menu tap.
+ * The LinkedIn Android app drops the text from a share with files, so the photos share leaves out the text and copies it.
  */
 export const AndroidSharePrompt: React.FC<AndroidSharePromptProps> = ({
-  file,
+  files,
   shareInfo,
   exportType,
   onFallback,
@@ -31,85 +30,66 @@ export const AndroidSharePrompt: React.FC<AndroidSharePromptProps> = ({
 }) => {
   const [isSharing, setIsSharing] = useState(false);
   const [copyStatus, setCopyStatus] = useState<CopyStatusValue>('idle');
-  const [shareFailed, setShareFailed] = useState(false);
-  const [downloaded, setDownloaded] = useState(false);
-  const isPdf = exportType === 'all-cards';
+  const isPhotos = exportType === 'all-photos';
 
-  // Close the prompt after a share. Download the image when the share fails.
-  const handleShareImage = useCallback(async () => {
+  // Download the files when the share fails. Close the prompt after a share of one card.
+  // After a share of all cards, keep the prompt open, so the user can copy the text if the copy failed.
+  const handleShare = useCallback(async () => {
     setIsSharing(true);
-    const result = await shareFile(file, buildShareText(shareInfo));
-    setIsSharing(false);
-    if (result === 'shared') {
-      onDismiss();
-    } else if (result === 'failed') {
-      onFallback();
-    }
-  }, [file, shareInfo, onDismiss, onFallback]);
-
-  // Download the PDF on the first tap only, so a second tap does not save a copy of the file.
-  const handleSharePdf = useCallback(async () => {
-    const pending = sharePdfToLinkedIn(file, shareInfo, { skipDownload: downloaded });
-    setDownloaded(true);
-    setIsSharing(true);
-    setShareFailed(false);
     setCopyStatus('idle');
-    const outcome = await pending;
+    const { result, copied } = await shareFiles(files, buildShareText(shareInfo), {
+      fileOnly: isPhotos,
+    });
     setIsSharing(false);
-    if (outcome.kind === 'share' && outcome.result === 'cancelled') {
-      return;
+    if (result === 'failed') {
+      onFallback();
+    } else if (result === 'shared') {
+      if (isPhotos) {
+        setCopyStatus(copied ? 'copied' : 'failed');
+      } else {
+        onDismiss();
+      }
     }
-    setCopyStatus(outcome.copied ? 'copied' : 'failed');
-    setShareFailed(outcome.kind === 'share' && outcome.result === 'failed');
-  }, [file, shareInfo, downloaded]);
-
-  // When the share sheet fails, open LinkedIn from a new tap.
-  const handleOpenLinkedIn = useCallback(async () => {
-    setCopyStatus((await openLinkedInShare(shareInfo)) ? 'copied' : 'failed');
-  }, [shareInfo]);
+  }, [files, shareInfo, isPhotos, onDismiss, onFallback]);
 
   return (
     <ShareModal
-      title={isPdf ? 'Your cards are ready' : 'Your card is ready'}
+      title={isPhotos ? 'Your cards are ready' : 'Your card is ready'}
       closeLabel="Close share prompt"
       onDismiss={onDismiss}
       className="phone-share-modal"
     >
       <InAppBrowserNote />
       <div className="phone-share-steps">
-        <p className="instructions-text">
-          {isPdf ? (
-            <>
-              Tap <b>Share to LinkedIn</b>. We save your cards as a PDF and open the share sheet
-              with your post text. Pick <b>LinkedIn</b>. Then tap <b>+</b>, then <b>Document</b>,
-              and choose the PDF from <b>Recent files</b>. Give the file a name like "Wrapped".
-            </>
-          ) : (
-            <>
-              Tap <b>Share to LinkedIn</b>, then pick LinkedIn. We also copy your post text, so you
-              can paste it into your post.
-            </>
-          )}
-        </p>
+        {isPhotos ? (
+          <ul className="phone-share-list instructions-text">
+            <li>
+              Tap <b>Share to LinkedIn</b>, then pick <b>LinkedIn</b>. All {files.length} cards open
+              in a new post.
+            </li>
+            <li>Paste your post text. We copy it when you tap the button.</li>
+            <li>
+              Tap <b>Post</b>.
+            </li>
+          </ul>
+        ) : (
+          <p className="instructions-text">
+            Tap <b>Share to LinkedIn</b>, then pick LinkedIn. We also copy your post text, so you
+            can paste it into your post.
+          </p>
+        )}
         <button
           className="button primary btn-share-linkedin"
-          onClick={isPdf ? handleSharePdf : handleShareImage}
+          onClick={handleShare}
           disabled={isSharing}
         >
           <img src="/images/dashboard/linkedin-logo.png" alt="" className="btn-linkedin-icon" />
           Share to LinkedIn
         </button>
-        {!isPdf && (
-          <button className="button secondary phone-share-save" onClick={onFallback}>
-            Download instead
-          </button>
-        )}
-        {shareFailed && (
-          <button className="button secondary phone-share-save" onClick={handleOpenLinkedIn}>
-            Open LinkedIn
-          </button>
-        )}
-        <CopyStatus status={copyStatus} text={buildShareText(shareInfo)} />
+        <button className="button secondary phone-share-save" onClick={onFallback}>
+          Download instead
+        </button>
+        {isPhotos && <CopyStatus status={copyStatus} text={buildShareText(shareInfo)} />}
       </div>
     </ShareModal>
   );

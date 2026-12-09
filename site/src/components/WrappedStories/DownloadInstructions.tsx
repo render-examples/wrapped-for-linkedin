@@ -5,27 +5,33 @@ import { isTouchDevice } from '@utils/webShare';
 import { ShareModal } from '@components/WrappedStories/ShareModal';
 import type { ShareInfo } from '@/types/wrappedStories';
 
-export type ExportType = 'current-card' | 'all-cards';
+// 'all-cards' is the PDF on desktop. 'all-photos' is all cards as PNGs on touch devices.
+export type ExportType = 'current-card' | 'all-cards' | 'all-photos';
 
 interface DownloadInstructionsProps {
   shareInfo: ShareInfo;
   exportType: ExportType;
+  // The number of downloaded files. The steps for all cards as PNGs use it.
+  fileCount: number;
   onDismiss: () => void;
 }
 
 /**
  * Show the steps to attach a downloaded export to a LinkedIn post.
- * The steps are different for a PNG of one card and a PDF of all cards.
+ * The steps are different for a PNG of one card, PNGs of all cards, and a PDF of all cards.
  */
 export const DownloadInstructions: React.FC<DownloadInstructionsProps> = ({
   shareInfo,
   exportType,
+  fileCount,
   onDismiss,
 }) => {
   const touch = isTouchDevice();
   const click = touch ? 'Tap' : 'Click';
   const clicking = touch ? 'tapping' : 'clicking';
   const [copied, setCopied] = useState(false);
+  // The card files are numbered 01, 02, and so on.
+  const lastCardNumber = String(fileCount).padStart(2, '0');
 
   const handleShare = async () => {
     if (await openLinkedInShare(shareInfo)) {
@@ -74,6 +80,18 @@ export const DownloadInstructions: React.FC<DownloadInstructionsProps> = ({
               <p className="instruction-step">
                 2. <b>Attach your card.</b>
                 {` ${click} the image icon in the bottom left of the post modal. Select your Wrapped for LinkedIn card image (PNG file).`}
+              </p>
+              <img
+                src="/images/share/add-media.png"
+                alt={`${click} the image icon`}
+                className="instruction-image"
+              />
+            </>
+          ) : exportType === 'all-photos' ? (
+            <>
+              <p className="instruction-step">
+                2. <b>Attach your cards.</b>
+                {` ${click} the image icon in the bottom left of the post. Select all ${fileCount} card images. Keep them in order, from 01 to ${lastCardNumber}. If your browser asks, allow it to download several files.`}
               </p>
               <img
                 src="/images/share/add-media.png"

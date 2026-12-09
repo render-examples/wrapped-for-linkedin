@@ -3,6 +3,7 @@ import { createPortal } from 'react-dom';
 import { autoUpdate, flip, offset, shift, size, useFloating } from '@floating-ui/react-dom';
 import { exportCardAsImage } from '@exports/imageExport';
 import { buildCardsPDF } from '@exports/pdfExport';
+import { renderCardFiles } from '@exports/cardFiles';
 import {
   DownloadInstructions,
   type ExportType,
@@ -12,12 +13,12 @@ import { IosSharePrompt } from '@components/WrappedStories/IosSharePrompt';
 import {
   canShareFiles,
   dataUrlToFile,
-  deliverFile,
+  deliverFiles,
   downloadFile,
   isIOS,
   isLinkedInInAppBrowser,
   isTouchDevice,
-  shareFile,
+  shareFiles,
   type PromptMode,
 } from '@utils/webShare';
 import { buildShareText } from '@utils/linkedinShareLink';
@@ -51,13 +52,14 @@ function getMenuNote(): string | null {
     return 'Sharing works best on a computer or an Android phone.';
   }
   if (canShareFiles()) {
-    return 'We copy your post text when you share. For one card, pick LinkedIn in the share sheet. Then paste the text into your post.';
+    return 'We copy your post text when you share. Pick LinkedIn in the share sheet, then paste the text into your post.';
   }
   return 'We copy your post text when you share. Paste it into your LinkedIn post.';
 }
 
 /**
- * A share button with a menu. Export the current card as a PNG, or all cards as one PDF.
+ * A share button with a menu. Export the current card as a PNG.
+ * Export all cards as one PDF on desktop, or as PNG photos for one share on touch devices.
  */
 export const ShareButton: React.FC<ShareButtonProps> = ({
   cardId,
@@ -71,7 +73,7 @@ export const ShareButton: React.FC<ShareButtonProps> = ({
   const [showInstructions, setShowInstructions] = useState(false);
   const [exportType, setExportType] = useState<ExportType>('current-card');
   const [error, setError] = useState<string | null>(null);
-  const [exportedFile, setExportedFile] = useState<File | null>(null);
+  const [exportedFiles, setExportedFiles] = useState<File[]>([]);
   const [promptMode, setPromptMode] = useState<PromptMode>('download');
   const dropdownRef = useRef<HTMLDivElement>(null);
   const buttonRef = useRef<HTMLButtonElement>(null);
@@ -104,6 +106,10 @@ export const ShareButton: React.FC<ShareButtonProps> = ({
   // Both values store the card ID. Each use checks it, so a file for another card is never shared.
   const [prerendered, setPrerendered] = useState<CardFile | null>(null);
   const prerenderRef = useRef<{ cardId: string; promise: Promise<File> } | null>(null);
+  // On phones, all cards also render as PNGs when the menu opens, once per mount.
+  // The files do not depend on the current card, so they stay valid when the user moves to another card.
+  const [cardFiles, setCardFiles] = useState<File[] | null>(null);
+  const cardFilesRef = useRef<Promise<File[]> | null>(null);
 
   // Move focus into the menu when it opens, so keyboard users can reach the options.
   // The menu is in a portal at the end of the page, so Tab from the button does not reach it.
@@ -123,7 +129,7 @@ export const ShareButton: React.FC<ShareButtonProps> = ({
       if (event.persisted) {
         setIsDropdownOpen(false);
         setShowInstructions(false);
-        setExportedFile(null);
+        setExportedFiles([]);
       }
     };
     window.addEventListener('pageshow', handlePageShow);
@@ -168,10 +174,10 @@ export const ShareButton: React.FC<ShareButtonProps> = ({
   }, []);
 
   /**
-   * Show the prompt for an exported file.
+   * Show the prompt for exported files.
    */
-  const showPrompt = useCallback((file: File, mode: PromptMode) => {
-    setExportedFile(file);
+  const showPrompt = useCallback((files: File[], mode: PromptMode) => {
+    setExportedFiles(files);
     setPromptMode(mode);
     setShowInstructions(true);
   }, []);
@@ -179,11 +185,11 @@ export const ShareButton: React.FC<ShareButtonProps> = ({
   const closeInstructions = useCallback(() => setShowInstructions(false), []);
 
   const handleFallbackDownload = useCallback(() => {
-    if (exportedFile) {
-      downloadFile(exportedFile);
+    for (const file of exportedFiles) {
+      downloadFile(file);
     }
     setPromptMode('download');
-  }, [exportedFile]);
+  }, [exportedFiles]);
 
   /**
    * Render the current card as a PNG file.
@@ -198,11 +204,24 @@ export const ShareButton: React.FC<ShareButtonProps> = ({
   }, [cardRef, cardId]);
 
   /**
-   * Start the PNG render in the background, once per card.
+   * Return the elements of all cards, in card order.
    */
-  const startPrerender = useCallback(() => {
+  const getCardElements = useCallback((): HTMLElement[] => {
+    const cardElements = allCardRefs
+      .map((ref) => ref.current)
+      .filter((element) => element !== null);
+    if (cardElements.length === 0) {
+      throw new Error('Card elements not found. Make sure cards are displayed first.');
+    }
+    return cardElements;
+  }, [allCardRefs]);
+
+  /**
+   * Start the PNG render in the background, once per card. Return the pending render.
+   */
+  const startPrerender = useCallback((): Promise<File> => {
     if (prerenderRef.current?.cardId === cardId) {
-      return;
+      return prerenderRef.current.promise;
     }
     const promise = renderCardFile();
     prerenderRef.current = { cardId, promise };
@@ -219,7 +238,38 @@ export const ShareButton: React.FC<ShareButtonProps> = ({
         }
       },
     );
+    return promise;
   }, [cardId, renderCardFile]);
+
+  /**
+   * Start the render of all cards in the background, once per mount, after the given render.
+   * The current card renders first, so the image cache gives it to this render.
+   */
+  const startCardFilesPrerender = useCallback(
+    (after: Promise<unknown>) => {
+      if (cardFilesRef.current) {
+        return;
+      }
+      const promise = after
+        .catch(() => undefined)
+        .then(() => renderCardFiles(getCardElements(), shareInfo.year));
+      cardFilesRef.current = promise;
+      promise.then(
+        (files) => {
+          if (cardFilesRef.current === promise) {
+            setCardFiles(files);
+          }
+        },
+        () => {
+          // The normal export path shows the error. Clear the ref so that path renders again.
+          if (cardFilesRef.current === promise) {
+            cardFilesRef.current = null;
+          }
+        },
+      );
+    },
+    [getCardElements, shareInfo.year],
+  );
 
   /**
    * Close the menu and clear the last error before an export or a share.
@@ -231,16 +281,16 @@ export const ShareButton: React.FC<ShareButtonProps> = ({
   }, []);
 
   /**
-   * Run an export, show the spinner while it runs, and deliver the file.
+   * Run an export, show the spinner while it runs, and deliver the files.
    * The task throws to show an error message.
    */
   const runExport = useCallback(
-    async (type: ExportType, task: () => Promise<File>, fallbackMessage: string) => {
+    async (type: ExportType, task: () => Promise<File[]>, fallbackMessage: string) => {
       beginExport(type);
       setIsExporting(true);
       try {
-        const file = await task();
-        showPrompt(file, deliverFile(file));
+        const files = await task();
+        showPrompt(files, deliverFiles(files));
       } catch (err) {
         setError(err instanceof Error ? err.message : fallbackMessage);
         console.error('Export failed:', err);
@@ -251,26 +301,40 @@ export const ShareButton: React.FC<ShareButtonProps> = ({
     [beginExport, showPrompt],
   );
 
-  const handlePNGExport = useCallback(async () => {
-    // Call share before any await. Browsers allow a share only during or just after a tap.
-    // On Android, show the prompt only when the share fails. On iPhone, show the prompt only.
-    // Its Save photo button opens the share sheet.
-    if (prerendered?.cardId === cardId) {
-      const file = prerendered.file;
-      beginExport('current-card');
-      if (isIOS()) {
-        showPrompt(file, 'ios');
+  /**
+   * Deliver files that rendered before the tap. Call this before any await.
+   * Browsers allow a share only during or just after a tap.
+   * On iPhone, show the prompt only, because its button opens the share sheet.
+   * On a device that cannot share the files, download them. Otherwise share them, and show the prompt only when the share fails.
+   */
+  const deliverReadyFiles = useCallback(
+    async (type: ExportType, files: File[], options: { fileOnly?: boolean } = {}) => {
+      beginExport(type);
+      const mode = deliverFiles(files);
+      if (mode !== 'phone') {
+        showPrompt(files, mode);
         return;
       }
-      if ((await shareFile(file, buildShareText(shareInfo))) === 'failed') {
-        showPrompt(file, 'phone');
+      if ((await shareFiles(files, buildShareText(shareInfo), options)).result === 'failed') {
+        showPrompt(files, 'phone');
       }
+    },
+    [shareInfo, beginExport, showPrompt],
+  );
+
+  const handlePNGExport = useCallback(async () => {
+    if (prerendered?.cardId === cardId) {
+      await deliverReadyFiles('current-card', [prerendered.file]);
       return;
     }
 
     const pending = prerenderRef.current?.cardId === cardId ? prerenderRef.current.promise : null;
-    await runExport('current-card', () => pending ?? renderCardFile(), 'Failed to export card');
-  }, [cardId, prerendered, shareInfo, beginExport, showPrompt, renderCardFile, runExport]);
+    await runExport(
+      'current-card',
+      async () => [await (pending ?? renderCardFile())],
+      'Failed to export card',
+    );
+  }, [cardId, prerendered, deliverReadyFiles, renderCardFile, runExport]);
 
   /**
    * Export all cards as one PDF.
@@ -279,18 +343,33 @@ export const ShareButton: React.FC<ShareButtonProps> = ({
     await runExport(
       'all-cards',
       async () => {
-        const cardElements = allCardRefs
-          .map((ref) => ref.current)
-          .filter((element) => element !== null);
-        if (cardElements.length === 0) {
-          throw new Error('Card elements not found. Make sure cards are displayed first.');
-        }
-        const pdf = await buildCardsPDF(cardElements);
-        return new File([pdf], `wrapped_${shareInfo.year}.pdf`, { type: 'application/pdf' });
+        const pdf = await buildCardsPDF(getCardElements());
+        return [new File([pdf], `wrapped_${shareInfo.year}.pdf`, { type: 'application/pdf' })];
       },
       'Failed to export PDF',
     );
-  }, [allCardRefs, shareInfo, runExport]);
+  }, [getCardElements, shareInfo, runExport]);
+
+  /**
+   * Share all cards as PNG photos in one share, on touch devices.
+   * The share has no text, because LinkedIn and iOS drop the text from a share with files.
+   */
+  const handlePhotosExport = useCallback(async () => {
+    if (cardFiles) {
+      await deliverReadyFiles('all-photos', cardFiles, { fileOnly: true });
+      return;
+    }
+
+    const pending = cardFilesRef.current;
+    await runExport(
+      'all-photos',
+      () =>
+        (pending ?? renderCardFiles(getCardElements(), shareInfo.year)).catch((err: unknown) => {
+          throw new Error('We could not create your cards. Try again.', { cause: err });
+        }),
+      'We could not create your cards. Try again.',
+    );
+  }, [cardFiles, shareInfo, deliverReadyFiles, runExport, getCardElements]);
 
   const handleToggleDropdown = useCallback(() => {
     if (isExporting) {
@@ -300,13 +379,14 @@ export const ShareButton: React.FC<ShareButtonProps> = ({
       setError(null);
       onPauseAutoPlay();
       if (canShareFiles()) {
-        startPrerender();
+        startCardFilesPrerender(startPrerender());
       }
     }
     setIsDropdownOpen((prev) => !prev);
-  }, [isExporting, isDropdownOpen, onPauseAutoPlay, startPrerender]);
+  }, [isExporting, isDropdownOpen, onPauseAutoPlay, startPrerender, startCardFilesPrerender]);
 
   const menuNote = isDropdownOpen ? getMenuNote() : null;
+  const cardCount = allCardRefs.length;
 
   return (
     <div className="share-button-wrapper">
@@ -374,13 +454,25 @@ export const ShareButton: React.FC<ShareButtonProps> = ({
                 </span>
               </button>
 
-              <button role="menuitem" className="dropdown-option" onClick={handlePDFExport}>
-                <span className="option-tag">PDF</span>
-                <span className="option-content">
-                  <span className="option-title">All {allCardRefs.length} cards</span>
-                  <span className="option-description">One document, posts as a carousel</span>
-                </span>
-              </button>
+              {isTouchDevice() ? (
+                <button role="menuitem" className="dropdown-option" onClick={handlePhotosExport}>
+                  <span className="option-tag">PNG</span>
+                  <span className="option-content">
+                    <span className="option-title">All {cardCount} cards</span>
+                    <span className="option-description">
+                      {cardCount} photos, for one LinkedIn post
+                    </span>
+                  </span>
+                </button>
+              ) : (
+                <button role="menuitem" className="dropdown-option" onClick={handlePDFExport}>
+                  <span className="option-tag">PDF</span>
+                  <span className="option-content">
+                    <span className="option-title">All {cardCount} cards</span>
+                    <span className="option-description">One document, posts as a carousel</span>
+                  </span>
+                </button>
+              )}
 
               {menuNote && (
                 <p role="note" className="share-menu-note">
@@ -404,16 +496,17 @@ export const ShareButton: React.FC<ShareButtonProps> = ({
       {/* The portal puts the modal outside the card's stacking context. */}
       {showInstructions &&
         createPortal(
-          promptMode === 'ios' && exportedFile ? (
+          promptMode === 'ios' && exportedFiles.length > 0 ? (
             <IosSharePrompt
-              file={exportedFile}
+              files={exportedFiles}
               shareInfo={shareInfo}
               exportType={exportType}
+              onFallback={handleFallbackDownload}
               onDismiss={closeInstructions}
             />
-          ) : promptMode === 'phone' && exportedFile ? (
+          ) : promptMode === 'phone' && exportedFiles.length > 0 ? (
             <AndroidSharePrompt
-              file={exportedFile}
+              files={exportedFiles}
               shareInfo={shareInfo}
               exportType={exportType}
               onFallback={handleFallbackDownload}
@@ -423,6 +516,7 @@ export const ShareButton: React.FC<ShareButtonProps> = ({
             <DownloadInstructions
               shareInfo={shareInfo}
               exportType={exportType}
+              fileCount={exportedFiles.length}
               onDismiss={closeInstructions}
             />
           ),

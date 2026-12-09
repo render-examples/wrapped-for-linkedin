@@ -60,61 +60,29 @@ export function canShareFiles(env: ShareEnv = getBrowserShareEnv()): boolean {
 }
 
 /**
- * Return true when the browser has a share sheet.
- * Do not use navigator.canShare({ text }). Some browsers return false for text-only data even when share works.
+ * Use the share sheet only on touch devices that can share all the files in one share.
  */
-export function canShareText(env: ShareEnv = getBrowserShareEnv()): boolean {
-  return typeof env.share === 'function';
+export function getShareMode(files: File[], env: ShareEnv = getBrowserShareEnv()): ShareMode {
+  return canShareFiles(env) && env.canShare?.({ files }) ? 'native' : 'download';
 }
 
-/**
- * Use the share sheet only on touch devices that can share the file.
- */
-export function getShareMode(file: File, env: ShareEnv = getBrowserShareEnv()): ShareMode {
-  return canShareFiles(env) && env.canShare?.({ files: [file] }) ? 'native' : 'download';
-}
-
-/**
- * Copy the post text and open the share sheet with the file.
- * Set fileOnly to leave the text out of the share. On iOS, a share with text can hide Save to Files or save a text file.
- * Call this directly from a tap handler. Safari rejects the share if an await comes first.
- */
-export async function shareFile(
-  file: File,
-  text: string,
-  { fileOnly = false }: { fileOnly?: boolean } = {},
-  env: ShareEnv = getBrowserShareEnv(),
-): Promise<ShareResult> {
-  const { result } = await copyAndShare(
-    text,
-    fileOnly ? { files: [file] } : { files: [file], text },
-    env,
-  );
-  return result;
-}
-
-/**
- * Copy the text and open the share sheet with only the text. Return the share result and whether the text was copied.
- * The LinkedIn Android app fills in a new post from a text-only share. It drops the text from a share with a file.
- * Call this directly from a tap handler. The browser rejects the share if an await comes first.
- */
-export function shareText(
-  text: string,
-  env: ShareEnv = getBrowserShareEnv(),
-): Promise<TextShareOutcome> {
-  return copyAndShare(text, { text }, env);
-}
-
-export interface TextShareOutcome {
+export interface ShareOutcome {
   result: ShareResult;
   copied: boolean;
 }
 
-async function copyAndShare(
+/**
+ * Copy the post text and open the share sheet with the files. Return the share result and whether the text was copied.
+ * Set fileOnly to leave the text out of the share. The LinkedIn Android app and iOS drop the text from a share with files,
+ * and on iOS a share with text can hide Save Image.
+ * Call this directly from a tap handler. The browser rejects the share if an await comes first.
+ */
+export async function shareFiles(
+  files: File[],
   text: string,
-  data: ShareData,
-  env: ShareEnv,
-): Promise<TextShareOutcome> {
+  { fileOnly = false }: { fileOnly?: boolean } = {},
+  env: ShareEnv = getBrowserShareEnv(),
+): Promise<ShareOutcome> {
   if (!env.share) {
     return { result: 'failed', copied: false };
   }
@@ -129,7 +97,7 @@ async function copyAndShare(
 
   let result: ShareResult;
   try {
-    await env.share(data);
+    await env.share(fileOnly ? { files } : { files, text });
     result = 'shared';
   } catch (error) {
     result = error instanceof Error && error.name === 'AbortError' ? 'cancelled' : 'failed';
@@ -153,27 +121,25 @@ export function downloadFile(file: File): void {
 }
 
 /**
- * Save an exported file, and return the prompt to show.
- * iPhone keeps every file for the iPhone prompt, where each save needs a tap.
- * Other phones keep a PDF for the prompt. iPhone Safari opens a downloaded PDF in a viewer and does not save it.
- * Phones keep a PNG for the share sheet, because only Save Image puts it in Photos.
- * Desktops download every file.
+ * Save exported files, and return the prompt to show.
+ * iPhone keeps the files for the iPhone prompt, where the share needs a tap.
+ * Other touch devices keep the files for the share sheet when they can share all of them.
+ * All other devices download each file.
  */
-export function deliverFile(
-  file: File,
+export function deliverFiles(
+  files: File[],
   env: ShareEnv = getBrowserShareEnv(),
   download: (file: File) => void = downloadFile,
 ): PromptMode {
   if (env.isIOS) {
     return 'ios';
   }
-  if (env.isTouchDevice && file.type === 'application/pdf') {
+  if (getShareMode(files, env) === 'native') {
     return 'phone';
   }
-  if (getShareMode(file, env) === 'native') {
-    return 'phone';
+  for (const file of files) {
+    download(file);
   }
-  download(file);
   return 'download';
 }
 

@@ -66,7 +66,7 @@ src/
 │   ├── BadgesSection.tsx     # Earned badges
 │   ├── BadgeEmblem.tsx       # One badge sticker
 │   ├── TopPostsDisplay.tsx   # Top posts
-│   ├── PostEmbed.tsx         # LinkedIn post embed and a link to the post
+│   ├── PostEmbed.tsx         # LinkedIn post embed, or a message when LinkedIn cannot show the post
 │   ├── DemographicsView.tsx  # Audience demographics
 │   ├── FinalMessage.tsx      # Closing section, with sheets tossed around the sign-off
 │   ├── Icon.tsx              # SVG icon set
@@ -75,6 +75,7 @@ src/
 │   ├── imageExport.ts   # Export one card as PNG
 │   ├── batchImageExporter.ts # Export many cards
 │   ├── pdfExport.ts     # Export cards as PDF
+│   ├── cardFiles.ts     # Export all cards as PNG files for one share
 │   └── imageCache.ts    # Cache for exported images
 ├── hooks/               # React hooks
 │   ├── useCache.ts      # Save and clear cached data
@@ -181,12 +182,13 @@ User opens the share menu
     ↓
 ShareButton exports the cards
 ├── PNG → imageExport.ts → html-to-image
-├── PDF → pdfExport.ts → jsPDF
+├── All cards on desktop → pdfExport.ts → jsPDF
+├── All cards on phones → cardFiles.ts → one PNG per card
 ├── Android PNG → share sheet → LinkedIn → paste text
-├── Android PDF → Share to LinkedIn → download, share sheet with text → LinkedIn
+├── Android all cards → share sheet with every card → LinkedIn → paste text
 ├── iPhone PNG → Save photo → share sheet → Save Image → Photos
-├── iPhone PDF → Save PDF → share sheet → Save to Files → Files
-├── iPhone prompt → Open LinkedIn → copied post text → LinkedIn
+├── iPhone all cards → Share to LinkedIn → share sheet with every card → LinkedIn → paste text
+├── iPhone PNG prompt → Open LinkedIn → copied post text → LinkedIn
 ├── Phone download → linkedinShareLink.ts → copied post text → LinkedIn
 └── Desktop → download → linkedinShareLink.ts → copied post text and pre-filled share URL
 ```
@@ -195,8 +197,10 @@ The LinkedIn app ignores the text in the share URL, so every **Open LinkedIn** b
 
 On phones, `ShareButton` shows one of two prompts. `isIOS()` in `webShare.ts` picks the prompt. "Android" means every touch device that `isIOS()` does not match.
 
-- `IosSharePrompt` shows each step above its button: save the file, open LinkedIn, then attach the file. The user taps **Save photo** or **Save PDF** to open the share sheet. The PDF share has no post text, because iOS can then hide **Save to Files** or save a text file. Safari's PDF viewer on iPhone has no share icon, so the page does not open the PDF in it. The share menu on iPhone says that sharing works best on a computer or an Android phone.
-- `AndroidSharePrompt` has no save step. A PNG tap opens the share sheet at once when the file is ready, and the prompt opens only when it is not ready or the share fails. For the PNG, the user pastes the copied text into the post. For the PDF, one tap on **Share to LinkedIn** downloads the PDF and opens the share sheet with only the post text, and LinkedIn opens a new post with the text in it.
+On touch devices, the share menu offers all cards as PNG photos in place of the PDF. Desktop keeps the PDF.
+
+- `IosSharePrompt` shows each step above its button. For one card, the user saves the photo, opens LinkedIn, and attaches the photo. For all cards, **Share to LinkedIn** copies the post text and opens the share sheet with every card, and the user picks LinkedIn and pastes the text. The share menu on iPhone says that sharing works best on a computer or an Android phone.
+- `AndroidSharePrompt` has no save step. A tap on either menu option opens the share sheet at once when the files are ready, and the prompt opens only when they are not ready or the share fails. The LinkedIn app drops the text from a share with files, so the user pastes the copied text into the post.
 
 The page cannot open LinkedIn or copy text when the export finishes, because phone browsers allow `window.open` and clipboard writes only during a tap.
 
@@ -256,9 +260,9 @@ Shows job titles, locations, industries, seniority levels, company sizes, and co
 - The arrow keys change cards and Space pauses, except when the focus is in a modal, menu, or text field.
 - `StageCopy.tsx` renders the copy for each card type on the stage.
 - `StoryCard.tsx` renders the 4:5 share card in its colorway. The stage keeps every card in a hidden deck offscreen, and the share button exports from there.
-- `ShareButton.tsx` exports cards as PNG or PDF and opens the share flow.
-- `IosSharePrompt.tsx` tells iPhone and iPad users how to save and attach the file, and opens LinkedIn.
-- `AndroidSharePrompt.tsx` shares the file to LinkedIn on other phones.
+- `ShareButton.tsx` exports cards as PNG or PDF on desktop, or as PNG photos on phones, and opens the share flow.
+- `IosSharePrompt.tsx` tells iPhone and iPad users how to share the cards to LinkedIn. If the share of all cards fails, it downloads them.
+- `AndroidSharePrompt.tsx` shares the cards to LinkedIn on other phones.
 - `DownloadInstructions.tsx` shows the steps to attach a downloaded card on desktop, or when sharing fails.
 
 ## Excel Parsing
