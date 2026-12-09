@@ -66,7 +66,7 @@ src/
 │   ├── BadgesSection.tsx     # Earned badges
 │   ├── BadgeEmblem.tsx       # One badge sticker
 │   ├── TopPostsDisplay.tsx   # Top posts
-│   ├── PostEmbed.tsx         # LinkedIn post embed and a link to the post
+│   ├── PostEmbed.tsx         # LinkedIn post embed, or a message when LinkedIn cannot show the post
 │   ├── DemographicsView.tsx  # Audience demographics
 │   ├── FinalMessage.tsx      # Closing section, with sheets tossed around the sign-off
 │   ├── Icon.tsx              # SVG icon set
