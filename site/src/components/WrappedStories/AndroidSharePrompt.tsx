@@ -10,7 +10,7 @@ import type { ShareInfo } from '@/types/wrappedStories';
 import '@styles/SharePrompt.css';
 
 interface AndroidSharePromptProps {
-  file: File;
+  files: File[];
   shareInfo: ShareInfo;
   exportType: ExportType;
   onFallback: () => void;
@@ -23,7 +23,7 @@ interface AndroidSharePromptProps {
  * The LinkedIn Android app drops the text from a share with a file, so the PDF button downloads the PDF and shares only the text.
  */
 export const AndroidSharePrompt: React.FC<AndroidSharePromptProps> = ({
-  file,
+  files,
   shareInfo,
   exportType,
   onFallback,
@@ -38,18 +38,18 @@ export const AndroidSharePrompt: React.FC<AndroidSharePromptProps> = ({
   // Close the prompt after a share. Download the image when the share fails.
   const handleShareImage = useCallback(async () => {
     setIsSharing(true);
-    const result = await shareFiles([file], buildShareText(shareInfo));
+    const result = await shareFiles([files[0]], buildShareText(shareInfo));
     setIsSharing(false);
     if (result === 'shared') {
       onDismiss();
     } else if (result === 'failed') {
       onFallback();
     }
-  }, [file, shareInfo, onDismiss, onFallback]);
+  }, [files, shareInfo, onDismiss, onFallback]);
 
   // Download the PDF on the first tap only, so a second tap does not save a copy of the file.
   const handleSharePdf = useCallback(async () => {
-    const pending = sharePdfToLinkedIn(file, shareInfo, { skipDownload: downloaded });
+    const pending = sharePdfToLinkedIn(files[0], shareInfo, { skipDownload: downloaded });
     setDownloaded(true);
     setIsSharing(true);
     setShareFailed(false);
@@ -61,7 +61,7 @@ export const AndroidSharePrompt: React.FC<AndroidSharePromptProps> = ({
     }
     setCopyStatus(outcome.copied ? 'copied' : 'failed');
     setShareFailed(outcome.kind === 'share' && outcome.result === 'failed');
-  }, [file, shareInfo, downloaded]);
+  }, [files, shareInfo, downloaded]);
 
   // When the share sheet fails, open LinkedIn from a new tap.
   const handleOpenLinkedIn = useCallback(async () => {

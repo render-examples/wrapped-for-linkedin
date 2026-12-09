@@ -9,7 +9,7 @@ import type { ShareInfo } from '@/types/wrappedStories';
 import '@styles/SharePrompt.css';
 
 interface IosSharePromptProps {
-  file: File;
+  files: File[];
   shareInfo: ShareInfo;
   exportType: ExportType;
   onDismiss: () => void;
@@ -28,7 +28,7 @@ function openInNewTab(file: File): void {
  * The page cannot share, open LinkedIn, or copy text after the export, so each step needs a tap.
  */
 export const IosSharePrompt: React.FC<IosSharePromptProps> = ({
-  file,
+  files,
   shareInfo,
   exportType,
   onDismiss,
@@ -43,19 +43,21 @@ export const IosSharePrompt: React.FC<IosSharePromptProps> = ({
   // Open the share sheet with only the PDF, so the user can tap Save to Files.
   // The PDF viewer on iPhone has no share icon, so open the PDF in it only when the share is not possible.
   const handleSavePdf = useCallback(async () => {
-    if (getShareMode([file]) === 'download') {
-      openInNewTab(file);
+    if (getShareMode([files[0]]) === 'download') {
+      openInNewTab(files[0]);
       return;
     }
-    if ((await shareFiles([file], buildShareText(shareInfo), { fileOnly: true })) === 'failed') {
-      openInNewTab(file);
+    if (
+      (await shareFiles([files[0]], buildShareText(shareInfo), { fileOnly: true })) === 'failed'
+    ) {
+      openInNewTab(files[0]);
     }
-  }, [file, shareInfo]);
+  }, [files, shareInfo]);
 
   // Open the share sheet, so the user can tap Save Image.
   const handleSaveImage = useCallback(() => {
-    void shareFiles([file], buildShareText(shareInfo));
-  }, [file, shareInfo]);
+    void shareFiles([files[0]], buildShareText(shareInfo));
+  }, [files, shareInfo]);
 
   const pasteText = 'If LinkedIn opens your feed, start a post and paste the text.';
 

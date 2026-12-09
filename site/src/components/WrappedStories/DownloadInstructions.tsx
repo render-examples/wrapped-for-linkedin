@@ -5,7 +5,8 @@ import { isTouchDevice } from '@utils/webShare';
 import { ShareModal } from '@components/WrappedStories/ShareModal';
 import type { ShareInfo } from '@/types/wrappedStories';
 
-export type ExportType = 'current-card' | 'all-cards';
+// 'all-cards' is the PDF on desktop. 'all-photos' is all cards as PNGs on touch devices.
+export type ExportType = 'current-card' | 'all-cards' | 'all-photos';
 
 interface DownloadInstructionsProps {
   shareInfo: ShareInfo;
