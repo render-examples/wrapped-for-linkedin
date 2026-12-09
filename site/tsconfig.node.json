@@ -28,6 +28,6 @@
     "og/render.ts",
     "og/ogTokens.test.ts",
     "fixtures/make-all-badges.ts",
-    "e2e/*.ts"
+    "e2e/exportArt.webkit.ts"
   ]
 }

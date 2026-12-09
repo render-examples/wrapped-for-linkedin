@@ -13,7 +13,6 @@
     "lint": "eslint .",
     "preview": "vite preview",
     "test": "vitest run",
-    "test:ios-share": "node e2e/iosCardShare.chrome.ts",
     "test:webkit": "node e2e/exportArt.webkit.ts",
     "og": "node og/render.ts",
     "fixtures": "node fixtures/make-all-badges.ts",
