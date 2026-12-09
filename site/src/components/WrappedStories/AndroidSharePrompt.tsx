@@ -1,5 +1,5 @@
 import React, { useCallback, useState } from 'react';
-import { buildShareText } from '@utils/linkedinShareLink';
+import { buildShareText, openLinkedInShare } from '@utils/linkedinShareLink';
 import { shareFile } from '@utils/webShare';
 import { sharePdfToLinkedIn } from '@utils/pdfShare';
 import { ShareModal } from '@components/WrappedStories/ShareModal';
@@ -20,7 +20,7 @@ interface AndroidSharePromptProps {
 /**
  * On Android and other phones that are not iPhone, share the file to LinkedIn from a new tap.
  * The PNG prompt shows only when the share sheet could not open on the PNG tap.
- * The LinkedIn app does not take a PDF from the share sheet, so the PDF button downloads it and opens LinkedIn.
+ * The LinkedIn Android app drops the text from a share with a file, so the PDF button downloads the PDF and shares only the text.
  */
 export const AndroidSharePrompt: React.FC<AndroidSharePromptProps> = ({
   file,
@@ -31,6 +31,8 @@ export const AndroidSharePrompt: React.FC<AndroidSharePromptProps> = ({
 }) => {
   const [isSharing, setIsSharing] = useState(false);
   const [copyStatus, setCopyStatus] = useState<CopyStatusValue>('idle');
+  const [shareFailed, setShareFailed] = useState(false);
+  const [downloaded, setDownloaded] = useState(false);
   const isPdf = exportType === 'all-cards';
 
   // Close the prompt after a share. Download the image when the share fails.
@@ -45,9 +47,26 @@ export const AndroidSharePrompt: React.FC<AndroidSharePromptProps> = ({
     }
   }, [file, shareInfo, onDismiss, onFallback]);
 
+  // Download the PDF on the first tap only, so a second tap does not save a copy of the file.
   const handleSharePdf = useCallback(async () => {
-    setCopyStatus((await sharePdfToLinkedIn(file, shareInfo)) ? 'copied' : 'failed');
-  }, [file, shareInfo]);
+    const pending = sharePdfToLinkedIn(file, shareInfo, { skipDownload: downloaded });
+    setDownloaded(true);
+    setIsSharing(true);
+    setShareFailed(false);
+    setCopyStatus('idle');
+    const outcome = await pending;
+    setIsSharing(false);
+    if (outcome.kind === 'share' && outcome.result === 'cancelled') {
+      return;
+    }
+    setCopyStatus(outcome.copied ? 'copied' : 'failed');
+    setShareFailed(outcome.kind === 'share' && outcome.result === 'failed');
+  }, [file, shareInfo, downloaded]);
+
+  // When the share sheet fails, open LinkedIn from a new tap.
+  const handleOpenLinkedIn = useCallback(async () => {
+    setCopyStatus((await openLinkedInShare(shareInfo)) ? 'copied' : 'failed');
+  }, [shareInfo]);
 
   return (
     <ShareModal
@@ -61,8 +80,9 @@ export const AndroidSharePrompt: React.FC<AndroidSharePromptProps> = ({
         <p className="instructions-text">
           {isPdf ? (
             <>
-              Tap <b>Share to LinkedIn</b>. We save your cards as a PDF, copy your post text, and
-              open LinkedIn. Paste the text, attach the PDF from Files &gt; Downloads, and post.
+              Tap <b>Share to LinkedIn</b>. We save your cards as a PDF and open the share sheet
+              with your post text. Pick <b>LinkedIn</b>. Then tap <b>+</b>, then <b>Document</b>,
+              and choose the PDF from <b>Recent files</b>. Give the file a name like "Wrapped".
             </>
           ) : (
             <>
@@ -82,6 +102,11 @@ export const AndroidSharePrompt: React.FC<AndroidSharePromptProps> = ({
         {!isPdf && (
           <button className="button secondary phone-share-save" onClick={onFallback}>
             Download instead
+          </button>
+        )}
+        {shareFailed && (
+          <button className="button secondary phone-share-save" onClick={handleOpenLinkedIn}>
+            Open LinkedIn
           </button>
         )}
         <CopyStatus status={copyStatus} text={buildShareText(shareInfo)} />

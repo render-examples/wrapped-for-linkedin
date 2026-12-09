@@ -57,7 +57,11 @@ When the file is not ready, or the share fails, the **Your card is ready** promp
 
 ### Android, PDF
 
-`deliverFile` does not download the PDF. The **Your cards are ready** prompt opens, and its **Share to LinkedIn** button calls `sharePdfToLinkedIn` in `utils/pdfShare.ts`. One tap downloads the PDF, copies the post text, and opens LinkedIn. The LinkedIn app does not take a PDF from the share sheet, so the user starts a post, pastes the text, and attaches the PDF with **Document**.
+`deliverFile` does not download the PDF. The **Your cards are ready** prompt opens, and its **Share to LinkedIn** button calls `sharePdfToLinkedIn` in `utils/pdfShare.ts`. One tap downloads the PDF and opens the share sheet with only the post text. The page also copies the text. The user taps LinkedIn, and the LinkedIn app opens a new post with the text in it. Then the user attaches the PDF with **Document**, picks it from **Recent files**, and gives it a name like "Wrapped".
+
+The LinkedIn Android app fills in a new post from a share with text only, but it drops the text from a share that also has a file. For this reason the share does not include the PDF. A second tap shares the text again but does not download the PDF again.
+
+If the share fails, the prompt shows an **Open LinkedIn** button. It copies the text and opens LinkedIn from a new tap. If the browser has no share sheet, **Share to LinkedIn** copies the text and opens LinkedIn.
 
 ### iPhone, PNG
 

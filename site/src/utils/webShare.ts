@@ -5,7 +5,7 @@
 export type ShareMode = 'native' | 'download';
 // 'phone' shows the Android prompt. 'ios' shows the iPhone prompt. 'download' shows the download instructions.
 export type PromptMode = 'phone' | 'ios' | 'download';
-type ShareResult = 'shared' | 'cancelled' | 'failed';
+export type ShareResult = 'shared' | 'cancelled' | 'failed';
 
 export interface ShareEnv {
   canShare?: (data: ShareData) => boolean;
@@ -60,6 +60,14 @@ export function canShareFiles(env: ShareEnv = getBrowserShareEnv()): boolean {
 }
 
 /**
+ * Return true when the browser has a share sheet.
+ * Do not use navigator.canShare({ text }). Some browsers return false for text-only data even when share works.
+ */
+export function canShareText(env: ShareEnv = getBrowserShareEnv()): boolean {
+  return typeof env.share === 'function';
+}
+
+/**
  * Use the share sheet only on touch devices that can share the file.
  */
 export function getShareMode(file: File, env: ShareEnv = getBrowserShareEnv()): ShareMode {
@@ -77,19 +85,56 @@ export async function shareFile(
   { fileOnly = false }: { fileOnly?: boolean } = {},
   env: ShareEnv = getBrowserShareEnv(),
 ): Promise<ShareResult> {
+  const { result } = await copyAndShare(
+    text,
+    fileOnly ? { files: [file] } : { files: [file], text },
+    env,
+  );
+  return result;
+}
+
+/**
+ * Copy the text and open the share sheet with only the text. Return the share result and whether the text was copied.
+ * The LinkedIn Android app fills in a new post from a text-only share. It drops the text from a share with a file.
+ * Call this directly from a tap handler. The browser rejects the share if an await comes first.
+ */
+export function shareText(
+  text: string,
+  env: ShareEnv = getBrowserShareEnv(),
+): Promise<TextShareOutcome> {
+  return copyAndShare(text, { text }, env);
+}
+
+export interface TextShareOutcome {
+  result: ShareResult;
+  copied: boolean;
+}
+
+async function copyAndShare(
+  text: string,
+  data: ShareData,
+  env: ShareEnv,
+): Promise<TextShareOutcome> {
   if (!env.share) {
-    return 'failed';
+    return { result: 'failed', copied: false };
   }
 
-  // Do not wait for the clipboard. The share sheet must open in the same tick as the tap.
-  env.writeText?.(text).catch(() => undefined);
+  // Start the copy, but do not wait for it. The share sheet must open in the same tick as the tap.
+  const copy = env.writeText
+    ? env.writeText(text).then(
+        () => true,
+        () => false,
+      )
+    : Promise.resolve(false);
 
+  let result: ShareResult;
   try {
-    await env.share(fileOnly ? { files: [file] } : { files: [file], text });
-    return 'shared';
+    await env.share(data);
+    result = 'shared';
   } catch (error) {
-    return error instanceof Error && error.name === 'AbortError' ? 'cancelled' : 'failed';
+    result = error instanceof Error && error.name === 'AbortError' ? 'cancelled' : 'failed';
   }
+  return { result, copied: await copy };
 }
 
 /**
