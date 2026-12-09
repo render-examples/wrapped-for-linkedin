@@ -15,7 +15,6 @@ import {
   dataUrlToFile,
   deliverFiles,
   downloadFile,
-  getShareMode,
   isIOS,
   isLinkedInInAppBrowser,
   isTouchDevice,
@@ -302,20 +301,30 @@ export const ShareButton: React.FC<ShareButtonProps> = ({
     [beginExport, showPrompt],
   );
 
-  const handlePNGExport = useCallback(async () => {
-    // Call share before any await. Browsers allow a share only during or just after a tap.
-    // On Android, show the prompt only when the share fails. On iPhone, show the prompt only.
-    // Its Save photo button opens the share sheet.
-    if (prerendered?.cardId === cardId) {
-      const file = prerendered.file;
-      beginExport('current-card');
-      if (isIOS()) {
-        showPrompt([file], 'ios');
+  /**
+   * Deliver files that rendered before the tap. Call this before any await.
+   * Browsers allow a share only during or just after a tap.
+   * On iPhone, show the prompt only, because its button opens the share sheet.
+   * On a device that cannot share the files, download them. Otherwise share them, and show the prompt only when the share fails.
+   */
+  const deliverReadyFiles = useCallback(
+    async (type: ExportType, files: File[], options: { fileOnly?: boolean } = {}) => {
+      beginExport(type);
+      const mode = deliverFiles(files);
+      if (mode !== 'phone') {
+        showPrompt(files, mode);
         return;
       }
-      if ((await shareFiles([file], buildShareText(shareInfo))).result === 'failed') {
-        showPrompt([file], 'phone');
+      if ((await shareFiles(files, buildShareText(shareInfo), options)).result === 'failed') {
+        showPrompt(files, 'phone');
       }
+    },
+    [shareInfo, beginExport, showPrompt],
+  );
+
+  const handlePNGExport = useCallback(async () => {
+    if (prerendered?.cardId === cardId) {
+      await deliverReadyFiles('current-card', [prerendered.file]);
       return;
     }
 
@@ -325,7 +334,7 @@ export const ShareButton: React.FC<ShareButtonProps> = ({
       async () => [await (pending ?? renderCardFile())],
       'Failed to export card',
     );
-  }, [cardId, prerendered, shareInfo, beginExport, showPrompt, renderCardFile, runExport]);
+  }, [cardId, prerendered, deliverReadyFiles, renderCardFile, runExport]);
 
   /**
    * Export all cards as one PDF.
@@ -343,35 +352,24 @@ export const ShareButton: React.FC<ShareButtonProps> = ({
 
   /**
    * Share all cards as PNG photos in one share, on touch devices.
-   * Like the PNG tap, call share before any await. On iPhone, show the prompt only.
+   * The share has no text, because LinkedIn and iOS drop the text from a share with files.
    */
   const handlePhotosExport = useCallback(async () => {
     if (cardFiles) {
-      beginExport('all-photos');
-      if (isIOS()) {
-        showPrompt(cardFiles, 'ios');
-        return;
-      }
-      if (getShareMode(cardFiles) === 'download') {
-        showPrompt(cardFiles, deliverFiles(cardFiles));
-        return;
-      }
-      const { result } = await shareFiles(cardFiles, buildShareText(shareInfo), {
-        fileOnly: true,
-      });
-      if (result === 'failed') {
-        showPrompt(cardFiles, 'phone');
-      }
+      await deliverReadyFiles('all-photos', cardFiles, { fileOnly: true });
       return;
     }
 
     const pending = cardFilesRef.current;
     await runExport(
       'all-photos',
-      () => pending ?? renderCardFiles(getCardElements(), shareInfo.year),
-      'Failed to export cards',
+      () =>
+        (pending ?? renderCardFiles(getCardElements(), shareInfo.year)).catch((err: unknown) => {
+          throw new Error('We could not create your cards. Try again.', { cause: err });
+        }),
+      'We could not create your cards. Try again.',
     );
-  }, [cardFiles, shareInfo, beginExport, showPrompt, runExport, getCardElements]);
+  }, [cardFiles, shareInfo, deliverReadyFiles, runExport, getCardElements]);
 
   const handleToggleDropdown = useCallback(() => {
     if (isExporting) {
@@ -518,7 +516,7 @@ export const ShareButton: React.FC<ShareButtonProps> = ({
             <DownloadInstructions
               shareInfo={shareInfo}
               exportType={exportType}
-              cardCount={cardCount}
+              fileCount={exportedFiles.length}
               onDismiss={closeInstructions}
             />
           ),
