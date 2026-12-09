@@ -82,7 +82,7 @@ export const AndroidSharePrompt: React.FC<AndroidSharePromptProps> = ({
             <>
               Tap <b>Share to LinkedIn</b>. We save your cards as a PDF and open the share sheet
               with your post text. Pick <b>LinkedIn</b>. Then tap <b>+</b>, then <b>Document</b>,
-              and choose the PDF from <b>Recent files</b>.
+              and choose the PDF from <b>Recent files</b>. Give the file a name like "Wrapped".
             </>
           ) : (
             <>
