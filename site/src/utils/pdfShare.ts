@@ -4,23 +4,22 @@
 
 import type { ShareInfo } from '@/types/wrappedStories';
 import { buildShareText, openLinkedInShare } from '@utils/linkedinShareLink';
-import { downloadFile, shareText, type ShareResult } from '@utils/webShare';
+import { canShareText, downloadFile, shareText, type TextShareOutcome } from '@utils/webShare';
 
 export type PdfShareResult =
-  { kind: 'share'; result: ShareResult } | { kind: 'link'; copied: boolean };
+  ({ kind: 'share' } & TextShareOutcome) | { kind: 'link'; copied: boolean };
 
-interface PdfShareDeps {
+export interface PdfShareDeps {
   download: (file: File) => void;
   canShare: () => boolean;
-  share: (text: string) => Promise<ShareResult>;
+  share: (text: string) => Promise<TextShareOutcome>;
   open: (input: ShareInfo) => Promise<boolean>;
 }
 
-// Do not use navigator.canShare({ text }). Some browsers return false for text-only data even when share works.
 const defaultDeps: PdfShareDeps = {
   download: downloadFile,
-  canShare: () => typeof navigator.share === 'function',
-  share: (text) => shareText(text),
+  canShare: canShareText,
+  share: shareText,
   open: openLinkedInShare,
 };
 
@@ -39,7 +38,7 @@ export async function sharePdfToLinkedIn(
     deps.download(file);
   }
   if (deps.canShare()) {
-    return { kind: 'share', result: await deps.share(buildShareText(shareInfo)) };
+    return { kind: 'share', ...(await deps.share(buildShareText(shareInfo))) };
   }
   return { kind: 'link', copied: await deps.open(shareInfo) };
 }

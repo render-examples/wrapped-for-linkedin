@@ -1,14 +1,15 @@
-import { describe, expect, it, vi } from 'vitest';
+import { describe, expect, it, vi, type Mock } from 'vitest';
 import { buildShareText } from '@utils/linkedinShareLink';
-import { sharePdfToLinkedIn } from './pdfShare';
+import { sharePdfToLinkedIn, type PdfShareDeps } from './pdfShare';
 
 const pdf = new File(['x'], 'wrapped_2026.pdf', { type: 'application/pdf' });
 const shareInfo = { impressions: '1', membersReached: '1', year: 2026 };
-const deps = (overrides = {}) => ({
+type MockDeps = { [K in keyof PdfShareDeps]: Mock<PdfShareDeps[K]> };
+const deps = (overrides: Partial<MockDeps> = {}): MockDeps => ({
   download: vi.fn(),
-  canShare: () => true,
-  share: vi.fn().mockResolvedValue('shared'),
-  open: vi.fn().mockResolvedValue(true),
+  canShare: vi.fn(() => true),
+  share: vi.fn(async () => ({ result: 'shared' as const, copied: true })),
+  open: vi.fn(async () => true),
   ...overrides,
 });
 
@@ -25,7 +26,7 @@ describe('sharePdfToLinkedIn', () => {
       d.share.mock.invocationCallOrder[0],
     );
     expect(d.open).not.toHaveBeenCalled();
-    expect(result).toEqual({ kind: 'share', result: 'shared' });
+    expect(result).toEqual({ kind: 'share', result: 'shared', copied: true });
   });
 
   it('calls share in the same tick as the call', () => {
@@ -42,7 +43,7 @@ describe('sharePdfToLinkedIn', () => {
   });
 
   it('opens the LinkedIn link when the browser cannot share', async () => {
-    const d = deps({ canShare: () => false, open: vi.fn().mockResolvedValue(false) });
+    const d = deps({ canShare: vi.fn(() => false), open: vi.fn(async () => false) });
 
     const result = await sharePdfToLinkedIn(pdf, shareInfo, {}, d);
 

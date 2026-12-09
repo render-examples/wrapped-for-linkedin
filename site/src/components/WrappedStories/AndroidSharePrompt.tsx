@@ -31,8 +31,7 @@ export const AndroidSharePrompt: React.FC<AndroidSharePromptProps> = ({
 }) => {
   const [isSharing, setIsSharing] = useState(false);
   const [copyStatus, setCopyStatus] = useState<CopyStatusValue>('idle');
-  // 'shared' and 'share-failed' are results of the PDF text share.
-  const [pdfStatus, setPdfStatus] = useState<'idle' | 'shared' | 'share-failed'>('idle');
+  const [shareFailed, setShareFailed] = useState(false);
   const [downloaded, setDownloaded] = useState(false);
   const isPdf = exportType === 'all-cards';
 
@@ -53,17 +52,15 @@ export const AndroidSharePrompt: React.FC<AndroidSharePromptProps> = ({
     const pending = sharePdfToLinkedIn(file, shareInfo, { skipDownload: downloaded });
     setDownloaded(true);
     setIsSharing(true);
-    setPdfStatus('idle');
+    setShareFailed(false);
     setCopyStatus('idle');
     const outcome = await pending;
     setIsSharing(false);
-    if (outcome.kind === 'link') {
-      setCopyStatus(outcome.copied ? 'copied' : 'failed');
-    } else if (outcome.result === 'shared') {
-      setPdfStatus('shared');
-    } else if (outcome.result === 'failed') {
-      setPdfStatus('share-failed');
+    if (outcome.kind === 'share' && outcome.result === 'cancelled') {
+      return;
     }
+    setCopyStatus(outcome.copied ? 'copied' : 'failed');
+    setShareFailed(outcome.kind === 'share' && outcome.result === 'failed');
   }, [file, shareInfo, downloaded]);
 
   // When the share sheet fails, open LinkedIn from a new tap.
@@ -107,18 +104,12 @@ export const AndroidSharePrompt: React.FC<AndroidSharePromptProps> = ({
             Download instead
           </button>
         )}
-        {pdfStatus === 'share-failed' && (
+        {shareFailed && (
           <button className="button secondary phone-share-save" onClick={handleOpenLinkedIn}>
             Open LinkedIn
           </button>
         )}
-        {pdfStatus === 'shared' ? (
-          <p className="instructions-copied" role="status">
-            If the post is empty, paste the text. We copied it.
-          </p>
-        ) : (
-          <CopyStatus status={copyStatus} text={buildShareText(shareInfo)} />
-        )}
+        <CopyStatus status={copyStatus} text={buildShareText(shareInfo)} />
       </div>
     </ShareModal>
   );
