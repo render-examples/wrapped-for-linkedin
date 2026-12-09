@@ -50,7 +50,7 @@ Each page is 216 mm wide and has the same aspect ratio as the card, so the card 
 
 On phones, `deliverFiles` in `utils/webShare.ts` returns a prompt mode. `ios` shows `IosSharePrompt.tsx`, and `phone` shows `AndroidSharePrompt.tsx`. "Android" means every touch device that `isIOS()` does not match. `navigator.share()` works only during a tap or a short time after it, so `ShareButton.tsx` renders the files when the share menu opens. It renders the PNG for the current card first. Then `renderCardFiles` in `cardFiles.ts` renders every card as a PNG. It renders them once while the stories are open.
 
-On touch devices, the second menu option shares all cards as PNG photos in one share. Phones do not build a PDF. The files are named `wrapped_<year>_01.png`, `wrapped_<year>_02.png`, and so on, in card order. If one card fails to render, the share does not start and the error message shows.
+On touch devices, **All cards** shares all cards as PNG photos in one share. Phones do not build a PDF. The files are named `wrapped_<year>_01.png`, `wrapped_<year>_02.png`, and so on, in card order. If one card fails to render, the share does not start and the error message shows.
 
 ### Android, PNG
 
@@ -70,13 +70,13 @@ When the browser cannot share all the files, every PNG downloads, and the downlo
 
 ### iPhone, PNG
 
-When the current card is ready, **This card** opens the iPhone share sheet from the menu tap. The site passes only the PNG to `navigator.share` and copies the caption separately. The user chooses **LinkedIn**, checks that the photo is attached, and pastes the caption. **Save Image** is also available in the share sheet for anyone who wants to add the card from Photos.
+**This card** passes the PNG and a caption to `navigator.share`. The caption omits the Wrapped website URL to avoid creating a competing link preview. The site copies the same caption to the clipboard. The user chooses **LinkedIn**, checks that the photo is attached, and pastes only if the draft text is empty. If copying fails, the prompt shows the caption for manual copying.
 
-If the user selects **This card** before the PNG is ready, the site waits for the render and shows **Share to LinkedIn**. That tap opens the share sheet with the same PNG. The prompt also offers a retry if opening the sheet from the menu fails. If the caption copy fails, the prompt displays the caption for manual copying. [iPhone sharing rationale and device check](./iphone-linkedin-sharing.md)
+Sharing text with an image can hide the iOS **Save Image** action. The site’s **Save Image** menu item opens the sheet with just the PNG so the user can save it to Photos. Both menu items open the sheet immediately when the image is ready. If rendering finishes after the menu tap, the prompt offers a fresh tap for the chosen action. A failed direct share can be retried from the prompt. [iPhone sharing rationale and device check](./iphone-linkedin-sharing.md)
 
 ### iPhone, all cards
 
-The **Share your cards** prompt opens first. **Share to LinkedIn** copies the post text and opens the share sheet with every card. The share has no text, because iOS drops it and a share with text can hide **Save Image**. The user picks LinkedIn and pastes the text. If LinkedIn is not in the share sheet, the user taps **Save Images** and adds the photos in LinkedIn. If the share fails, every PNG downloads and the download instructions show.
+The **Share your cards** prompt opens first. **Share to LinkedIn** copies the post text and opens the share sheet with every card. The images travel together without text so iOS can offer **Save Images**. The user picks LinkedIn and pastes the text. If LinkedIn is not in the share sheet, the user taps **Save Images** and adds the photos in LinkedIn. If the share fails, every PNG downloads and the download instructions show.
 
 ### Copy Failure
 

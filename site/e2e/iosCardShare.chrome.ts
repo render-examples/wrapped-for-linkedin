@@ -6,7 +6,11 @@ import { fileURLToPath } from 'node:url';
 import { chromium, devices } from 'playwright';
 import { createServer } from 'vite';
 
-type ShareAttempt = { keys: string[]; files: { name: string; type: string; size: number }[] };
+type ShareAttempt = {
+  keys: string[];
+  text?: string;
+  files: { name: string; type: string; size: number }[];
+};
 declare global {
   interface Window {
     shareTest: {
@@ -35,7 +39,8 @@ try {
         share: {
           value: async (data: ShareData) => {
             window.shareTest.attempts.push({
-              keys: Object.keys(data),
+              keys: Object.keys(data).sort(),
+              text: data.text,
               files: (data.files ?? []).map(({ name, type, size }) => ({ name, type, size })),
             });
           },
@@ -82,15 +87,25 @@ try {
     const { attempts, captions } = await page.evaluate(() => window.shareTest);
     assert.equal(captions.length, 2);
     assert.match(captions[0], /#WrappedForLinkedIn/);
+    assert.doesNotMatch(captions[0], /https?:\/\/|www\.|wrappedforlinkedin\.onrender\.com/i);
     assert.equal(captions[1], captions[0]);
-    for (const { keys, files } of attempts) {
-      assert.deepEqual(keys, ['files']);
+    for (const [index, { keys, text, files }] of attempts.entries()) {
+      assert.deepEqual(keys, ['files', 'text']);
+      assert.equal(text, captions[index]);
       assert.equal(files.length, 1);
       assert.match(files[0].name, /^wrapped-for-linkedin-.+\.png$/);
       assert.equal(files[0].type, 'image/png');
       assert.ok(files[0].size > 0);
     }
-    console.log('PASS: both iPhone share paths sent one PNG and copied the caption separately.');
+
+    // The separate Save Image action opens a file-only sheet for the same card.
+    await share.tap();
+    await page.getByRole('menuitem', { name: /Save Image/i }).tap();
+    await page.waitForFunction(() => window.shareTest.attempts.length === 3);
+    const saved = await page.evaluate(() => window.shareTest.attempts[2]);
+    assert.deepEqual(saved.keys, ['files']);
+    assert.deepEqual(saved.files, attempts[0].files);
+    console.log('PASS: iPhone shared the PNG with its URL-free caption and saved the image alone.');
   } finally {
     await browser.close();
   }

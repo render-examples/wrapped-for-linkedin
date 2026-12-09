@@ -49,7 +49,7 @@ function getMenuNote(): string | null {
     return 'Open this page in your browser to share your cards.';
   }
   if (isIOS()) {
-    return 'Pick LinkedIn in the share sheet (under More if needed), then paste your copied caption. Or choose Save Image to add the card from Photos.';
+    return 'Pick LinkedIn in the share sheet (under More if needed). Paste the copied caption if the draft is empty. To add the card from Photos, choose Save Image here.';
   }
   if (canShareFiles()) {
     return 'We copy your post text when you share. Pick LinkedIn in the share sheet, then paste the text into your post.';
@@ -309,15 +309,16 @@ export const ShareButton: React.FC<ShareButtonProps> = ({
    * On iPhone, share one ready card immediately. All cards still use the iPhone prompt.
    */
   const deliverReadyFiles = useCallback(
-    async (type: ExportType, files: File[]) => {
+    async (type: 'current-card' | 'save-image' | 'all-photos', files: File[]) => {
       beginExport(type);
       const mode = deliverFiles(files);
-      if (mode === 'download' || (mode === 'ios' && type !== 'current-card')) {
+      if (mode === 'download' || (mode === 'ios' && type === 'all-photos')) {
         showPrompt(files, mode);
         return;
       }
-      const { result, copied } = await shareFiles(files, buildShareText(shareInfo), {
-        fileOnly: mode === 'ios' || type === 'all-photos',
+      const caption = buildShareText(shareInfo, { includeUrl: mode !== 'ios' });
+      const { result, copied } = await shareFiles(files, caption, {
+        fileOnly: type === 'save-image' || type === 'all-photos',
       });
       if (result === 'failed') {
         showPrompt(files, mode);
@@ -328,19 +329,22 @@ export const ShareButton: React.FC<ShareButtonProps> = ({
     [shareInfo, beginExport, showPrompt],
   );
 
-  const handlePNGExport = useCallback(async () => {
-    if (prerendered?.cardId === cardId) {
-      await deliverReadyFiles('current-card', [prerendered.file]);
-      return;
-    }
+  const handlePNGExport = useCallback(
+    async (type: 'current-card' | 'save-image') => {
+      if (prerendered?.cardId === cardId) {
+        await deliverReadyFiles(type, [prerendered.file]);
+        return;
+      }
 
-    const pending = prerenderRef.current?.cardId === cardId ? prerenderRef.current.promise : null;
-    await runExport(
-      'current-card',
-      async () => [await (pending ?? renderCardFile())],
-      'Failed to export card',
-    );
-  }, [cardId, prerendered, deliverReadyFiles, renderCardFile, runExport]);
+      const pending = prerenderRef.current?.cardId === cardId ? prerenderRef.current.promise : null;
+      await runExport(
+        type,
+        async () => [await (pending ?? renderCardFile())],
+        'Failed to export card',
+      );
+    },
+    [cardId, prerendered, deliverReadyFiles, renderCardFile, runExport],
+  );
 
   /**
    * Export all cards as one PDF.
@@ -358,7 +362,7 @@ export const ShareButton: React.FC<ShareButtonProps> = ({
 
   /**
    * Share all cards as PNG photos in one share, on touch devices.
-   * The share has no text, because LinkedIn and iOS drop the text from a share with files.
+   * The share contains only the photos. The caption is copied separately.
    */
   const handlePhotosExport = useCallback(async () => {
     if (cardFiles) {
@@ -453,7 +457,11 @@ export const ShareButton: React.FC<ShareButtonProps> = ({
               aria-describedby={menuNote ? `${menuId}-note` : undefined}
               onKeyDown={handleMenuKeyDown}
             >
-              <button role="menuitem" className="dropdown-option" onClick={handlePNGExport}>
+              <button
+                role="menuitem"
+                className="dropdown-option"
+                onClick={() => handlePNGExport('current-card')}
+              >
                 <span className="option-tag">PNG</span>
                 <span className="option-content">
                   <span className="option-title">This card</span>
@@ -477,6 +485,20 @@ export const ShareButton: React.FC<ShareButtonProps> = ({
                   <span className="option-content">
                     <span className="option-title">All {cardCount} cards</span>
                     <span className="option-description">One document, posts as a carousel</span>
+                  </span>
+                </button>
+              )}
+
+              {isIOS() && (
+                <button
+                  role="menuitem"
+                  className="dropdown-option"
+                  onClick={() => handlePNGExport('save-image')}
+                >
+                  <span className="option-tag">PNG</span>
+                  <span className="option-content">
+                    <span className="option-title">Save Image</span>
+                    <span className="option-description">Save the current card to Photos</span>
                   </span>
                 </button>
               )}
