@@ -1,5 +1,5 @@
 import { afterEach, describe, expect, it, vi } from 'vitest';
-import { generateLinkedInShareUrl, openLinkedInShare } from './linkedinShareLink';
+import { buildShareText, generateLinkedInShareUrl, openLinkedInShare } from './linkedinShareLink';
 
 const textOf = (url: string) => new URL(url).searchParams.get('text');
 
@@ -55,6 +55,34 @@ describe('generateLinkedInShareUrl', () => {
   });
 });
 
+describe('buildShareText', () => {
+  it('keeps the badge and hashtags in a photo caption without a link', () => {
+    const caption = buildShareText(
+      {
+        impressions: '1.2M',
+        membersReached: '300K',
+        year: 2026,
+        topBadgeSentence: 'I hit a million impressions.',
+      },
+      { includeUrl: false },
+    );
+    expect(caption).toBe('I hit a million impressions.\n\n#WrappedForLinkedIn #2026Recap #Render');
+  });
+
+  it('keeps the stats and the question in a photo caption without a link', () => {
+    const caption = buildShareText(
+      { impressions: '50K', membersReached: '20K', year: 2026 },
+      { includeUrl: false },
+    );
+    expect(caption).toBe(
+      '🎁 Just got my Wrapped for LinkedIn 2026!\n\n' +
+        'This year: 50K impressions, 20K people reached, and countless connections that mattered.\n\n' +
+        "What's your LinkedIn story?\n\n" +
+        '#WrappedForLinkedIn #2026Recap #Render',
+    );
+  });
+});
+
 describe('openLinkedInShare', () => {
   const input = { impressions: '50K', membersReached: '20K', year: 2026 };
 
@@ -73,5 +101,14 @@ describe('openLinkedInShare', () => {
     expect(writeText).toHaveBeenCalledWith(textOf(generateLinkedInShareUrl(input)));
     expect(open).toHaveBeenCalledWith(generateLinkedInShareUrl(input), '_blank');
     expect(copied).toBe(true);
+  });
+
+  it('copies and opens the composer with the same link-free caption', async () => {
+    const writeText = vi.fn().mockResolvedValue(undefined);
+    const open = vi.fn();
+    const caption = buildShareText(input, { includeUrl: false });
+    await openLinkedInShare(caption, { writeText, open });
+    expect(writeText).toHaveBeenCalledWith(caption);
+    expect(textOf(open.mock.calls[0][0])).toBe(caption);
   });
 });

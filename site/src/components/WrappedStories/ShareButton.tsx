@@ -49,7 +49,7 @@ function getMenuNote(): string | null {
     return 'Open this page in your browser to share your cards.';
   }
   if (isIOS()) {
-    return 'Sharing works best on a computer or an Android phone.';
+    return 'Pick LinkedIn in the share sheet (under More if needed). Paste the copied caption if the draft is empty. To add the card from Photos, choose Save Image here.';
   }
   if (canShareFiles()) {
     return 'We copy your post text when you share. Pick LinkedIn in the share sheet, then paste the text into your post.';
@@ -75,6 +75,7 @@ export const ShareButton: React.FC<ShareButtonProps> = ({
   const [error, setError] = useState<string | null>(null);
   const [exportedFiles, setExportedFiles] = useState<File[]>([]);
   const [promptMode, setPromptMode] = useState<PromptMode>('download');
+  const [needsManualCopy, setNeedsManualCopy] = useState(false);
   const dropdownRef = useRef<HTMLDivElement>(null);
   const buttonRef = useRef<HTMLButtonElement>(null);
   // On phones, CSS shows the menu as a bottom sheet, so the floating styles are not used.
@@ -176,9 +177,10 @@ export const ShareButton: React.FC<ShareButtonProps> = ({
   /**
    * Show the prompt for exported files.
    */
-  const showPrompt = useCallback((files: File[], mode: PromptMode) => {
+  const showPrompt = useCallback((files: File[], mode: PromptMode, manualCopy = false) => {
     setExportedFiles(files);
     setPromptMode(mode);
+    setNeedsManualCopy(manualCopy);
     setShowInstructions(true);
   }, []);
 
@@ -304,37 +306,45 @@ export const ShareButton: React.FC<ShareButtonProps> = ({
   /**
    * Deliver files that rendered before the tap. Call this before any await.
    * Browsers allow a share only during or just after a tap.
-   * On iPhone, show the prompt only, because its button opens the share sheet.
-   * On a device that cannot share the files, download them. Otherwise share them, and show the prompt only when the share fails.
+   * On iPhone, share one ready card immediately. All cards still use the iPhone prompt.
    */
   const deliverReadyFiles = useCallback(
-    async (type: ExportType, files: File[], options: { fileOnly?: boolean } = {}) => {
+    async (type: 'current-card' | 'save-image' | 'all-photos', files: File[]) => {
       beginExport(type);
       const mode = deliverFiles(files);
-      if (mode !== 'phone') {
+      if (mode === 'download' || (mode === 'ios' && type === 'all-photos')) {
         showPrompt(files, mode);
         return;
       }
-      if ((await shareFiles(files, buildShareText(shareInfo), options)).result === 'failed') {
-        showPrompt(files, 'phone');
+      const caption = buildShareText(shareInfo, { includeUrl: mode !== 'ios' });
+      const { result, copied } = await shareFiles(files, caption, {
+        fileOnly: type === 'save-image' || type === 'all-photos',
+      });
+      if (result === 'failed') {
+        showPrompt(files, mode);
+      } else if (mode === 'ios' && result === 'shared' && !copied) {
+        showPrompt(files, mode, true);
       }
     },
     [shareInfo, beginExport, showPrompt],
   );
 
-  const handlePNGExport = useCallback(async () => {
-    if (prerendered?.cardId === cardId) {
-      await deliverReadyFiles('current-card', [prerendered.file]);
-      return;
-    }
+  const handlePNGExport = useCallback(
+    async (type: 'current-card' | 'save-image') => {
+      if (prerendered?.cardId === cardId) {
+        await deliverReadyFiles(type, [prerendered.file]);
+        return;
+      }
 
-    const pending = prerenderRef.current?.cardId === cardId ? prerenderRef.current.promise : null;
-    await runExport(
-      'current-card',
-      async () => [await (pending ?? renderCardFile())],
-      'Failed to export card',
-    );
-  }, [cardId, prerendered, deliverReadyFiles, renderCardFile, runExport]);
+      const pending = prerenderRef.current?.cardId === cardId ? prerenderRef.current.promise : null;
+      await runExport(
+        type,
+        async () => [await (pending ?? renderCardFile())],
+        'Failed to export card',
+      );
+    },
+    [cardId, prerendered, deliverReadyFiles, renderCardFile, runExport],
+  );
 
   /**
    * Export all cards as one PDF.
@@ -352,11 +362,11 @@ export const ShareButton: React.FC<ShareButtonProps> = ({
 
   /**
    * Share all cards as PNG photos in one share, on touch devices.
-   * The share has no text, because LinkedIn and iOS drop the text from a share with files.
+   * The share contains only the photos. The caption is copied separately.
    */
   const handlePhotosExport = useCallback(async () => {
     if (cardFiles) {
-      await deliverReadyFiles('all-photos', cardFiles, { fileOnly: true });
+      await deliverReadyFiles('all-photos', cardFiles);
       return;
     }
 
@@ -444,9 +454,14 @@ export const ShareButton: React.FC<ShareButtonProps> = ({
               }}
               role="menu"
               aria-label="Share"
+              aria-describedby={menuNote ? `${menuId}-note` : undefined}
               onKeyDown={handleMenuKeyDown}
             >
-              <button role="menuitem" className="dropdown-option" onClick={handlePNGExport}>
+              <button
+                role="menuitem"
+                className="dropdown-option"
+                onClick={() => handlePNGExport('current-card')}
+              >
                 <span className="option-tag">PNG</span>
                 <span className="option-content">
                   <span className="option-title">This card</span>
@@ -474,8 +489,22 @@ export const ShareButton: React.FC<ShareButtonProps> = ({
                 </button>
               )}
 
+              {isIOS() && (
+                <button
+                  role="menuitem"
+                  className="dropdown-option"
+                  onClick={() => handlePNGExport('save-image')}
+                >
+                  <span className="option-tag">PNG</span>
+                  <span className="option-content">
+                    <span className="option-title">Save Image</span>
+                    <span className="option-description">Save the current card to Photos</span>
+                  </span>
+                </button>
+              )}
+
               {menuNote && (
-                <p role="note" className="share-menu-note">
+                <p id={`${menuId}-note`} role="note" className="share-menu-note">
                   {menuNote}
                 </p>
               )}
@@ -499,6 +528,7 @@ export const ShareButton: React.FC<ShareButtonProps> = ({
           promptMode === 'ios' && exportedFiles.length > 0 ? (
             <IosSharePrompt
               files={exportedFiles}
+              needsManualCopy={needsManualCopy}
               shareInfo={shareInfo}
               exportType={exportType}
               onFallback={handleFallbackDownload}

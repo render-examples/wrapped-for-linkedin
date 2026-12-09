@@ -73,8 +73,7 @@ export interface ShareOutcome {
 
 /**
  * Copy the post text and open the share sheet with the files. Return the share result and whether the text was copied.
- * Set fileOnly to leave the text out of the share. The LinkedIn Android app and iOS drop the text from a share with files,
- * and on iOS a share with text can hide Save Image.
+ * Set fileOnly for a photo batch or to offer Save Image on iOS. A share with text can hide that action.
  * Call this directly from a tap handler. The browser rejects the share if an await comes first.
  */
 export async function shareFiles(
@@ -122,7 +121,7 @@ export function downloadFile(file: File): void {
 
 /**
  * Save exported files, and return the prompt to show.
- * iPhone keeps the files for the iPhone prompt, where the share needs a tap.
+ * iPhone keeps the files for sharing from the menu tap or a fresh tap in the prompt.
  * Other touch devices keep the files for the share sheet when they can share all of them.
  * All other devices download each file.
  */
