@@ -226,6 +226,11 @@ button:disabled {
   color: inherit;
 }
 
+.link-underline {
+  text-decoration: underline;
+  text-underline-offset: 3px;
+}
+
 /*
  * Buttons. Primary is neutral at rest and wipes to Iris on hover; secondary wipes to the
  * inverted neutral. The label stays above the wipe.

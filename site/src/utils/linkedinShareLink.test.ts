@@ -45,34 +45,33 @@ describe('generateLinkedInShareUrl', () => {
         '#WrappedForLinkedIn #2026Recap #Render',
     );
   });
+
+  it('keeps shareActive and the text when the stats are empty', () => {
+    const url = new URL(
+      generateLinkedInShareUrl({ impressions: '', membersReached: '', year: 2026 }),
+    );
+    expect(url.searchParams.get('shareActive')).toBe('true');
+    expect(url.searchParams.get('text')).toContain('0 impressions');
+  });
 });
 
 describe('openLinkedInShare', () => {
   const input = { impressions: '50K', membersReached: '20K', year: 2026 };
 
-  it('copies the post text on touch devices, because the LinkedIn app ignores the text in https://www.linkedin.com/feed/?shareActive=true&text=', async () => {
-    const writeText = vi.fn().mockResolvedValue(undefined);
-    const open = vi.fn();
-    const copied = await openLinkedInShare(input, { isTouchDevice: true, writeText, open });
-    expect(writeText).toHaveBeenCalledWith(textOf(generateLinkedInShareUrl(input)));
-    expect(open).toHaveBeenCalledWith(generateLinkedInShareUrl(input), '_blank');
-    expect(copied).toBe(true);
-  });
-
   it('opens LinkedIn even when the copy fails', async () => {
     const writeText = vi.fn().mockRejectedValue(new Error('denied'));
     const open = vi.fn();
-    const copied = await openLinkedInShare(input, { isTouchDevice: true, writeText, open });
+    const copied = await openLinkedInShare(input, { writeText, open });
     expect(open).toHaveBeenCalledOnce();
     expect(copied).toBe(false);
   });
 
-  it('does not copy on desktop, because the share link fills in the text', async () => {
+  it('copies the post text on every device, because iPadOS can open the LinkedIn app with a fine pointer', async () => {
     const writeText = vi.fn().mockResolvedValue(undefined);
     const open = vi.fn();
-    const copied = await openLinkedInShare(input, { isTouchDevice: false, writeText, open });
-    expect(writeText).not.toHaveBeenCalled();
+    const copied = await openLinkedInShare(input, { writeText, open });
+    expect(writeText).toHaveBeenCalledWith(textOf(generateLinkedInShareUrl(input)));
     expect(open).toHaveBeenCalledWith(generateLinkedInShareUrl(input), '_blank');
-    expect(copied).toBe(false);
+    expect(copied).toBe(true);
   });
 });

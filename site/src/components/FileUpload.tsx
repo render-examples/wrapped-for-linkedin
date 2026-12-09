@@ -134,6 +134,14 @@ export const FileUpload: React.FC<FileUploadProps> = ({
           </Flow>
 
           <Flow delay={620} className="landing-actions">
+            <a
+              className="button secondary"
+              href={ANALYTICS_URL}
+              target="_blank"
+              rel="noopener noreferrer"
+            >
+              Open your analytics ↗
+            </a>
             <button className="button primary" onClick={open} disabled={isBusy}>
               {isReading ? (
                 <>
@@ -160,33 +168,17 @@ export const FileUpload: React.FC<FileUploadProps> = ({
                 </>
               )}
             </button>
+          </Flow>
+
+          <Flow delay={660} className="landing-sample">
             <button
-              className="button secondary"
+              className="link link-underline"
               onClick={sampleData.loadSampleData}
               disabled={isBusy}
               aria-busy={sampleData.isLoading}
             >
               {sampleData.isLoading ? 'Loading sample…' : 'Try it with sample data'}
             </button>
-          </Flow>
-
-          <Flow delay={700} className="landing-hint">
-            <p>
-              {touch
-                ? 'Export your .xlsx file from LinkedIn, then tap `Upload` above.'
-                : 'Export your .xlsx file from LinkedIn, then click `Upload` above or drop the file anywhere on this page.'}
-            </p>
-            <p className="landing-privacy">
-              Everything runs in your browser, so your data is safe.{' '}
-              <a
-                className="link"
-                href="https://github.com/render-examples/wrapped-for-linkedin/blob/main/site/src/utils/excel/excelProcessor.ts"
-                target="_blank"
-                rel="noopener noreferrer"
-              >
-                Read the source
-              </a>
-            </p>
           </Flow>
 
           {error && (
@@ -228,7 +220,7 @@ export const FileUpload: React.FC<FileUploadProps> = ({
                 <span className="landing-step-index">3</span>
                 <span>
                   <span className="landing-step-title">
-                    {touch ? 'Choose it above' : 'Drop it here'}
+                    {touch ? 'Choose it above' : 'Upload analytics here'}
                   </span>
                 </span>
               </li>
@@ -244,6 +236,24 @@ export const FileUpload: React.FC<FileUploadProps> = ({
               </a>
               .
             </p>
+            <div className="landing-hint">
+              <p>
+                {touch
+                  ? 'Open your analytics in your browser, export your .xlsx file, then tap `Upload` above. The LinkedIn app cannot export the file. If the app opens, press and hold `Open your analytics` and choose Open in New Tab.'
+                  : 'Export your .xlsx file from LinkedIn, then click `Upload` above or drop the file anywhere on this page.'}
+              </p>
+              <p className="landing-privacy">
+                Everything runs in your browser, so your data is safe.{' '}
+                <a
+                  className="link"
+                  href="https://github.com/render-examples/wrapped-for-linkedin/blob/main/site/src/utils/excel/excelProcessor.ts"
+                  target="_blank"
+                  rel="noopener noreferrer"
+                >
+                  Read the source
+                </a>
+              </p>
+            </div>
           </Flow>
         </div>
       </div>
