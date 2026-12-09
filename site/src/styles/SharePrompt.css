@@ -13,12 +13,6 @@
   padding-bottom: 0;
 }
 
-.phone-share-steps > li {
-  display: flex;
-  flex-direction: column;
-  gap: 0.75rem;
-}
-
 .phone-share-list {
   display: flex;
   flex-direction: column;

@@ -49,7 +49,7 @@ function getMenuNote(): string | null {
     return 'Open this page in your browser to share your cards.';
   }
   if (isIOS()) {
-    return 'Sharing works best on a computer or an Android phone.';
+    return 'Pick LinkedIn in the share sheet (under More if needed), then paste your copied caption. Or choose Save Image to add the card from Photos.';
   }
   if (canShareFiles()) {
     return 'We copy your post text when you share. Pick LinkedIn in the share sheet, then paste the text into your post.';
@@ -75,6 +75,7 @@ export const ShareButton: React.FC<ShareButtonProps> = ({
   const [error, setError] = useState<string | null>(null);
   const [exportedFiles, setExportedFiles] = useState<File[]>([]);
   const [promptMode, setPromptMode] = useState<PromptMode>('download');
+  const [needsManualCopy, setNeedsManualCopy] = useState(false);
   const dropdownRef = useRef<HTMLDivElement>(null);
   const buttonRef = useRef<HTMLButtonElement>(null);
   // On phones, CSS shows the menu as a bottom sheet, so the floating styles are not used.
@@ -176,9 +177,10 @@ export const ShareButton: React.FC<ShareButtonProps> = ({
   /**
    * Show the prompt for exported files.
    */
-  const showPrompt = useCallback((files: File[], mode: PromptMode) => {
+  const showPrompt = useCallback((files: File[], mode: PromptMode, manualCopy = false) => {
     setExportedFiles(files);
     setPromptMode(mode);
+    setNeedsManualCopy(manualCopy);
     setShowInstructions(true);
   }, []);
 
@@ -304,19 +306,23 @@ export const ShareButton: React.FC<ShareButtonProps> = ({
   /**
    * Deliver files that rendered before the tap. Call this before any await.
    * Browsers allow a share only during or just after a tap.
-   * On iPhone, show the prompt only, because its button opens the share sheet.
-   * On a device that cannot share the files, download them. Otherwise share them, and show the prompt only when the share fails.
+   * On iPhone, share one ready card immediately. All cards still use the iPhone prompt.
    */
   const deliverReadyFiles = useCallback(
-    async (type: ExportType, files: File[], options: { fileOnly?: boolean } = {}) => {
+    async (type: ExportType, files: File[]) => {
       beginExport(type);
       const mode = deliverFiles(files);
-      if (mode !== 'phone') {
+      if (mode === 'download' || (mode === 'ios' && type !== 'current-card')) {
         showPrompt(files, mode);
         return;
       }
-      if ((await shareFiles(files, buildShareText(shareInfo), options)).result === 'failed') {
-        showPrompt(files, 'phone');
+      const { result, copied } = await shareFiles(files, buildShareText(shareInfo), {
+        fileOnly: mode === 'ios' || type === 'all-photos',
+      });
+      if (result === 'failed') {
+        showPrompt(files, mode);
+      } else if (mode === 'ios' && result === 'shared' && !copied) {
+        showPrompt(files, mode, true);
       }
     },
     [shareInfo, beginExport, showPrompt],
@@ -356,7 +362,7 @@ export const ShareButton: React.FC<ShareButtonProps> = ({
    */
   const handlePhotosExport = useCallback(async () => {
     if (cardFiles) {
-      await deliverReadyFiles('all-photos', cardFiles, { fileOnly: true });
+      await deliverReadyFiles('all-photos', cardFiles);
       return;
     }
 
@@ -444,6 +450,7 @@ export const ShareButton: React.FC<ShareButtonProps> = ({
               }}
               role="menu"
               aria-label="Share"
+              aria-describedby={menuNote ? `${menuId}-note` : undefined}
               onKeyDown={handleMenuKeyDown}
             >
               <button role="menuitem" className="dropdown-option" onClick={handlePNGExport}>
@@ -475,7 +482,7 @@ export const ShareButton: React.FC<ShareButtonProps> = ({
               )}
 
               {menuNote && (
-                <p role="note" className="share-menu-note">
+                <p id={`${menuId}-note`} role="note" className="share-menu-note">
                   {menuNote}
                 </p>
               )}
@@ -499,6 +506,7 @@ export const ShareButton: React.FC<ShareButtonProps> = ({
           promptMode === 'ios' && exportedFiles.length > 0 ? (
             <IosSharePrompt
               files={exportedFiles}
+              needsManualCopy={needsManualCopy}
               shareInfo={shareInfo}
               exportType={exportType}
               onFallback={handleFallbackDownload}

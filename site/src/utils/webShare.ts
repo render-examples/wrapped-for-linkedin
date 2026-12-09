@@ -122,7 +122,7 @@ export function downloadFile(file: File): void {
 
 /**
  * Save exported files, and return the prompt to show.
- * iPhone keeps the files for the iPhone prompt, where the share needs a tap.
+ * iPhone keeps the files for sharing from the menu tap or a fresh tap in the prompt.
  * Other touch devices keep the files for the share sheet when they can share all of them.
  * All other devices download each file.
  */

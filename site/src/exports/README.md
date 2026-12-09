@@ -70,9 +70,9 @@ When the browser cannot share all the files, every PNG downloads, and the downlo
 
 ### iPhone, PNG
 
-`deliverFiles` returns `ios` and does not download the files. The prompt opens first. **Save photo** opens the share sheet, and the user taps **Save Image**. A downloaded PNG goes to Files, and the LinkedIn photo picker does not show Files.
+When the current card is ready, **This card** opens the iPhone share sheet from the menu tap. The site passes only the PNG to `navigator.share` and copies the caption separately. The user chooses **LinkedIn**, checks that the photo is attached, and pastes the caption. **Save Image** is also available in the share sheet for anyone who wants to add the card from Photos.
 
-The prompt shows three steps in order: the save step and its button, the **Open LinkedIn** step and its button, and the attach step. **Open LinkedIn** copies the post text and opens LinkedIn. The LinkedIn app ignores the text in the link and can open to the feed, so the last step tells the user to start a post and paste the text.
+If the user selects **This card** before the PNG is ready, the site waits for the render and shows **Share to LinkedIn**. That tap opens the share sheet with the same PNG. The prompt also offers a retry if opening the sheet from the menu fails. If the caption copy fails, the prompt displays the caption for manual copying. [iPhone sharing rationale and device check](./iphone-linkedin-sharing.md)
 
 ### iPhone, all cards
 
@@ -82,7 +82,7 @@ The **Share your cards** prompt opens first. **Share to LinkedIn** copies the po
 
 If the copy fails, the iPhone prompts and the Android all-cards prompt show the post text in a box the user can copy from. The Android PNG prompt closes after the share, so it does not show the box. Phone browsers allow `window.open` and clipboard writes only during a tap, so the page cannot copy or open LinkedIn when the export finishes.
 
-On Android, the share menu has a note that says the post text is copied. On iPhone, the note says that sharing works best on a computer or an Android phone. In the LinkedIn app browser, the note tells the user to open the page in their browser, because that browser can lack the share sheet and can fail to save files.
+On Android, the share menu tells the user the post text is copied. On iPhone, the menu explains how to choose LinkedIn or save the image. In the LinkedIn app browser, the note tells the user to open the page in their browser, because that browser can lack the share sheet and can fail to save files.
 
 Desktops do not render ahead. They download a PNG of one card or a PDF of all cards.
 

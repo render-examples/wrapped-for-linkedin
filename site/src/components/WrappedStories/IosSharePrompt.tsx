@@ -1,4 +1,4 @@
-import React, { useCallback, useState } from 'react';
+import React, { useState } from 'react';
 import { buildShareText, openLinkedInShare } from '@utils/linkedinShareLink';
 import { shareFiles } from '@utils/webShare';
 import { ShareModal } from '@components/WrappedStories/ShareModal';
@@ -12,111 +12,109 @@ interface IosSharePromptProps {
   files: File[];
   shareInfo: ShareInfo;
   exportType: ExportType;
+  needsManualCopy: boolean;
   onFallback: () => void;
   onDismiss: () => void;
 }
 
-/**
- * On iPhone and iPad, tell the user how to share the files to LinkedIn.
- * A downloaded PNG goes to Files, and the LinkedIn photo picker does not show Files, so the user shares through the share sheet.
- * The page cannot share, open LinkedIn, or copy text after the export, so each step needs a tap.
- */
+/** Share the images from a tap. Keep the caption and its link out of the share sheet. */
 export const IosSharePrompt: React.FC<IosSharePromptProps> = ({
   files,
   shareInfo,
   exportType,
+  needsManualCopy,
   onFallback,
   onDismiss,
 }) => {
   const [copyStatus, setCopyStatus] = useState<CopyStatusValue>('idle');
-  const isPhotos = exportType === 'all-photos';
+  const [isSharing, setIsSharing] = useState(false);
+  const postText = buildShareText(shareInfo);
+  const isPdf = exportType === 'all-cards';
+  const saveAction = files.length === 1 ? 'Save Image' : `Save ${files.length} Images`;
 
-  const handleOpenLinkedIn = useCallback(async () => {
-    setCopyStatus((await openLinkedInShare(shareInfo)) ? 'copied' : 'failed');
-  }, [shareInfo]);
-
-  // Open the share sheet, so the user can tap Save Image.
-  const handleSaveImage = useCallback(() => {
-    void shareFiles(files, buildShareText(shareInfo));
-  }, [files, shareInfo]);
-
-  // Copy the post text and open the share sheet with only the cards.
-  // iOS drops the text from a share with files, and a share with text can hide Save Image.
-  // Download the cards when the share fails.
-  const handleSharePhotos = useCallback(async () => {
-    setCopyStatus('idle');
-    const { result, copied } = await shareFiles(files, buildShareText(shareInfo), {
-      fileOnly: true,
-    });
+  const handleShare = async () => {
+    setIsSharing(true);
+    const { result, copied } = await shareFiles(files, postText, { fileOnly: !isPdf });
+    setIsSharing(false);
     if (result === 'failed') {
       onFallback();
       return;
     }
     setCopyStatus(copied ? 'copied' : 'failed');
-  }, [files, shareInfo, onFallback]);
+  };
 
-  const steps = isPhotos ? (
-    <>
-      <li>
-        <p className="instructions-text">
-          Tap <b>Share to LinkedIn</b>. We copy your post text and open the share sheet.
-        </p>
-        <button className="button primary btn-share-linkedin" onClick={handleSharePhotos}>
-          <img src="/images/dashboard/linkedin-logo.png" alt="" className="btn-linkedin-icon" />
-          Share to LinkedIn
-        </button>
-        <CopyStatus status={copyStatus} text={buildShareText(shareInfo)} />
-      </li>
-      <li>
-        <p className="instructions-text">
-          Pick <b>LinkedIn</b>. If LinkedIn is not in the list, tap{' '}
-          <b>Save {files.length} Images</b>, then open LinkedIn and add the photos from Photos.
-        </p>
-      </li>
-      <li>
-        <p className="instructions-text">
-          Paste your post text and tap <b>Post</b>.
-        </p>
-      </li>
-    </>
-  ) : (
-    <>
-      <li>
-        <p className="instructions-text">
-          Tap <b>Save photo</b>, then tap <b>Save Image</b> in the share sheet.
-        </p>
-        <button className="button primary phone-share-save" onClick={handleSaveImage}>
-          Save photo
-        </button>
-      </li>
-      <li>
-        <p className="instructions-text">
-          Tap <b>Open LinkedIn</b>. We copy your post text, in case LinkedIn does not fill it in.
-        </p>
-        <button className="button primary btn-share-linkedin" onClick={handleOpenLinkedIn}>
-          <img src="/images/dashboard/linkedin-logo.png" alt="" className="btn-linkedin-icon" />
-          Open LinkedIn
-        </button>
-        <CopyStatus status={copyStatus} text={buildShareText(shareInfo)} />
-      </li>
-      <li>
-        <p className="instructions-text">
-          If LinkedIn opens your feed, start a post and paste the text. Tap <b>Add media</b>, pick
-          the image from Photos, and post.
-        </p>
-      </li>
-    </>
-  );
+  const handleOpenLinkedIn = async () => {
+    setCopyStatus((await openLinkedInShare(shareInfo)) ? 'copied' : 'failed');
+  };
+
+  // The card was handed off from the menu. Only the clipboard write needs attention.
+  if (needsManualCopy) {
+    return (
+      <ShareModal
+        title="Copy your caption"
+        closeLabel="Close share prompt"
+        onDismiss={onDismiss}
+        className="phone-share-modal"
+      >
+        <div className="phone-share-steps">
+          <CopyStatus status="failed" text={postText} />
+        </div>
+      </ShareModal>
+    );
+  }
 
   return (
     <ShareModal
-      title={isPhotos ? 'Share your cards' : 'Share your card'}
+      title={exportType === 'current-card' ? 'Share your card' : 'Share your cards'}
       closeLabel="Close share prompt"
       onDismiss={onDismiss}
       className="phone-share-modal"
     >
       <InAppBrowserNote />
-      <ol className="phone-share-steps">{steps}</ol>
+      {isPdf ? (
+        <div className="phone-share-steps">
+          <p className="instructions-text">
+            Tap <b>Save PDF</b>, then choose <b>Save to Files</b> in the share sheet.
+          </p>
+          <button
+            className="button primary phone-share-save"
+            onClick={handleShare}
+            disabled={isSharing}
+          >
+            Save PDF
+          </button>
+          <button className="button secondary btn-share-linkedin" onClick={handleOpenLinkedIn}>
+            Open LinkedIn
+          </button>
+          <CopyStatus status={copyStatus} text={postText} />
+          <p className="instructions-text">
+            Start a post, attach the PDF as a document, and paste your post text.
+          </p>
+        </div>
+      ) : (
+        <div className="phone-share-steps">
+          <p className="instructions-text">
+            Choose <b>LinkedIn</b> in the share sheet. When your post opens, paste your caption. We
+            copy it when you share.
+          </p>
+          <button
+            className="button primary btn-share-linkedin"
+            onClick={handleShare}
+            disabled={isSharing}
+          >
+            <img src="/images/dashboard/linkedin-logo.png" alt="" className="btn-linkedin-icon" />
+            Share to LinkedIn
+          </button>
+          <CopyStatus status={copyStatus} text={postText} />
+          <p className="instructions-text">
+            If LinkedIn is under <b>More</b>, tap <b>Edit</b> there to add it to Favorites.
+          </p>
+          <p className="instructions-text">
+            You can also tap <b>{saveAction}</b> in the share sheet. Then start a post in LinkedIn
+            and add the saved {files.length === 1 ? 'image' : 'images'} from Photos.
+          </p>
+        </div>
+      )}
     </ShareModal>
   );
 };
