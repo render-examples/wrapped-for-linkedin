@@ -5,7 +5,7 @@
 export type ShareMode = 'native' | 'download';
 // 'phone' shows the Android prompt. 'ios' shows the iPhone prompt. 'download' shows the download instructions.
 export type PromptMode = 'phone' | 'ios' | 'download';
-type ShareResult = 'shared' | 'cancelled' | 'failed';
+export type ShareResult = 'shared' | 'cancelled' | 'failed';
 
 export interface ShareEnv {
   canShare?: (data: ShareData) => boolean;
@@ -86,6 +86,30 @@ export async function shareFile(
 
   try {
     await env.share(fileOnly ? { files: [file] } : { files: [file], text });
+    return 'shared';
+  } catch (error) {
+    return error instanceof Error && error.name === 'AbortError' ? 'cancelled' : 'failed';
+  }
+}
+
+/**
+ * Copy the text and open the share sheet with only the text.
+ * The LinkedIn Android app fills in a new post from a text-only share. It drops the text from a share with a file.
+ * Call this directly from a tap handler. The browser rejects the share if an await comes first.
+ */
+export async function shareText(
+  text: string,
+  env: ShareEnv = getBrowserShareEnv(),
+): Promise<ShareResult> {
+  if (!env.share) {
+    return 'failed';
+  }
+
+  // Do not wait for the clipboard. The share sheet must open in the same tick as the tap.
+  env.writeText?.(text).catch(() => undefined);
+
+  try {
+    await env.share({ text });
     return 'shared';
   } catch (error) {
     return error instanceof Error && error.name === 'AbortError' ? 'cancelled' : 'failed';
