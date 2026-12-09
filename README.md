@@ -27,7 +27,7 @@ Created by [Shifra Williams](https://www.linkedin.com/in/shifra-williams/) and [
 
 1. Export your [LinkedIn analytics](https://www.linkedin.com/analytics/creator/content/?metricType=ENGAGEMENTS&timeRange=past_365_days) as an Excel file. The [Wrapped for LinkedIn landing page](https://wrappedforlinkedin.onrender.com/) has step-by-step instructions.
 1. Open [wrappedforlinkedin.onrender.com](https://wrappedforlinkedin.onrender.com/) and upload the file.
-1. Look through your stories and share the cards you like. On a phone, tap **Share to LinkedIn** and paste the copied post text into your post.
+1. Look through your stories and share the cards you like. On a computer, download one card as a PNG or all cards as a PDF. On a phone, share one card or all cards as photos. Pick LinkedIn in the share sheet, then paste the copied post text into your post.
 
 ## Run locally
 
@@ -66,7 +66,7 @@ flowchart LR
     LinkedIn[linkedin.com] --> Embed
 ```
 
-The app runs entirely in your browser. The React app parses the file, builds the cards, and renders the PNG and PDF exports on your device. The file and its contents are never sent to a server.
+The app runs entirely in your browser. The React app parses the file, builds the cards, and renders the PNG and PDF files on your device. The file and its contents are never sent to a server.
 
 The top post shows in a LinkedIn embed, which your browser loads from linkedin.com like an embed on any other site. If the post is not public, LinkedIn shows an error in the embed.
 

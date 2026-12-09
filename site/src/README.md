@@ -75,6 +75,7 @@ src/
 │   ├── imageExport.ts   # Export one card as PNG
 │   ├── batchImageExporter.ts # Export many cards
 │   ├── pdfExport.ts     # Export cards as PDF
+│   ├── cardFiles.ts     # Export all cards as PNG files for one share
 │   └── imageCache.ts    # Cache for exported images
 ├── hooks/               # React hooks
 │   ├── useCache.ts      # Save and clear cached data

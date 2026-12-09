@@ -56,6 +56,8 @@ On touch devices, the second menu option shares all cards as PNG photos in one s
 
 When the user taps **This card** and the file is ready, the share sheet opens at once with the image and the post text, and the page copies the text. No prompt opens. The user taps LinkedIn, and the LinkedIn app opens a new post with the image. The app ignores the text from the share sheet, so the user pastes the copied text.
 
+When the browser cannot share the file, the image downloads and the download instructions show.
+
 When the file is not ready, or the share fails, the **Your card is ready** prompt opens. **Share to LinkedIn** opens the share sheet and closes the prompt. **Download instead**, or a failed share, downloads the image and shows the download instructions.
 
 ### Android, all cards
@@ -64,7 +66,7 @@ When the user taps **All cards** and the files are ready, the share sheet opens 
 
 When the files are not ready, a spinner shows until they are, and then the **Your cards are ready** prompt opens. The prompt also opens when the share fails. Its **Share to LinkedIn** button opens the share sheet again and shows whether the text was copied. **Download instead**, or a failed share, downloads every PNG and shows the download instructions.
 
-When the browser cannot share all the files, every PNG downloads, and the download instructions tell the user to attach the cards in order.
+When the browser cannot share all the files, every PNG downloads, and the download instructions tell the user to attach the cards in order. A browser can ask the user to allow several downloads from one tap, so the instructions tell the user to allow them.
 
 ### iPhone, PNG
 
@@ -103,6 +105,8 @@ Each export function throws an `Error` with a message that names the failed step
 - `Batch image export failed: ...` when one or more cards in a batch fail.
 - `PDF export failed: ...` when the PDF step fails.
 - `No cards provided for ...` when the card list is empty.
+
+On phones, `ShareButton` shows "We could not create your cards. Try again." when the cards for one share fail to render. It logs the original error.
 
 ## Dependencies
 
