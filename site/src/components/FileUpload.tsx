@@ -207,14 +207,24 @@ export const FileUpload: React.FC<FileUploadProps> = ({
                   </a>
                 </span>
               </li>
+              {touch && (
+                <li>
+                  <span className="landing-step-index">2</span>
+                  <span>
+                    <span className="landing-step-title">
+                      Tap <b>7 days</b> and change <br></br> the date range to <b>365 days</b>
+                    </span>
+                  </span>
+                </li>
+              )}
               <li>
-                <span className="landing-step-index">2</span>
+                <span className="landing-step-index">{touch ? 3 : 2}</span>
                 <span>
                   <span className="landing-step-title">Click Export</span>
                 </span>
               </li>
               <li>
-                <span className="landing-step-index">3</span>
+                <span className="landing-step-index">{touch ? 4 : 3}</span>
                 <span>
                   <span className="landing-step-title">
                     {touch ? 'Tap Upload and choose the file' : 'Upload analytics here'}
