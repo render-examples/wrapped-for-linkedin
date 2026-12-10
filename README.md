@@ -26,8 +26,12 @@ Created by [Shifra Williams](https://www.linkedin.com/in/shifra-williams/) and [
 ## Get your Wrapped for LinkedIn
 
 1. Export your [LinkedIn analytics](https://www.linkedin.com/analytics/creator/content/?metricType=ENGAGEMENTS&timeRange=past_365_days) as an Excel file. The [Wrapped for LinkedIn landing page](https://wrappedforlinkedin.onrender.com/) has step-by-step instructions.
-1. Open [wrappedforlinkedin.onrender.com](https://wrappedforlinkedin.onrender.com/) and upload the file.
-1. Look through your stories and share the cards you like. On a computer, download one card as a PNG or all cards as a PDF. On a phone, share one card or all cards as photos. Pick LinkedIn in the share sheet, then paste the copied post text into your post.
+2. Open [wrappedforlinkedin.onrender.com](https://wrappedforlinkedin.onrender.com/) and upload the file.
+3. Look through your stories and share the cards you like. On a computer, download one card as a PNG or all cards as a PDF. On a phone, share one card or all cards as photos. Pick LinkedIn in the share sheet, then paste the copied post text into your post.
+
+## Device support
+
+The app is natively supported on desktop browsers and Android phones. It is not natively supported on iPhone. For the best experience on iPhone, use Safari outside the LinkedIn app and follow the manual share steps.
 
 ## Run locally
 
@@ -85,14 +89,10 @@ Click **Deploy to Render** at the top of this README. The Blueprint creates one 
 ## Contribute
 
 1. Fork the repository.
-1. Create a feature branch.
-1. Commit your changes.
-1. Push the branch and open a pull request.
+2. Create a feature branch.
+3. Commit your changes.
+4. Push the branch and open a pull request.
 
 ## License
 
 This project uses the MIT License. See [LICENSE](LICENSE).
-
-## Native support
-
-The app is natively supported on desktop browsers and Android phones. It is not natively supported on iPhone. For the best experience on iPhone, use Safari outside the LinkedIn app and follow the manual share steps.
