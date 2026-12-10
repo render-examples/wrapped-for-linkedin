@@ -36,62 +36,30 @@ export const IosSharePrompt: React.FC<IosSharePromptProps> = ({
   }, [shareInfo]);
 
   // Open the share sheet, so the user can tap Save Image.
-  const handleSaveImage = useCallback(() => {
-    void shareFiles(files, buildShareText(shareInfo));
-  }, [files, shareInfo]);
-
-  // Copy the post text and open the share sheet with only the cards.
-  // iOS drops the text from a share with files, and a share with text can hide Save Image.
-  // Download the cards when the share fails.
-  const handleSharePhotos = useCallback(async () => {
-    setCopyStatus('idle');
-    const { result, copied } = await shareFiles(files, buildShareText(shareInfo), {
-      fileOnly: true,
-    });
-    if (result === 'failed') {
+  // Share all cards without the text, because a share with text can hide Save Image. Download them when the share fails.
+  const handleSave = useCallback(async () => {
+    const { result } = await shareFiles(files, buildShareText(shareInfo), { fileOnly: isPhotos });
+    if (isPhotos && result === 'failed') {
       onFallback();
-      return;
     }
-    setCopyStatus(copied ? 'copied' : 'failed');
-  }, [files, shareInfo, onFallback]);
+  }, [files, shareInfo, isPhotos, onFallback]);
 
-  const steps = isPhotos ? (
+  const saveLabel = isPhotos ? 'Save photos' : 'Save photo';
+  const saveSheetLabel = isPhotos ? `Save ${files.length} Images` : 'Save Image';
+
+  const steps = (
     <>
       <li>
         <p className="instructions-text">
-          Tap <b>Share to LinkedIn</b>. We copy your post text and open the share sheet.
+          Tap <b>{saveLabel}</b>, then tap <b>{saveSheetLabel}</b> in the share sheet.
         </p>
-        <button className="button primary btn-share-linkedin" onClick={handleSharePhotos}>
-          <img src="/images/dashboard/linkedin-logo.png" alt="" className="btn-linkedin-icon" />
-          Share to LinkedIn
-        </button>
-        <CopyStatus status={copyStatus} text={buildShareText(shareInfo)} />
-      </li>
-      <li>
-        <p className="instructions-text">
-          Pick <b>LinkedIn</b>. If LinkedIn is not in the list, tap{' '}
-          <b>Save {files.length} Images</b>, then open LinkedIn and add the photos from Photos.
-        </p>
-      </li>
-      <li>
-        <p className="instructions-text">
-          Paste your post text and tap <b>Post</b>.
-        </p>
-      </li>
-    </>
-  ) : (
-    <>
-      <li>
-        <p className="instructions-text">
-          Tap <b>Save photo</b>, then tap <b>Save Image</b> in the share sheet.
-        </p>
-        <button className="button primary phone-share-save" onClick={handleSaveImage}>
-          Save photo
+        <button className="button primary phone-share-save" onClick={handleSave}>
+          {saveLabel}
         </button>
       </li>
       <li>
         <p className="instructions-text">
-          Tap <b>Open LinkedIn</b>. We copy your post text, in case LinkedIn does not fill it in.
+          Tap <b>Open LinkedIn</b>. We copy your post text for the caption.
         </p>
         <button className="button primary btn-share-linkedin" onClick={handleOpenLinkedIn}>
           <img src="/images/dashboard/linkedin-logo.png" alt="" className="btn-linkedin-icon" />
@@ -101,8 +69,8 @@ export const IosSharePrompt: React.FC<IosSharePromptProps> = ({
       </li>
       <li>
         <p className="instructions-text">
-          If LinkedIn opens your feed, start a post and paste the text. Tap <b>Add media</b>, pick
-          the image from Photos, and post.
+          Start a post and paste the text. Tap the photo icon, pick the{' '}
+          {isPhotos ? 'images' : 'image'} from Photos, and post.
         </p>
       </li>
     </>
