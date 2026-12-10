@@ -212,7 +212,7 @@ export const FileUpload: React.FC<FileUploadProps> = ({
                   <span className="landing-step-index">2</span>
                   <span>
                     <span className="landing-step-title">
-                      Tap <b>7 days</b> and change the date range to <b>365 days</b>
+                      Tap <b>7 days</b> and change <br></br> the date range to <b>365 days</b>
                     </span>
                   </span>
                 </li>
