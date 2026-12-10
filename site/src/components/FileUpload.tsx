@@ -127,10 +127,7 @@ export const FileUpload: React.FC<FileUploadProps> = ({
           </h1>
 
           <Flow delay={420} className="landing-lede">
-            <p>
-              Drop in your LinkedIn analytics export and get your year back as cards to post,
-              wrapped in paper printed just for you.
-            </p>
+            <p>Drop in your LinkedIn analytics export and get your year back as cards to post.</p>
           </Flow>
 
           <Flow delay={620} className="landing-actions">
