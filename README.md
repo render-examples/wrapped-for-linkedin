@@ -92,3 +92,7 @@ Click **Deploy to Render** at the top of this README. The Blueprint creates one 
 ## License
 
 This project uses the MIT License. See [LICENSE](LICENSE).
+
+## Native support
+
+The app is natively supported on desktop browsers and Android phones. It is not natively supported on iPhone. For the best experience on iPhone, use Safari outside the LinkedIn app and follow the manual share steps.
