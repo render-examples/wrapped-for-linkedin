@@ -116,6 +116,12 @@ export const IosSharePrompt: React.FC<IosSharePromptProps> = ({
       className="phone-share-modal"
     >
       <InAppBrowserNote />
+      <div className="instructions-content">
+        <p className="instructions-text">
+          <b>This app is not natively supported on iPhone.</b> For best results on iPhone, use the
+          Safari browser, not the LinkedIn app. Then follow these steps.
+        </p>
+      </div>
       <ol className="phone-share-steps">{steps}</ol>
     </ShareModal>
   );
