@@ -76,7 +76,7 @@ The prompt shows three steps in order: the save step and its button, the **Open 
 
 ### iPhone, all cards
 
-The **Share your cards** prompt opens first. **Share to LinkedIn** copies the post text and opens the share sheet with every card. The share has no text, because iOS drops it and a share with text can hide **Save Image**. The user picks LinkedIn and pastes the text. If LinkedIn is not in the share sheet, the user taps **Save Images** and adds the photos in LinkedIn. If the share fails, every PNG downloads and the download instructions show.
+The **Share your cards** prompt has the same three steps as the PNG prompt. **Save photos** opens the share sheet with every card, and the user taps **Save Images**. The share has no text, because a share with text can hide **Save Images**. If the share fails, every PNG downloads and the download instructions show. **Open LinkedIn** copies the post text and opens LinkedIn, and the user attaches the photos from Photos.
 
 ### Copy Failure
 

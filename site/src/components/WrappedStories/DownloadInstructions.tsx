@@ -51,7 +51,7 @@ export const DownloadInstructions: React.FC<DownloadInstructionsProps> = ({
           Share on LinkedIn
         </button>
         <p className="instructions-copied" role="status">
-          {copied && 'Post text copied, in case LinkedIn does not fill it in.'}
+          {copied && 'Post text copied.'}
         </p>
       </div>
 

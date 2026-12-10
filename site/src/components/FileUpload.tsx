@@ -127,10 +127,7 @@ export const FileUpload: React.FC<FileUploadProps> = ({
           </h1>
 
           <Flow delay={420} className="landing-lede">
-            <p>
-              Drop in your LinkedIn analytics export and get your year back as cards to post,
-              wrapped in paper printed just for you.
-            </p>
+            <p>Drop in your LinkedIn analytics export and get your year back as cards to post.</p>
           </Flow>
 
           <Flow delay={620} className="landing-actions">
@@ -220,7 +217,7 @@ export const FileUpload: React.FC<FileUploadProps> = ({
                 <span className="landing-step-index">3</span>
                 <span>
                   <span className="landing-step-title">
-                    {touch ? 'Choose it above' : 'Upload analytics here'}
+                    {touch ? 'Tap Upload and choose the file' : 'Upload analytics here'}
                   </span>
                 </span>
               </li>
