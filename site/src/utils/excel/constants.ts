@@ -13,14 +13,28 @@ export const MAX_ROWS = {
 // Stop reading data after this many empty rows in a row.
 export const CONSECUTIVE_EMPTY_ROWS = 5;
 
-// Sheet names that LinkedIn uses. The match is not case-sensitive.
+// Sheet names that LinkedIn uses, in English and Spanish. The match is not case-sensitive.
+// Excel cuts sheet names to 31 characters, so the Spanish demographics name is truncated.
 export const SHEET_NAMES = {
-  DISCOVERY: ['DISCOVERY'],
-  TOP_POSTS: ['Top posts', 'TOP POSTS'],
-  FOLLOWERS: ['FOLLOWERS'],
-  DEMOGRAPHICS: ['DEMOGRAPHICS', 'AUDIENCE DEMOGRAPHICS'],
-  ENGAGEMENT: ['ENGAGEMENT'],
+  DISCOVERY: ['DISCOVERY', 'DESCUBRIMIENTO'],
+  TOP_POSTS: ['Top posts', 'TOP POSTS', 'PUBLICACIONES PRINCIPALES'],
+  FOLLOWERS: ['FOLLOWERS', 'SEGUIDORES'],
+  DEMOGRAPHICS: [
+    'DEMOGRAPHICS',
+    'AUDIENCE DEMOGRAPHICS',
+    'INFORMACIÓN DETALLADA DEL PÚBLICO',
+    'INFORMACIÓN DETALLADA DEL PÚBLI',
+  ],
+  ENGAGEMENT: ['ENGAGEMENT', 'INTERACCIÓN'],
 };
+
+// Sheet names that only the Spanish export has. Its dates are day first, such as "13/1/2026".
+export const SPANISH_SHEET_NAMES = [
+  'DESCUBRIMIENTO',
+  'INTERACCIÓN',
+  'SEGUIDORES',
+  'PUBLICACIONES PRINCIPALES',
+];
 
 export const COLUMN_LAYOUTS = {
   // The Top posts sheet has two tables side by side: top posts by engagements and by impressions.
@@ -54,7 +68,7 @@ export const COLUMN_LAYOUTS = {
 // Keywords that find header rows.
 export const HEADER_KEYWORDS = {
   URL: ['url'],
-  DATE: ['date'],
+  DATE: ['date', 'fecha'],
 };
 
 // The value for a "< 1%" percentage.

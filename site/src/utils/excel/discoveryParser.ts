@@ -6,7 +6,13 @@
  */
 import type { WorkBook } from 'xlsx';
 import type { DiscoveryData } from '@utils/excel/types';
-import { getCellValue, parseDate, parseNumber, findSheet } from '@utils/excel/utils';
+import {
+  getCellValue,
+  parseDate,
+  parseNumber,
+  findSheet,
+  usesDayFirstDates,
+} from '@utils/excel/utils';
 import { SHEET_NAMES } from '@utils/excel/constants';
 
 /**
@@ -23,8 +29,9 @@ export function parseDiscovery(workbook: WorkBook): DiscoveryData | undefined {
     const dateRange = String(getCellValue(sheet, 'B1') || '');
     const [startStr, endStr] = dateRange.split('-').map((s) => s.trim());
 
-    const start_date = parseDate(startStr);
-    const end_date = parseDate(endStr);
+    const dayFirst = usesDayFirstDates(workbook);
+    const start_date = parseDate(startStr, dayFirst);
+    const end_date = parseDate(endStr, dayFirst);
 
     return {
       start_date,
