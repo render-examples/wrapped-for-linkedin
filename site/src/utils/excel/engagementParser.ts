@@ -11,6 +11,7 @@ import {
   findRowWithKeywords,
   iterateRowsUntilEmpty,
   getRowValues,
+  usesDayFirstDates,
 } from '@utils/excel/utils';
 import { SHEET_NAMES, COLUMN_LAYOUTS, HEADER_KEYWORDS, MAX_ROWS } from '@utils/excel/constants';
 
@@ -34,11 +35,12 @@ export function parseEngagement(workbook: WorkBook): EngagementByDay[] {
       return [];
     }
 
+    const dayFirst = usesDayFirstDates(workbook);
     const engagementData: EngagementByDay[] = [];
     for (const row of iterateRowsUntilEmpty(sheet, headerRow + 1, columns, MAX_ROWS.DATA)) {
       const values = getRowValues(sheet, row, columns);
 
-      const date = parseDate(values[layout.DATE]);
+      const date = parseDate(values[layout.DATE], dayFirst);
       if (!date) continue;
 
       engagementData.push({

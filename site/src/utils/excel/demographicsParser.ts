@@ -9,14 +9,14 @@ import { SHEET_NAMES, COLUMN_LAYOUTS, MAX_ROWS } from '@utils/excel/constants';
 
 type Category = keyof DemographicInsights;
 
-// Patterns that match the lowercase category names in column A, singular or plural.
+// Patterns that match the lowercase category names in column A, singular or plural, in English or Spanish.
 const CATEGORY_PATTERNS: [Category, RegExp][] = [
-  ['job_titles', /^job titles?$/],
-  ['locations', /^locations?$/],
-  ['industries', /^industr(y|ies)$/],
-  ['seniority', /^seniority$/],
-  ['company_size', /^company sizes?$/],
-  ['companies', /^(specific )?compan(y|ies)$/],
+  ['job_titles', /^(job titles?|cargos?)$/],
+  ['locations', /^(locations?|ubicaci[oó]n(es)?)$/],
+  ['industries', /^(industr(y|ies)|sectors?)$/],
+  ['seniority', /^(seniority|nivel de responsabilidad)$/],
+  ['company_size', /^(company sizes?|tama[nñ]o de la empresa)$/],
+  ['companies', /^((specific )?compan(y|ies)|empresas?)$/],
 ];
 
 function getCategory(cellValue: unknown): Category | null {
@@ -29,7 +29,7 @@ function getCategory(cellValue: unknown): Category | null {
 function isHeaderValue(value: unknown): boolean {
   if (!value) return true;
   const str = String(value).toLowerCase().trim();
-  return str === 'value' || str === 'percentage';
+  return ['value', 'percentage', 'valor', 'porcentaje'].includes(str);
 }
 
 /**

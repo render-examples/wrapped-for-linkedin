@@ -34,4 +34,14 @@ describe('parseDate', () => {
     expect(parseDate('not a date')).toBe('not a date');
     expect(parseDate(undefined)).toBe('');
   });
+
+  it('parses DD/MM/YYYY when dayFirst is set', () => {
+    expect(parseDate('2/1/2026', true)).toBe('2026-01-02');
+    expect(parseDate('13/1/2026', true)).toBe('2026-01-13');
+    expect(parseDate('26/12/2026', true)).toBe('2026-12-26');
+  });
+
+  it('returns an impossible day-first date as is', () => {
+    expect(parseDate('31/2/2026', true)).toBe('31/2/2026');
+  });
 });

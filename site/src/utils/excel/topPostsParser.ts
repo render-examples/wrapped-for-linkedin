@@ -13,6 +13,7 @@ import {
   findRowWithKeywords,
   iterateRowsUntilEmpty,
   getRowValues,
+  usesDayFirstDates,
 } from '@utils/excel/utils';
 import { SHEET_NAMES, COLUMN_LAYOUTS, HEADER_KEYWORDS, MAX_ROWS } from '@utils/excel/constants';
 
@@ -51,11 +52,12 @@ function addPostMetric(
   columns: MetricColumns,
   rowValues: Record<string, unknown>,
   metricType: MetricType,
+  dayFirst: boolean,
 ): void {
   const url = parseURL(rowValues[columns.URL]);
   if (!isLinkedInURL(url)) return;
 
-  const date = parseDate(rowValues[columns.DATE]);
+  const date = parseDate(rowValues[columns.DATE], dayFirst);
   const metric = parseNumber(rowValues[columns.VALUE]);
 
   let post = postsByUrl.get(url);
@@ -95,11 +97,12 @@ export function parseTopPosts(workbook: WorkBook): TopPost[] {
 
     const allColumns = [...Object.values(layout.ENGAGEMENTS), ...Object.values(layout.IMPRESSIONS)];
     const postsByUrl = new Map<string, PostData>();
+    const dayFirst = usesDayFirstDates(workbook);
 
     for (const row of iterateRowsUntilEmpty(sheet, headerRow + 1, allColumns, MAX_ROWS.DATA)) {
       const values = getRowValues(sheet, row, allColumns);
-      addPostMetric(postsByUrl, layout.ENGAGEMENTS, values, 'engagements');
-      addPostMetric(postsByUrl, layout.IMPRESSIONS, values, 'impressions');
+      addPostMetric(postsByUrl, layout.ENGAGEMENTS, values, 'engagements', dayFirst);
+      addPostMetric(postsByUrl, layout.IMPRESSIONS, values, 'impressions', dayFirst);
     }
 
     return Array.from(postsByUrl.values(), (post, index) => ({

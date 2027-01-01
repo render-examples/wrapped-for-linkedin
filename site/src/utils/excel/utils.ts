@@ -8,6 +8,7 @@ import {
   EXCEL_DATE_OFFSET,
   MS_PER_DAY,
   MIN_PERCENTAGE,
+  SPANISH_SHEET_NAMES,
 } from '@utils/excel/constants';
 
 /**
@@ -47,11 +48,19 @@ function toLocalISODate(date: Date): string {
 }
 
 /**
+ * Whether the workbook is the Spanish export. Its dates are day first (DD/MM/YYYY).
+ */
+export function usesDayFirstDates(workbook: WorkBook): boolean {
+  return workbook.SheetNames.some((name) => SPANISH_SHEET_NAMES.includes(name.toUpperCase()));
+}
+
+/**
  * Parse a Date, a date string such as "1/15/2024", or an Excel serial date.
+ * @param dayFirst Whether a slash date is DD/MM/YYYY instead of MM/DD/YYYY.
  * @returns An ISO date (YYYY-MM-DD). Returns the input string if it is not a valid date,
  * and an empty string for other values that are not dates.
  */
-export function parseDate(value: unknown): string {
+export function parseDate(value: unknown, dayFirst = false): string {
   if (!value) return '';
 
   if (value instanceof Date) {
@@ -62,6 +71,15 @@ export function parseDate(value: unknown): string {
     // new Date() parses an ISO date as UTC midnight, so keep it as is.
     if (/^\d{4}-\d{2}-\d{2}$/.test(value)) {
       return value;
+    }
+    // new Date() reads a slash date as month first, so read day-first dates by hand.
+    const dayFirstMatch = dayFirst ? value.trim().match(/^(\d{1,2})\/(\d{1,2})\/(\d{4})$/) : null;
+    if (dayFirstMatch) {
+      const [, day, month, year] = dayFirstMatch.map(Number);
+      const date = new Date(year, month - 1, day);
+      if (date.getDate() === day && date.getMonth() === month - 1) {
+        return toLocalISODate(date);
+      }
     }
     // new Date() parses other formats, such as MM/DD/YYYY, as local time.
     const date = new Date(value);
